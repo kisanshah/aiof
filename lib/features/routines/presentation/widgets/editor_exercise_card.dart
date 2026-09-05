@@ -6,7 +6,6 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/template_models.dart';
 import 'editor_set_row.dart';
-import 'set_type_sheet.dart';
 
 /// An exercise block in the routine builder: header with drag handle + remove,
 /// column labels, the planned set rows, and an "add set" affordance.

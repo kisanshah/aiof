@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../database/app_database.dart';
 import '../database/daos/exercise_dao.dart';
+import '../database/daos/session_dao.dart';
 import '../database/daos/template_dao.dart';
 
 /// Provides third-party / composed instances that can't be annotated directly.
@@ -16,6 +17,9 @@ abstract class RegisterModule {
 
   @lazySingleton
   TemplateDao templateDao(AppDatabase db) => db.templateDao;
+
+  @lazySingleton
+  SessionDao sessionDao(AppDatabase db) => db.sessionDao;
 
   @lazySingleton
   Uuid get uuid => const Uuid();

@@ -4,6 +4,7 @@ import 'core/app.dart';
 import 'core/database/seed/database_seeder.dart';
 import 'core/di/injection.dart';
 import 'core/services/notification_service.dart';
+import 'features/workout/presentation/cubit/active_workout_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,6 +17,10 @@ Future<void> main() async {
   } catch (_) {}
   try {
     await getIt<NotificationService>().init();
+  } catch (_) {}
+  // Restore any in-progress session (and run stale-workout recovery).
+  try {
+    await getIt<ActiveWorkoutCubit>().restore();
   } catch (_) {}
 
   runApp(const AiofApp());

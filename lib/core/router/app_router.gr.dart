@@ -59,6 +59,22 @@ class ExercisesRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [LiveWorkoutPage]
+class LiveWorkoutRoute extends PageRouteInfo<void> {
+  const LiveWorkoutRoute({List<PageRouteInfo>? children})
+    : super(LiveWorkoutRoute.name, initialChildren: children);
+
+  static const String name = 'LiveWorkoutRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const LiveWorkoutPage();
+    },
+  );
+}
+
+/// generated route for
 /// [MainShellPage]
 class MainShellRoute extends PageRouteInfo<void> {
   const MainShellRoute({List<PageRouteInfo>? children})

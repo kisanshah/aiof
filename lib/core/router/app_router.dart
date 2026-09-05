@@ -1,3 +1,4 @@
+import 'package:aiof/features/workout/presentation/pages/live_workout_page.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
@@ -28,5 +29,6 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: TemplateEditorRoute.page, path: '/template-editor'),
         AutoRoute(page: ExercisePickerRoute.page, path: '/exercise-picker'),
         AutoRoute(page: CustomExerciseRoute.page, path: '/custom-exercise'),
+        AutoRoute(page: LiveWorkoutRoute.page, path: '/live-workout'),
       ];
 }

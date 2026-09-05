@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../features/workout/presentation/cubit/active_workout_cubit.dart';
+import 'di/injection.dart';
 import 'router/app_router.dart';
 import 'theme/theme.dart';
 
@@ -24,6 +27,12 @@ class _AiofAppState extends State<AiofApp> {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
       routerConfig: _router.config(),
+      // The live-workout engine sits above the router so the mini-player and
+      // workout screen share one instance across every route.
+      builder: (context, child) => BlocProvider.value(
+        value: getIt<ActiveWorkoutCubit>(),
+        child: child!,
+      ),
     );
   }
 }

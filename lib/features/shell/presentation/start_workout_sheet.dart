@@ -1,26 +1,21 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../../../core/di/injection.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../routines/data/template_repository.dart';
+import '../../workout/presentation/cubit/active_workout_cubit.dart';
 
-/// Entry point for starting a workout. The live tracker arrives in Phase 3;
-/// for now this presents the planned options and notes their status.
+/// Entry point for starting a workout: Quick Start (blank) or From a routine
+/// (deep-cloned snapshot). Navigates to the live workout screen.
 Future<void> showStartWorkoutSheet(BuildContext context) {
   return showAppBottomSheet(
     context,
     isScrollControlled: false,
     builder: (sheetContext) {
-      final c = sheetContext.colors;
-      void comingSoon() {
-        Navigator.of(sheetContext).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('The live workout tracker arrives in the next phase.'),
-          ),
-        );
-      }
-
       return SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -34,24 +29,98 @@ Future<void> showStartWorkoutSheet(BuildContext context) {
               icon: HugeIcons.strokeRoundedFlash,
               title: 'Quick Start',
               subtitle: 'Begin a blank session and add exercises on the fly',
-              onTap: comingSoon,
+              onTap: () async {
+                Navigator.of(sheetContext).pop();
+                await getIt<ActiveWorkoutCubit>().startQuickStart();
+                if (context.mounted) {
+                  context.router.push(const LiveWorkoutRoute());
+                }
+              },
             ),
             _StartOption(
               icon: HugeIcons.strokeRoundedNote01,
               title: 'From a routine',
               subtitle: 'Clone one of your templates into a live session',
-              onTap: comingSoon,
+              onTap: () async {
+                Navigator.of(sheetContext).pop();
+                await _pickRoutine(context);
+              },
             ),
             const SizedBox(height: AppSpacing.lg),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-              child: Text(
-                'Live logging, timers and the floating mini-player are on the way.',
-                textAlign: TextAlign.center,
-                style: AppTypography.bodySm.copyWith(color: c.textTertiary),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+Future<void> _pickRoutine(BuildContext context) async {
+  final templates = await getIt<TemplateRepository>().watchTemplates().first;
+  if (!context.mounted) return;
+  if (templates.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('No routines yet — create one first.')),
+    );
+    return;
+  }
+  await showAppBottomSheet(
+    context,
+    builder: (sheetContext) {
+      final c = sheetContext.colors;
+      return DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.6,
+        maxChildSize: 0.9,
+        builder: (context, controller) => Column(
+          children: [
+            const SheetHandle(),
+            SheetHeader(
+              title: 'Choose a routine',
+              onClose: () => Navigator.of(sheetContext).pop(),
+            ),
+            Expanded(
+              child: ListView.separated(
+                controller: controller,
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.xxxl),
+                itemCount: templates.length,
+                separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
+                itemBuilder: (context, i) {
+                  final t = templates[i];
+                  return AppCard(
+                    onTap: () async {
+                      Navigator.of(sheetContext).pop();
+                      await getIt<ActiveWorkoutCubit>().startFromTemplate(t.id);
+                      if (context.mounted) {
+                        context.router.push(const LiveWorkoutRoute());
+                      }
+                    },
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                              color: c.primarySoft, borderRadius: AppRadii.rMd),
+                          child: Icon(HugeIcons.strokeRoundedNote01,
+                              color: c.primary, size: 20),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Text(t.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.titleMd
+                                  .copyWith(color: c.textPrimary)),
+                        ),
+                        Icon(HugeIcons.strokeRoundedPlay,
+                            color: c.primary, size: 22),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
           ],
         ),
       );
@@ -77,15 +146,18 @@ class _StartOption extends StatelessWidget {
     final c = context.colors;
     return ListTile(
       onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: 4),
+      contentPadding:
+          const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: 4),
       leading: Container(
         width: 44,
         height: 44,
-        decoration: BoxDecoration(color: c.primarySoft, borderRadius: AppRadii.rMd),
+        decoration:
+            BoxDecoration(color: c.primarySoft, borderRadius: AppRadii.rMd),
         child: Icon(icon, color: c.primary, size: 22),
       ),
       title: Text(title, style: AppTypography.titleMd.copyWith(color: c.textPrimary)),
-      subtitle: Text(subtitle, style: AppTypography.bodySm.copyWith(color: c.textSecondary)),
+      subtitle: Text(subtitle,
+          style: AppTypography.bodySm.copyWith(color: c.textSecondary)),
       trailing: Icon(HugeIcons.strokeRoundedArrowRight01, size: 18, color: c.textTertiary),
     );
   }

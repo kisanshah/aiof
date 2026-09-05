@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:hugeicons/hugeicons.dart';
+
+import '../../../../core/theme/theme.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../domain/active_models.dart';
+
+/// One live set row: tappable set-type badge, ghost-text target weight/reps
+/// inputs, and a one-tap completion checkbox. Owns its controllers; the target
+/// values show as placeholder ghost text until the set is completed or typed.
+class LiveSetRow extends StatefulWidget {
+  const LiveSetRow({
+    super.key,
+    required this.position,
+    required this.set,
+    required this.onTypeTap,
+    required this.onToggleComplete,
+    required this.onWeight,
+    required this.onReps,
+    required this.onDelete,
+  });
+
+  final int position;
+  final ActiveSet set;
+  final VoidCallback onTypeTap;
+  final VoidCallback onToggleComplete;
+  final ValueChanged<double?> onWeight;
+  final ValueChanged<int?> onReps;
+  final VoidCallback onDelete;
+
+  @override
+  State<LiveSetRow> createState() => _LiveSetRowState();
+}
+
+class _LiveSetRowState extends State<LiveSetRow> {
+  late final TextEditingController _weight =
+      TextEditingController(text: Formatters.weight(widget.set.actualWeight));
+  late final TextEditingController _reps =
+      TextEditingController(text: widget.set.actualReps?.toString() ?? '');
+  late bool _wasCompleted = widget.set.isCompleted;
+
+  @override
+  void didUpdateWidget(covariant LiveSetRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // On the commit transition, reflect the ghost-committed values so the row
+    // shows the numbers that were logged (the model mutates in place, so we
+    // compare against a cached flag rather than the old widget).
+    if (widget.set.isCompleted && !_wasCompleted) {
+      if (_weight.text.isEmpty && widget.set.actualWeight != null) {
+        _weight.text = Formatters.weight(widget.set.actualWeight);
+      }
+      if (_reps.text.isEmpty && widget.set.actualReps != null) {
+        _reps.text = widget.set.actualReps.toString();
+      }
+    }
+    _wasCompleted = widget.set.isCompleted;
+  }
+
+  @override
+  void dispose() {
+    _weight.dispose();
+    _reps.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final set = widget.set;
+    final done = set.isCompleted;
+    final type = set.setType;
+    final isWorking = type.badge == null;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+      decoration: BoxDecoration(
+        color: done ? c.success.withValues(alpha: 0.10) : Colors.transparent,
+        borderRadius: AppRadii.rMd,
+      ),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: widget.onTypeTap,
+            child: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: isWorking
+                    ? c.surfaceSunken
+                    : type.color(c).withValues(alpha: 0.16),
+                borderRadius: AppRadii.rSm,
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                type.badge ?? '${widget.position}',
+                style: AppTypography.numericMd.copyWith(
+                  color: isWorking ? c.textSecondary : type.color(c),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: _GhostField(
+              controller: _weight,
+              ghost: Formatters.weight(set.targetWeight),
+              decimal: true,
+              done: done,
+              onChanged: (v) => widget.onWeight(double.tryParse(v)),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: _GhostField(
+              controller: _reps,
+              ghost: set.targetReps?.toString() ?? '',
+              decimal: false,
+              done: done,
+              onChanged: (v) => widget.onReps(int.tryParse(v)),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          _CompleteButton(
+            done: done,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              widget.onToggleComplete();
+            },
+            onLongPress: widget.onDelete,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GhostField extends StatelessWidget {
+  const _GhostField({
+    required this.controller,
+    required this.ghost,
+    required this.decimal,
+    required this.done,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final String ghost;
+  final bool decimal;
+  final bool done;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return TextField(
+      controller: controller,
+      onChanged: onChanged,
+      keyboardType: TextInputType.numberWithOptions(decimal: decimal),
+      textAlign: TextAlign.center,
+      style: AppTypography.numericMd.copyWith(color: c.textPrimary),
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(
+          decimal ? RegExp(r'[0-9.]') : RegExp(r'[0-9]'),
+        ),
+      ],
+      decoration: InputDecoration(
+        hintText: ghost.isEmpty ? '—' : ghost,
+        hintStyle: AppTypography.numericMd.copyWith(color: c.textTertiary),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(vertical: 10),
+        filled: true,
+        fillColor: done ? Colors.transparent : c.surfaceSunken,
+        border: OutlineInputBorder(
+          borderRadius: AppRadii.rSm,
+          borderSide: BorderSide(color: done ? Colors.transparent : c.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: AppRadii.rSm,
+          borderSide: BorderSide(color: done ? Colors.transparent : c.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: AppRadii.rSm,
+          borderSide: BorderSide(color: c.primary, width: 1.5),
+        ),
+      ),
+    );
+  }
+}
+
+class _CompleteButton extends StatelessWidget {
+  const _CompleteButton({
+    required this.done,
+    required this.onTap,
+    required this.onLongPress,
+  });
+
+  final bool done;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return GestureDetector(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: done ? c.success : c.surfaceSunken,
+          borderRadius: AppRadii.rSm,
+          border: Border.all(color: done ? c.success : c.borderStrong),
+        ),
+        child: Icon(
+          HugeIcons.strokeRoundedTick02,
+          size: 20,
+          color: done ? Colors.white : c.textTertiary,
+        ),
+      ),
+    );
+  }
+}

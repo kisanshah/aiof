@@ -8,4 +8,5 @@ export 'counter_stepper.dart';
 export 'empty_state.dart';
 export 'info_pill.dart';
 export 'section_header.dart';
+export 'set_type_sheet.dart';
 export 'weekday_selector.dart';

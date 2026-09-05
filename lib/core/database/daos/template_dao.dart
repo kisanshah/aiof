@@ -74,6 +74,21 @@ class TemplateDao extends DatabaseAccessor<AppDatabase>
     return (delete(routineTemplates)..where((t) => t.id.equals(id))).go();
   }
 
+  /// Overwrites a planned set's targets (used by Sync to Plan).
+  Future<void> updateSetTargets(String setId, {int? reps, double? weight}) {
+    return (update(templateSets)..where((t) => t.id.equals(setId))).write(
+      TemplateSetsCompanion(
+        targetReps: Value(reps),
+        targetWeight: Value(weight),
+      ),
+    );
+  }
+
+  Future<void> touch(String templateId, int timestamp) {
+    return (update(routineTemplates)..where((t) => t.id.equals(templateId)))
+        .write(RoutineTemplatesCompanion(updatedAt: Value(timestamp)));
+  }
+
   Future<void> updateSortOrders(Map<String, int> orderById) async {
     await transaction(() async {
       final now = DateTime.now().millisecondsSinceEpoch;
