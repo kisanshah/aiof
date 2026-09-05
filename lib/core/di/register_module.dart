@@ -1,0 +1,22 @@
+import 'package:injectable/injectable.dart';
+import 'package:uuid/uuid.dart';
+
+import '../database/app_database.dart';
+import '../database/daos/exercise_dao.dart';
+import '../database/daos/template_dao.dart';
+
+/// Provides third-party / composed instances that can't be annotated directly.
+@module
+abstract class RegisterModule {
+  @lazySingleton
+  AppDatabase get database => AppDatabase();
+
+  @lazySingleton
+  ExerciseDao exerciseDao(AppDatabase db) => db.exerciseDao;
+
+  @lazySingleton
+  TemplateDao templateDao(AppDatabase db) => db.templateDao;
+
+  @lazySingleton
+  Uuid get uuid => const Uuid();
+}

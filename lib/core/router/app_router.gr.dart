@@ -1,0 +1,146 @@
+// dart format width=80
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+// **************************************************************************
+// AutoRouterGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+// coverage:ignore-file
+
+part of 'app_router.dart';
+
+/// generated route for
+/// [CustomExercisePage]
+class CustomExerciseRoute extends PageRouteInfo<void> {
+  const CustomExerciseRoute({List<PageRouteInfo>? children})
+    : super(CustomExerciseRoute.name, initialChildren: children);
+
+  static const String name = 'CustomExerciseRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const CustomExercisePage();
+    },
+  );
+}
+
+/// generated route for
+/// [ExercisePickerPage]
+class ExercisePickerRoute extends PageRouteInfo<void> {
+  const ExercisePickerRoute({List<PageRouteInfo>? children})
+    : super(ExercisePickerRoute.name, initialChildren: children);
+
+  static const String name = 'ExercisePickerRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ExercisePickerPage();
+    },
+  );
+}
+
+/// generated route for
+/// [ExercisesPage]
+class ExercisesRoute extends PageRouteInfo<void> {
+  const ExercisesRoute({List<PageRouteInfo>? children})
+    : super(ExercisesRoute.name, initialChildren: children);
+
+  static const String name = 'ExercisesRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ExercisesPage();
+    },
+  );
+}
+
+/// generated route for
+/// [MainShellPage]
+class MainShellRoute extends PageRouteInfo<void> {
+  const MainShellRoute({List<PageRouteInfo>? children})
+    : super(MainShellRoute.name, initialChildren: children);
+
+  static const String name = 'MainShellRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const MainShellPage();
+    },
+  );
+}
+
+/// generated route for
+/// [ProgressPage]
+class ProgressRoute extends PageRouteInfo<void> {
+  const ProgressRoute({List<PageRouteInfo>? children})
+    : super(ProgressRoute.name, initialChildren: children);
+
+  static const String name = 'ProgressRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ProgressPage();
+    },
+  );
+}
+
+/// generated route for
+/// [RoutinesPage]
+class RoutinesRoute extends PageRouteInfo<void> {
+  const RoutinesRoute({List<PageRouteInfo>? children})
+    : super(RoutinesRoute.name, initialChildren: children);
+
+  static const String name = 'RoutinesRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const RoutinesPage();
+    },
+  );
+}
+
+/// generated route for
+/// [TemplateEditorPage]
+class TemplateEditorRoute extends PageRouteInfo<TemplateEditorRouteArgs> {
+  TemplateEditorRoute({
+    Key? key,
+    String? templateId,
+    List<PageRouteInfo>? children,
+  }) : super(
+         TemplateEditorRoute.name,
+         args: TemplateEditorRouteArgs(key: key, templateId: templateId),
+         initialChildren: children,
+       );
+
+  static const String name = 'TemplateEditorRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<TemplateEditorRouteArgs>(
+        orElse: () => const TemplateEditorRouteArgs(),
+      );
+      return TemplateEditorPage(key: args.key, templateId: args.templateId);
+    },
+  );
+}
+
+class TemplateEditorRouteArgs {
+  const TemplateEditorRouteArgs({this.key, this.templateId});
+
+  final Key? key;
+
+  final String? templateId;
+
+  @override
+  String toString() {
+    return 'TemplateEditorRouteArgs{key: $key, templateId: $templateId}';
+  }
+}

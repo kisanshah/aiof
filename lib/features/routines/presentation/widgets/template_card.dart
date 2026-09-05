@@ -1,0 +1,171 @@
+import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
+
+import '../../../../core/database/app_database.dart';
+import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/widgets.dart';
+
+/// A routine template summary card for the Routines list.
+class TemplateCard extends StatelessWidget {
+  const TemplateCard({
+    super.key,
+    required this.template,
+    required this.exerciseCount,
+    required this.onTap,
+    required this.onDuplicate,
+    required this.onDelete,
+  });
+
+  final RoutineTemplate template;
+  final int exerciseCount;
+  final VoidCallback onTap;
+  final VoidCallback onDuplicate;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final days = template.suggestedDays.toSet();
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  template.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.headingMd.copyWith(color: c.textPrimary),
+                ),
+              ),
+              GestureDetector(
+                onTap: () => _showActions(context),
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: AppSpacing.sm),
+                  child: Icon(HugeIcons.strokeRoundedMoreVertical,
+                      size: 20, color: c.textTertiary),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Icon(HugeIcons.strokeRoundedDumbbell01, size: 15, color: c.textTertiary),
+              const SizedBox(width: 5),
+              Text(
+                '$exerciseCount exercise${exerciseCount == 1 ? '' : 's'}',
+                style: AppTypography.bodySm.copyWith(color: c.textSecondary),
+              ),
+              const Spacer(),
+              if (days.isNotEmpty) _DayStrip(selected: days),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showActions(BuildContext context) {
+    showAppBottomSheet(
+      context,
+      isScrollControlled: false,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SheetHandle(),
+              const SizedBox(height: AppSpacing.sm),
+              _ActionTile(
+                icon: HugeIcons.strokeRoundedCopy01,
+                label: 'Duplicate',
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  onDuplicate();
+                },
+              ),
+              _ActionTile(
+                icon: HugeIcons.strokeRoundedDelete02,
+                label: 'Delete',
+                destructive: true,
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  onDelete();
+                },
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _DayStrip extends StatelessWidget {
+  const _DayStrip({required this.selected});
+  final Set<int> selected;
+
+  static const _labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(7, (i) {
+        final on = selected.contains(i + 1);
+        return Container(
+          margin: const EdgeInsets.only(left: 3),
+          width: 18,
+          height: 18,
+          decoration: BoxDecoration(
+            color: on ? c.primary : c.surfaceSunken,
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            _labels[i],
+            style: TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.w700,
+              color: on ? c.onPrimary : c.textTertiary,
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.destructive = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final color = destructive ? c.danger : c.textPrimary;
+    return ListTile(
+      onTap: onTap,
+      leading: Icon(icon, color: color, size: 22),
+      title: Text(label, style: AppTypography.titleMd.copyWith(color: color)),
+    );
+  }
+}

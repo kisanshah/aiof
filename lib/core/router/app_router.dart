@@ -1,0 +1,32 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/material.dart';
+
+import '../../features/exercises/presentation/pages/custom_exercise_page.dart';
+import '../../features/exercises/presentation/pages/exercise_picker_page.dart';
+import '../../features/exercises/presentation/pages/exercises_page.dart';
+import '../../features/progress/presentation/pages/progress_page.dart';
+import '../../features/routines/presentation/pages/routines_page.dart';
+import '../../features/routines/presentation/pages/template_editor_page.dart';
+import '../../features/shell/presentation/main_shell_page.dart';
+
+part 'app_router.gr.dart';
+
+@AutoRouterConfig(replaceInRouteName: 'Page,Route')
+class AppRouter extends RootStackRouter {
+  @override
+  List<AutoRoute> get routes => [
+        AutoRoute(
+          page: MainShellRoute.page,
+          path: '/',
+          initial: true,
+          children: [
+            AutoRoute(page: RoutinesRoute.page, path: 'routines', initial: true),
+            AutoRoute(page: ExercisesRoute.page, path: 'exercises'),
+            AutoRoute(page: ProgressRoute.page, path: 'progress'),
+          ],
+        ),
+        AutoRoute(page: TemplateEditorRoute.page, path: '/template-editor'),
+        AutoRoute(page: ExercisePickerRoute.page, path: '/exercise-picker'),
+        AutoRoute(page: CustomExerciseRoute.page, path: '/custom-exercise'),
+      ];
+}
