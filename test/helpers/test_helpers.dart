@@ -1,0 +1,51 @@
+import 'package:aiof/core/database/app_database.dart';
+import 'package:aiof/core/database/seed/database_seeder.dart';
+import 'package:aiof/core/services/notification_service.dart';
+import 'package:aiof/core/theme/theme.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+
+/// Wraps a widget under test in the app theme + a Scaffold so `context.colors`
+/// and the design system resolve correctly.
+Widget testHarness(Widget child) => MaterialApp(
+      theme: AppTheme.light,
+      home: Scaffold(body: child),
+    );
+
+/// A fresh in-memory database for each test (no disk, no migrations to manage).
+AppDatabase newTestDb() => AppDatabase.forTesting(NativeDatabase.memory());
+
+/// Seeds the curated catalog into a test db and returns it.
+Future<AppDatabase> seededTestDb() async {
+  final db = newTestDb();
+  await DatabaseSeeder(db.exerciseDao).ensureSeeded();
+  return db;
+}
+
+/// No-op notification service so repository tests don't touch platform channels.
+class FakeNotificationService extends NotificationService {
+  int scheduleCalls = 0;
+  int cancelCalls = 0;
+
+  @override
+  Future<void> init() async {}
+
+  @override
+  Future<bool> requestPermission() async => true;
+
+  @override
+  Future<void> scheduleWeeklyReminders({
+    required String templateId,
+    required String title,
+    required Set<int> weekdays,
+    int hour = 8,
+    int minute = 0,
+  }) async {
+    scheduleCalls++;
+  }
+
+  @override
+  Future<void> cancelReminders(String templateId) async {
+    cancelCalls++;
+  }
+}
