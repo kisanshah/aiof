@@ -1,25 +1,224 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:intl/intl.dart';
 
+import '../../../../core/di/injection.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../analytics/domain/analytics_models.dart';
+import '../../../analytics/presentation/cubit/analytics_cubit.dart';
+import '../../../analytics/presentation/widgets/consistency_grid.dart';
+import '../../../analytics/presentation/widgets/muscle_heatmap.dart';
+import '../../../analytics/presentation/widgets/one_rm_list.dart';
+import '../../../analytics/presentation/widgets/volume_breakdown.dart';
 
-/// Progress & analytics tab. Muscle heatmap, volume tracking, 1RM and the
-/// consistency grid land in Phase 5 — placeholder for now.
+/// The Progress tab — muscle heatmap, volume, 1RM and the consistency grid.
 @RoutePage()
-class ProgressPage extends StatelessWidget {
+class ProgressPage extends StatefulWidget {
   const ProgressPage({super.key});
 
   @override
+  State<ProgressPage> createState() => _ProgressPageState();
+}
+
+class _ProgressPageState extends State<ProgressPage> {
+  final AnalyticsCubit _cubit = getIt<AnalyticsCubit>();
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit.load();
+  }
+
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Progress')),
-      body: const EmptyState(
-        icon: HugeIcons.strokeRoundedChartLineData01,
-        title: 'Progress is coming',
-        message:
-            'Muscle heatmaps, volume tracking and your consistency grid will '
-            'appear here once you start logging workouts.',
+    final c = context.colors;
+    return BlocProvider.value(
+      value: _cubit,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Progress')),
+        body: BlocBuilder<AnalyticsCubit, AnalyticsState>(
+          builder: (context, state) {
+            final data = state.data;
+            return RefreshIndicator(
+              color: c.primary,
+              onRefresh: () => _cubit.load(),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.huge),
+                physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics()),
+                children: [
+                  AppSegmentedControl<AnalyticsRange>(
+                    value: state.range,
+                    onChanged: _cubit.setRange,
+                    segments: const [
+                      AppSegment(value: AnalyticsRange.week, label: '7D'),
+                      AppSegment(value: AnalyticsRange.month, label: '30D'),
+                      AppSegment(value: AnalyticsRange.quarter, label: '3M'),
+                      AppSegment(value: AnalyticsRange.all, label: 'All'),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  _SummaryRow(data: data),
+                  const SizedBox(height: AppSpacing.lg),
+                  if (data.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                      child: _EmptyHint(),
+                    ),
+                  _Section(
+                    title: 'Muscle activation',
+                    subtitle: 'Tap a muscle for details',
+                    child: MuscleHeatmap(data: data),
+                  ),
+                  _Section(
+                    title: 'Volume by muscle',
+                    child: VolumeBreakdown(volumeByCategory: data.volumeByCategory),
+                  ),
+                  _Section(
+                    title: 'Estimated 1RM',
+                    subtitle: 'Brzycki formula',
+                    child: OneRmList(oneRms: data.oneRms),
+                  ),
+                  _Section(
+                    title: 'Consistency',
+                    subtitle:
+                        '${state.activeDays.length} active day${state.activeDays.length == 1 ? '' : 's'} · last 12 months',
+                    child: ConsistencyGrid(activeDays: state.activeDays),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({required this.data});
+  final AnalyticsData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final fmt = NumberFormat.decimalPattern();
+    return Row(
+      children: [
+        _SummaryTile(
+          icon: HugeIcons.strokeRoundedCalendar03,
+          value: '${data.workoutDays}',
+          label: 'Workout days',
+        ),
+        const SizedBox(width: AppSpacing.md),
+        _SummaryTile(
+          icon: HugeIcons.strokeRoundedDumbbell01,
+          value: fmt.format(data.totalVolume.round()),
+          label: 'Volume (kg)',
+        ),
+        const SizedBox(width: AppSpacing.md),
+        _SummaryTile(
+          icon: HugeIcons.strokeRoundedTick02,
+          value: '${data.totalSets}',
+          label: 'Sets',
+        ),
+      ],
+    );
+  }
+}
+
+class _SummaryTile extends StatelessWidget {
+  const _SummaryTile({required this.icon, required this.value, required this.label});
+  final IconData icon;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: AppRadii.rLg,
+          border: Border.all(color: c.border),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, size: 18, color: c.primary),
+            const SizedBox(height: 6),
+            FittedBox(
+              child: Text(value,
+                  style: AppTypography.numericLg.copyWith(color: c.textPrimary)),
+            ),
+            const SizedBox(height: 2),
+            Text(label,
+                textAlign: TextAlign.center,
+                style: AppTypography.caption.copyWith(color: c.textTertiary)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.child, this.subtitle});
+  final String title;
+  final String? subtitle;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: AppCard(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SectionHeader(title: title, subtitle: subtitle),
+            const SizedBox(height: AppSpacing.lg),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyHint extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: c.primarySoft,
+        borderRadius: AppRadii.rLg,
+      ),
+      child: Row(
+        children: [
+          Icon(HugeIcons.strokeRoundedInformationCircle, size: 20, color: c.onPrimarySoft),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              'Complete a workout to start filling in your stats.',
+              style: AppTypography.bodySm.copyWith(color: c.onPrimarySoft),
+            ),
+          ),
+        ],
       ),
     );
   }

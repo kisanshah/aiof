@@ -2,6 +2,7 @@ import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 
 import '../database/app_database.dart';
+import '../database/daos/analytics_dao.dart';
 import '../database/daos/exercise_dao.dart';
 import '../database/daos/session_dao.dart';
 import '../database/daos/template_dao.dart';
@@ -20,6 +21,9 @@ abstract class RegisterModule {
 
   @lazySingleton
   SessionDao sessionDao(AppDatabase db) => db.sessionDao;
+
+  @lazySingleton
+  AnalyticsDao analyticsDao(AppDatabase db) => db.analyticsDao;
 
   @lazySingleton
   Uuid get uuid => const Uuid();

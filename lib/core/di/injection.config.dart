@@ -13,6 +13,9 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:uuid/uuid.dart' as _i706;
 
+import '../../features/analytics/data/analytics_repository.dart' as _i981;
+import '../../features/analytics/presentation/cubit/analytics_cubit.dart'
+    as _i821;
 import '../../features/exercises/data/exercise_repository.dart' as _i857;
 import '../../features/exercises/presentation/cubit/exercise_catalog_cubit.dart'
     as _i959;
@@ -25,6 +28,7 @@ import '../../features/workout/data/workout_repository.dart' as _i33;
 import '../../features/workout/presentation/cubit/active_workout_cubit.dart'
     as _i630;
 import '../database/app_database.dart' as _i982;
+import '../database/daos/analytics_dao.dart' as _i169;
 import '../database/daos/exercise_dao.dart' as _i80;
 import '../database/daos/session_dao.dart' as _i674;
 import '../database/daos/template_dao.dart' as _i709;
@@ -54,12 +58,18 @@ extension GetItInjectableX on _i174.GetIt {
         () => registerModule.templateDao(gh<_i982.AppDatabase>()));
     gh.lazySingleton<_i674.SessionDao>(
         () => registerModule.sessionDao(gh<_i982.AppDatabase>()));
+    gh.lazySingleton<_i169.AnalyticsDao>(
+        () => registerModule.analyticsDao(gh<_i982.AppDatabase>()));
+    gh.lazySingleton<_i981.AnalyticsRepository>(
+        () => _i981.AnalyticsRepository(gh<_i169.AnalyticsDao>()));
     gh.lazySingleton<_i33.WorkoutRepository>(() => _i33.WorkoutRepository(
           gh<_i674.SessionDao>(),
           gh<_i709.TemplateDao>(),
           gh<_i80.ExerciseDao>(),
           gh<_i706.Uuid>(),
         ));
+    gh.factory<_i821.AnalyticsCubit>(
+        () => _i821.AnalyticsCubit(gh<_i981.AnalyticsRepository>()));
     gh.lazySingleton<_i857.ExerciseRepository>(() => _i857.ExerciseRepository(
           gh<_i80.ExerciseDao>(),
           gh<_i706.Uuid>(),

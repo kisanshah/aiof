@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import '../enums/enums.dart';
 import 'converters.dart';
+import 'daos/analytics_dao.dart';
 import 'daos/exercise_dao.dart';
 import 'daos/session_dao.dart';
 import 'daos/template_dao.dart';
@@ -20,7 +21,7 @@ part 'app_database.g.dart';
     SessionExercises,
     SessionSets,
   ],
-  daos: [ExerciseDao, TemplateDao, SessionDao],
+  daos: [ExerciseDao, TemplateDao, SessionDao, AnalyticsDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'aiof_workout'));

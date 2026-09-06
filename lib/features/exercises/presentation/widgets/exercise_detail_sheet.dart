@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/database/daos/session_dao.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
 
 /// Shows the exercise detail bottom sheet: focus areas, preparation, execution
@@ -110,18 +114,7 @@ class _ExerciseDetailSheet extends StatelessWidget {
                   _Section(
                     icon: HugeIcons.strokeRoundedClock01,
                     title: 'History',
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      decoration: BoxDecoration(
-                        color: c.surfaceSunken,
-                        borderRadius: AppRadii.rMd,
-                      ),
-                      child: Text(
-                        'No history yet. Complete a workout with this exercise to track your progress here.',
-                        style: AppTypography.bodySm.copyWith(color: c.textTertiary),
-                      ),
-                    ),
+                    child: _HistoryView(exerciseId: exercise.id),
                   ),
                 ],
               ),
@@ -264,4 +257,78 @@ class _TipRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Past performance for this exercise, loaded from completed session sets.
+class _HistoryView extends StatelessWidget {
+  const _HistoryView({required this.exerciseId});
+
+  final String exerciseId;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return FutureBuilder<List<SessionSet>>(
+      future: getIt<SessionDao>().completedSetsForExercise(exerciseId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return _box(c, 'Loading…');
+        }
+        final sets = [...?snapshot.data]
+          ..sort((a, b) => (b.completedAt ?? 0).compareTo(a.completedAt ?? 0));
+        if (sets.isEmpty) {
+          return _box(c,
+              'No history yet. Complete a workout with this exercise to track your progress here.');
+        }
+        return Column(
+          children: [
+            for (final s in sets.take(12))
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                          color: s.setType.color(c), shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    SizedBox(
+                      width: 62,
+                      child: Text(
+                        s.completedAt != null
+                            ? DateFormat.MMMd().format(
+                                DateTime.fromMillisecondsSinceEpoch(s.completedAt!))
+                            : '—',
+                        style: AppTypography.caption.copyWith(color: c.textTertiary),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(_fmtSet(s),
+                          style: AppTypography.bodyMd.copyWith(color: c.textPrimary)),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  String _fmtSet(SessionSet s) {
+    final w = s.actualWeight ?? s.targetWeight;
+    final r = s.actualReps ?? s.targetReps;
+    final weight = w == null ? '—' : '${Formatters.weight(w)} kg';
+    return '$weight × ${r ?? '—'}';
+  }
+
+  Widget _box(AppColors c, String text) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        decoration:
+            BoxDecoration(color: c.surfaceSunken, borderRadius: AppRadii.rMd),
+        child: Text(text, style: AppTypography.bodySm.copyWith(color: c.textTertiary)),
+      );
 }
