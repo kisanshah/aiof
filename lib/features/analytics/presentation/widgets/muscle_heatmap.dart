@@ -1,34 +1,43 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/enums/enums.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/analytics_models.dart';
-import 'body_muscle_map.dart';
+import 'svg_body_map.dart';
 
 String _fmtSets(double v) =>
     v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
 
-/// Front + back muscle-activation heatmap with a legend and tap-through to a
-/// per-muscle breakdown. PRD 2.5.A.
-class MuscleHeatmap extends StatelessWidget {
+/// Front + back muscle-activation heatmap (composed from the anatomical SVG
+/// segments) with a legend and tap-through to a per-muscle breakdown. PRD 2.5.A.
+class MuscleHeatmap extends StatefulWidget {
   const MuscleHeatmap({super.key, required this.data});
 
   final AnalyticsData data;
 
-  void _showRegion(BuildContext context, MuscleRegion region) {
-    final merged = <String, double>{};
-    for (final muscle in region.muscles) {
-      for (final contrib in data.muscleContributions[muscle] ??
-          const <MuscleContribution>[]) {
-        merged[contrib.exerciseName] =
-            (merged[contrib.exerciseName] ?? 0) + contrib.sets;
-      }
+  @override
+  State<MuscleHeatmap> createState() => _MuscleHeatmapState();
+}
+
+class _MuscleHeatmapState extends State<MuscleHeatmap> {
+  bool _ready = bodySvgsReady;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_ready) {
+      preloadBodySvgs().then((_) {
+        if (mounted) setState(() => _ready = true);
+      });
     }
-    final contributions = merged.entries
-        .map((e) => MuscleContribution(exerciseName: e.key, sets: e.value))
-        .toList()
-      ..sort((a, b) => b.sets.compareTo(a.sets));
-    final total = region.load(data.muscleLoad);
+  }
+
+  void _showMuscle(BuildContext context, Muscle muscle) {
+    final contributions = [
+      ...(widget.data.muscleContributions[muscle] ?? const <MuscleContribution>[])
+    ]..sort((a, b) => b.sets.compareTo(a.sets));
+    final total = widget.data.muscleLoad[muscle] ?? 0;
 
     showAppBottomSheet(
       context,
@@ -41,7 +50,7 @@ class MuscleHeatmap extends StatelessWidget {
             children: [
               const SheetHandle(),
               SheetHeader(
-                title: region.label,
+                title: muscle.label,
                 subtitle: '${_fmtSets(total)} weighted sets this period',
                 onClose: () => Navigator.of(sheetContext).pop(),
               ),
@@ -51,7 +60,7 @@ class MuscleHeatmap extends StatelessWidget {
                       AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.xl),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('No sets logged for this muscle yet.',
+                    child: Text('No sets logged for these muscles yet.',
                         style: AppTypography.bodyMd.copyWith(color: c.textTertiary)),
                   ),
                 )
@@ -99,26 +108,33 @@ class MuscleHeatmap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!_ready) {
+      return const SizedBox(
+        height: 300,
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    final load = widget.data.muscleLoad;
     return Column(
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: MuscleMapView(
-                regions: frontRegions(),
-                muscleLoad: data.muscleLoad,
+              child: SvgBodyView(
+                segments: frontSegments(),
+                muscleLoad: load,
                 caption: 'FRONT',
-                onTapRegion: (r) => _showRegion(context, r),
+                onTapMuscle: (m) => _showMuscle(context, m),
               ),
             ),
             const SizedBox(width: AppSpacing.xl),
             Expanded(
-              child: MuscleMapView(
-                regions: backRegions(),
-                muscleLoad: data.muscleLoad,
+              child: SvgBodyView(
+                segments: backSegments(),
+                muscleLoad: load,
                 caption: 'BACK',
-                onTapRegion: (r) => _showRegion(context, r),
+                onTapMuscle: (m) => _showMuscle(context, m),
               ),
             ),
           ],
