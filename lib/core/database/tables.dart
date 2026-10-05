@@ -116,3 +116,77 @@ class SessionSets extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// Nutritional target profile and active diet goal (calories and macros). Phase 1.
+@DataClassName('DietGoalEntry')
+class DietGoals extends Table {
+  TextColumn get id => text()();
+  TextColumn get goalType => textEnum<DietGoalType>()();
+  IntColumn get targetCalories => integer()();
+  IntColumn get proteinGrams => integer()();
+  IntColumn get carbsGrams => integer()();
+  IntColumn get fatGrams => integer()();
+  RealColumn get weightKg => real().nullable()();
+  TextColumn get activityLevel => textEnum<ActivityLevel>().nullable()();
+  TextColumn get gender => textEnum<Gender>().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Master food catalog and user pantry items. Phase 2.
+@DataClassName('FoodEntry')
+class Foods extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get category => textEnum<FoodCategory>()();
+  RealColumn get servingSize => real()();
+  TextColumn get servingUnit => text()();
+  IntColumn get calories => integer()();
+  RealColumn get protein => real()();
+  RealColumn get carbs => real()();
+  RealColumn get fat => real()();
+  RealColumn get fiber => real().nullable()();
+  BoolColumn get isInPantry => boolean().withDefault(const Constant(false))();
+  BoolColumn get isCustom => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Daily logged food entries assigned to meal slots (Phase 3).
+@DataClassName('DailyMealLogEntry')
+class DailyMealLogs extends Table {
+  TextColumn get id => text()();
+  /// Stored as ISO-8601 date string ("YYYY-MM-DD") for fast date queries.
+  TextColumn get date => text()();
+  TextColumn get mealType => textEnum<MealType>()();
+  TextColumn get foodName => text()();
+  TextColumn get foodId => text().nullable()();
+  RealColumn get amount => real()();
+  TextColumn get unit => text()();
+  IntColumn get calories => integer()();
+  RealColumn get protein => real()();
+  RealColumn get carbs => real()();
+  RealColumn get fat => real()();
+  BoolColumn get isEaten => boolean().withDefault(const Constant(true))();
+  IntColumn get loggedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Daily water intake in milliliters (Phase 5).
+@DataClassName('WaterLogEntry')
+class DailyWaterLogs extends Table {
+  TextColumn get date => text()(); // "YYYY-MM-DD"
+  IntColumn get amountMl => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {date};
+}

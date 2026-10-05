@@ -4,9 +4,13 @@ import 'package:drift_flutter/drift_flutter.dart';
 import '../enums/enums.dart';
 import 'converters.dart';
 import 'daos/analytics_dao.dart';
+import 'daos/diet_dao.dart';
 import 'daos/exercise_dao.dart';
+import 'daos/food_dao.dart';
+import 'daos/meal_log_dao.dart';
 import 'daos/session_dao.dart';
 import 'daos/template_dao.dart';
+import 'daos/water_log_dao.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -20,8 +24,21 @@ part 'app_database.g.dart';
     WorkoutSessions,
     SessionExercises,
     SessionSets,
+    DietGoals,
+    Foods,
+    DailyMealLogs,
+    DailyWaterLogs,
   ],
-  daos: [ExerciseDao, TemplateDao, SessionDao, AnalyticsDao],
+  daos: [
+    ExerciseDao,
+    TemplateDao,
+    SessionDao,
+    AnalyticsDao,
+    DietDao,
+    FoodDao,
+    MealLogDao,
+    WaterLogDao,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'aiof_workout'));
@@ -30,12 +47,26 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
+        },
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(dietGoals);
+          }
+          if (from < 3) {
+            await m.createTable(foods);
+          }
+          if (from < 4) {
+            await m.createTable(dailyMealLogs);
+          }
+          if (from < 5) {
+            await m.createTable(dailyWaterLogs);
+          }
         },
         beforeOpen: (details) async {
           // Enforce ON DELETE CASCADE relationships.

@@ -18,7 +18,7 @@ AppDatabase newTestDb() => AppDatabase.forTesting(NativeDatabase.memory());
 /// Seeds the curated catalog into a test db and returns it.
 Future<AppDatabase> seededTestDb() async {
   final db = newTestDb();
-  await DatabaseSeeder(db.exerciseDao).ensureSeeded();
+  await DatabaseSeeder(db.exerciseDao, db.foodDao).ensureSeeded();
   return db;
 }
 

@@ -27,6 +27,22 @@ class CustomExerciseRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [DietPage]
+class DietRoute extends PageRouteInfo<void> {
+  const DietRoute({List<PageRouteInfo>? children})
+    : super(DietRoute.name, initialChildren: children);
+
+  static const String name = 'DietRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const DietPage();
+    },
+  );
+}
+
+/// generated route for
 /// [ExercisePickerPage]
 class ExercisePickerRoute extends PageRouteInfo<void> {
   const ExercisePickerRoute({List<PageRouteInfo>? children})

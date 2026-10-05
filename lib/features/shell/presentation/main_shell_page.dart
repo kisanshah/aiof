@@ -77,6 +77,7 @@ class _MainShellPageState extends State<MainShellPage> {
       routes: const [
         RoutinesRoute(),
         ExercisesRoute(),
+        DietRoute(),
         ProgressRoute(),
       ],
       transitionBuilder: (context, child, animation) =>

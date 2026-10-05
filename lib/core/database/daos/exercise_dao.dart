@@ -18,6 +18,12 @@ class ExerciseDao extends DatabaseAccessor<AppDatabase>
         .watch();
   }
 
+  Future<List<Exercise>> getAll() {
+    return (select(exercises)
+          ..orderBy([(t) => OrderingTerm(expression: t.name)]))
+        .get();
+  }
+
   Future<List<Exercise>> getByIds(List<String> ids) {
     if (ids.isEmpty) return Future.value(const []);
     return (select(exercises)..where((t) => t.id.isIn(ids))).get();

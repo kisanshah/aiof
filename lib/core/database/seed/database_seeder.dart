@@ -3,24 +3,36 @@ import 'package:injectable/injectable.dart';
 
 import '../app_database.dart';
 import '../daos/exercise_dao.dart';
+import '../daos/food_dao.dart';
 import 'exercise_seed.dart';
+import 'food_seed.dart';
 
-/// Populates the master exercise catalog on first launch (idempotent — only
-/// runs when the table is empty). Uses deterministic slug ids so re-runs never
-/// create duplicates.
+/// Populates the master exercise and food catalog on first launch (idempotent).
 @lazySingleton
 class DatabaseSeeder {
-  DatabaseSeeder(this._exerciseDao);
+  DatabaseSeeder(this._exerciseDao, this._foodDao);
 
   final ExerciseDao _exerciseDao;
+  final FoodDao _foodDao;
 
   Future<void> ensureSeeded() async {
-    final existing = await _exerciseDao.countAll();
-    if (existing > 0) return;
-    await _exerciseDao.insertAll(kSeedExercises.map(_toCompanion).toList());
+    await _seedExercises();
+    await _seedFoods();
   }
 
-  ExercisesCompanion _toCompanion(SeedExercise s) {
+  Future<void> _seedExercises() async {
+    final existing = await _exerciseDao.countAll();
+    if (existing > 0) return;
+    await _exerciseDao.insertAll(kSeedExercises.map(_toExerciseCompanion).toList());
+  }
+
+  Future<void> _seedFoods() async {
+    final existing = await _foodDao.countAll();
+    if (existing > 0) return;
+    await _foodDao.insertAll(kSeedFoods.map(_toFoodCompanion).toList());
+  }
+
+  ExercisesCompanion _toExerciseCompanion(SeedExercise s) {
     return ExercisesCompanion.insert(
       id: _slug(s.name),
       name: s.name,
@@ -33,6 +45,24 @@ class DatabaseSeeder {
       createdAt: 0,
       prepInstructions: Value(s.prep),
       isCustom: const Value(false),
+    );
+  }
+
+  FoodsCompanion _toFoodCompanion(SeedFood f) {
+    return FoodsCompanion.insert(
+      id: _slug(f.name),
+      name: f.name,
+      category: f.category,
+      servingSize: f.servingSize,
+      servingUnit: f.servingUnit,
+      calories: f.calories,
+      protein: f.protein,
+      carbs: f.carbs,
+      fat: f.fat,
+      fiber: Value(f.fiber),
+      isInPantry: Value(f.defaultInPantry),
+      isCustom: const Value(false),
+      createdAt: 0,
     );
   }
 

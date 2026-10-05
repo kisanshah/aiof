@@ -57,13 +57,20 @@ class AppBottomNav extends StatelessWidget {
                   _StartButton(onTap: onStart),
                   Expanded(
                     child: _NavItem(
-                      icon: HugeIcons.strokeRoundedChartLineData01,
-                      label: 'Progress',
+                      icon: HugeIcons.strokeRoundedApple01,
+                      label: 'Diet',
                       selected: currentIndex == 2,
                       onTap: () => onTap(2),
                     ),
                   ),
-                  const Expanded(child: SizedBox()),
+                  Expanded(
+                    child: _NavItem(
+                      icon: HugeIcons.strokeRoundedChartLineData01,
+                      label: 'Progress',
+                      selected: currentIndex == 3,
+                      onTap: () => onTap(3),
+                    ),
+                  ),
                 ],
               ),
             ),

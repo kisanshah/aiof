@@ -21,6 +21,18 @@ class SessionDao extends DatabaseAccessor<AppDatabase> with _$SessionDaoMixin {
         .getSingleOrNull();
   }
 
+  /// Returns workout sessions started between [startMs] and [endMs].
+  Future<List<WorkoutSession>> getSessionsBetween(int startMs, int endMs) {
+    return (select(workoutSessions)
+          ..where((t) =>
+              t.startedAt.isBiggerOrEqualValue(startMs) &
+              t.startedAt.isSmallerOrEqualValue(endMs))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.startedAt, mode: OrderingMode.desc)
+          ]))
+        .get();
+  }
+
   Future<List<SessionExercise>> getExercises(String sessionId) {
     return (select(sessionExercises)
           ..where((t) => t.sessionId.equals(sessionId))
