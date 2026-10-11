@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/enums/enums.dart';
+import '../../../../core/settings/settings.dart';
 import '../../data/workout_repository.dart';
 import '../../domain/active_models.dart';
 
@@ -28,17 +29,31 @@ class RestState {
 /// rebuilds only on real data changes via [state].revision.
 @lazySingleton
 class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
-  ActiveWorkoutCubit(this._repository, this._uuid)
-      : super(const ActiveWorkoutState());
+  ActiveWorkoutCubit(this._repository, this._uuid, this._settings)
+      : super(const ActiveWorkoutState()) {
+    _settingsSub = _settings.watch().listen((s) {
+      restDefaultSeconds = s.restTimerSeconds;
+      autoStartRest = s.autoStartRestTimer;
+      hapticsEnabled = s.hapticsEnabled;
+    });
+  }
 
   final WorkoutRepository _repository;
   final Uuid _uuid;
+  final SettingsRepository _settings;
 
   final ValueNotifier<Duration> elapsed = ValueNotifier(Duration.zero);
   final ValueNotifier<RestState?> rest = ValueNotifier(null);
 
   int _rev = 0;
+
+  /// Mirrors of the persisted preferences, kept in plain fields so the hot
+  /// logging path never has to touch the database.
   int restDefaultSeconds = 90;
+  bool autoStartRest = true;
+  bool hapticsEnabled = true;
+
+  StreamSubscription<AppSettings>? _settingsSub;
   Timer? _stopwatch;
   Timer? _restTimer;
   Timer? _persistDebounce;
@@ -133,7 +148,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
       if (next <= Duration.zero) {
         _restTimer?.cancel();
         rest.value = null;
-        HapticFeedback.heavyImpact();
+        if (hapticsEnabled) HapticFeedback.heavyImpact();
       } else {
         rest.value = RestState(remaining: next, total: current.total);
       }
@@ -178,8 +193,8 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
       set.actualReps ??= set.targetReps;
       set.isCompleted = true;
       set.completedAt = DateTime.now().millisecondsSinceEpoch;
-      HapticFeedback.mediumImpact();
-      startRest();
+      if (hapticsEnabled) HapticFeedback.mediumImpact();
+      if (autoStartRest) startRest();
     }
     _touch();
   }
@@ -332,6 +347,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     _stopwatch?.cancel();
     _restTimer?.cancel();
     _persistDebounce?.cancel();
+    _settingsSub?.cancel();
     elapsed.dispose();
     rest.dispose();
     return super.close();

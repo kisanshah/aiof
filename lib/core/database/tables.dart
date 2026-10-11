@@ -190,3 +190,56 @@ class DailyWaterLogs extends Table {
   @override
   Set<Column> get primaryKey => {date};
 }
+
+/// Single-row table (id is always [UserSettingsEntry.singletonId]) holding every
+/// app preference and the lightweight user profile. One row keeps reads cheap
+/// and makes "reset to defaults" a single write.
+@DataClassName('UserSettingsEntry')
+class UserSettings extends Table {
+  IntColumn get id => integer().withDefault(const Constant(1))();
+
+  // Appearance.
+  TextColumn get themeMode => textEnum<AppThemeMode>()();
+  TextColumn get unitSystem => textEnum<UnitSystem>()();
+
+  // Workout defaults.
+  IntColumn get restTimerSeconds => integer().withDefault(const Constant(90))();
+  BoolColumn get autoStartRestTimer =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get hapticsEnabled => boolean().withDefault(const Constant(true))();
+  IntColumn get weeklyWorkoutGoal => integer().withDefault(const Constant(4))();
+
+  // Notifications.
+  BoolColumn get notificationsEnabled =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get restTimerAlertEnabled =>
+      boolean().withDefault(const Constant(true))();
+
+  // Profile.
+  TextColumn get displayName => text().nullable()();
+  RealColumn get heightCm => real().nullable()();
+  IntColumn get birthYear => integer().nullable()();
+  TextColumn get gender => textEnum<Gender>().nullable()();
+
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A point-in-time body measurement. Values are always metric (kg / cm / %);
+/// the display layer converts per the active [UnitSystem].
+@DataClassName('BodyMeasurementEntry')
+class BodyMeasurements extends Table {
+  TextColumn get id => text()();
+  TextColumn get type => textEnum<MeasurementType>()();
+  RealColumn get value => real()();
+  TextColumn get note => text().nullable()();
+
+  /// Epoch ms of the *day* being recorded (local midnight), so a day can hold
+  /// at most one entry per type and charts bucket cleanly.
+  IntColumn get measuredAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

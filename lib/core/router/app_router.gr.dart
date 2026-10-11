@@ -11,6 +11,22 @@
 part of 'app_router.dart';
 
 /// generated route for
+/// [BodyPage]
+class BodyRoute extends PageRouteInfo<void> {
+  const BodyRoute({List<PageRouteInfo>? children})
+    : super(BodyRoute.name, initialChildren: children);
+
+  static const String name = 'BodyRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const BodyPage();
+    },
+  );
+}
+
+/// generated route for
 /// [CustomExercisePage]
 class CustomExerciseRoute extends PageRouteInfo<void> {
   const CustomExerciseRoute({List<PageRouteInfo>? children})
@@ -75,6 +91,59 @@ class ExercisesRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [HistoryDetailPage]
+class HistoryDetailRoute extends PageRouteInfo<HistoryDetailRouteArgs> {
+  HistoryDetailRoute({
+    Key? key,
+    required String sessionId,
+    List<PageRouteInfo>? children,
+  }) : super(
+         HistoryDetailRoute.name,
+         args: HistoryDetailRouteArgs(key: key, sessionId: sessionId),
+         initialChildren: children,
+       );
+
+  static const String name = 'HistoryDetailRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<HistoryDetailRouteArgs>();
+      return HistoryDetailPage(key: args.key, sessionId: args.sessionId);
+    },
+  );
+}
+
+class HistoryDetailRouteArgs {
+  const HistoryDetailRouteArgs({this.key, required this.sessionId});
+
+  final Key? key;
+
+  final String sessionId;
+
+  @override
+  String toString() {
+    return 'HistoryDetailRouteArgs{key: $key, sessionId: $sessionId}';
+  }
+}
+
+/// generated route for
+/// [HistoryPage]
+class HistoryRoute extends PageRouteInfo<void> {
+  const HistoryRoute({List<PageRouteInfo>? children})
+    : super(HistoryRoute.name, initialChildren: children);
+
+  static const String name = 'HistoryRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const HistoryPage();
+    },
+  );
+}
+
+/// generated route for
 /// [LiveWorkoutPage]
 class LiveWorkoutRoute extends PageRouteInfo<void> {
   const LiveWorkoutRoute({List<PageRouteInfo>? children})
@@ -134,6 +203,22 @@ class RoutinesRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const RoutinesPage();
+    },
+  );
+}
+
+/// generated route for
+/// [SettingsPage]
+class SettingsRoute extends PageRouteInfo<void> {
+  const SettingsRoute({List<PageRouteInfo>? children})
+    : super(SettingsRoute.name, initialChildren: children);
+
+  static const String name = 'SettingsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SettingsPage();
     },
   );
 }

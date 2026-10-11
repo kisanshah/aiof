@@ -22,6 +22,11 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.success,
     required this.warning,
     required this.danger,
+    required this.info,
+    required this.protein,
+    required this.carbs,
+    required this.fat,
+    required this.water,
     required this.warmup,
     required this.working,
     required this.dropSet,
@@ -50,6 +55,17 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color success;
   final Color warning;
   final Color danger;
+
+  /// Neutral-informational accent (post-workout window, tips).
+  final Color info;
+
+  // Macro accents — one per nutrient so rings, bars and legends agree.
+  final Color protein;
+  final Color carbs;
+  final Color fat;
+
+  /// Hydration accent.
+  final Color water;
 
   // Set-type accents.
   final Color warmup;
@@ -83,6 +99,11 @@ class AppColors extends ThemeExtension<AppColors> {
     success: Color(0xFF12946A),
     warning: Color(0xFFC9820E),
     danger: Color(0xFFE1372B),
+    info: Color(0xFF2F6FD0),
+    protein: Color(0xFF2E9E2E),
+    carbs: Color(0xFFD99206),
+    fat: Color(0xFFE07204),
+    water: Color(0xFF0082AD),
     warmup: Color(0xFFD98324),
     working: Color(0xFFE11D2A),
     dropSet: Color(0xFF6C5CE7),
@@ -112,6 +133,11 @@ class AppColors extends ThemeExtension<AppColors> {
     success: Color(0xFF2BB57E),
     warning: Color(0xFFE0A94A),
     danger: Color(0xFFFF5A50),
+    info: Color(0xFF5B9BF0),
+    protein: Color(0xFF55C95A),
+    carbs: Color(0xFFF0B544),
+    fat: Color(0xFFFF9A3D),
+    water: Color(0xFF3FC0E8),
     warmup: Color(0xFFE8A33D),
     working: Color(0xFFFF4D57),
     dropSet: Color(0xFF8B7BFF),
@@ -142,6 +168,11 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? success,
     Color? warning,
     Color? danger,
+    Color? info,
+    Color? protein,
+    Color? carbs,
+    Color? fat,
+    Color? water,
     Color? warmup,
     Color? working,
     Color? dropSet,
@@ -170,6 +201,11 @@ class AppColors extends ThemeExtension<AppColors> {
       success: success ?? this.success,
       warning: warning ?? this.warning,
       danger: danger ?? this.danger,
+      info: info ?? this.info,
+      protein: protein ?? this.protein,
+      carbs: carbs ?? this.carbs,
+      fat: fat ?? this.fat,
+      water: water ?? this.water,
       warmup: warmup ?? this.warmup,
       working: working ?? this.working,
       dropSet: dropSet ?? this.dropSet,
@@ -204,6 +240,11 @@ class AppColors extends ThemeExtension<AppColors> {
       success: l(success, other.success),
       warning: l(warning, other.warning),
       danger: l(danger, other.danger),
+      info: l(info, other.info),
+      protein: l(protein, other.protein),
+      carbs: l(carbs, other.carbs),
+      fat: l(fat, other.fat),
+      water: l(water, other.water),
       warmup: l(warmup, other.warmup),
       working: l(working, other.working),
       dropSet: l(dropSet, other.dropSet),

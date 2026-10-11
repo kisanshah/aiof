@@ -2,13 +2,17 @@ import 'package:aiof/features/workout/presentation/pages/live_workout_page.dart'
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
+import '../../features/body/presentation/pages/body_page.dart';
 import '../../features/diet/presentation/pages/diet_page.dart';
 import '../../features/exercises/presentation/pages/custom_exercise_page.dart';
 import '../../features/exercises/presentation/pages/exercise_picker_page.dart';
 import '../../features/exercises/presentation/pages/exercises_page.dart';
+import '../../features/history/presentation/pages/history_detail_page.dart';
+import '../../features/history/presentation/pages/history_page.dart';
 import '../../features/progress/presentation/pages/progress_page.dart';
 import '../../features/routines/presentation/pages/routines_page.dart';
 import '../../features/routines/presentation/pages/template_editor_page.dart';
+import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/shell/presentation/main_shell_page.dart';
 
 part 'app_router.gr.dart';
@@ -32,5 +36,9 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: ExercisePickerRoute.page, path: '/exercise-picker'),
         AutoRoute(page: CustomExerciseRoute.page, path: '/custom-exercise'),
         AutoRoute(page: LiveWorkoutRoute.page, path: '/live-workout'),
+        AutoRoute(page: SettingsRoute.page, path: '/settings'),
+        AutoRoute(page: HistoryRoute.page, path: '/history'),
+        AutoRoute(page: HistoryDetailRoute.page, path: '/history/:sessionId'),
+        AutoRoute(page: BodyRoute.page, path: '/body'),
       ];
 }

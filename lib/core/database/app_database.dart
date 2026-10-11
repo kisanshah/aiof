@@ -4,11 +4,13 @@ import 'package:drift_flutter/drift_flutter.dart';
 import '../enums/enums.dart';
 import 'converters.dart';
 import 'daos/analytics_dao.dart';
+import 'daos/body_dao.dart';
 import 'daos/diet_dao.dart';
 import 'daos/exercise_dao.dart';
 import 'daos/food_dao.dart';
 import 'daos/meal_log_dao.dart';
 import 'daos/session_dao.dart';
+import 'daos/settings_dao.dart';
 import 'daos/template_dao.dart';
 import 'daos/water_log_dao.dart';
 import 'tables.dart';
@@ -28,6 +30,8 @@ part 'app_database.g.dart';
     Foods,
     DailyMealLogs,
     DailyWaterLogs,
+    UserSettings,
+    BodyMeasurements,
   ],
   daos: [
     ExerciseDao,
@@ -38,6 +42,8 @@ part 'app_database.g.dart';
     FoodDao,
     MealLogDao,
     WaterLogDao,
+    SettingsDao,
+    BodyDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -47,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -66,6 +72,10 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 5) {
             await m.createTable(dailyWaterLogs);
+          }
+          if (from < 6) {
+            await m.createTable(userSettings);
+            await m.createTable(bodyMeasurements);
           }
         },
         beforeOpen: (details) async {

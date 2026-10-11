@@ -2,20 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../theme/theme.dart';
+import 'app_button.dart';
 
-/// Presents a themed modal bottom sheet (rounded top, drag handle via
-/// [SheetHeader], safe-area aware).
+/// Presents a modal bottom sheet using the app's [BottomSheetThemeData]
+/// (rounded top, themed barrier, max width).
+///
+/// Keyboard insets are deliberately NOT applied here — several sheets already
+/// apply their own, and padding twice pushes the content clear off-screen.
+/// [AppSheet] handles it for anything built on top of this.
 Future<T?> showAppBottomSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
   bool isScrollControlled = true,
+  bool isDismissible = true,
+  bool enableDrag = true,
+  bool useRootNavigator = false,
 }) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: isScrollControlled,
+    isDismissible: isDismissible,
+    enableDrag: enableDrag,
+    useRootNavigator: useRootNavigator,
     useSafeArea: true,
-    backgroundColor: context.colors.surface,
-    barrierColor: context.colors.overlay.withValues(alpha: 0.5),
     builder: builder,
   );
 }
@@ -26,13 +35,15 @@ class SheetHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sheetTheme = Theme.of(context).bottomSheetTheme;
+    final size = sheetTheme.dragHandleSize ?? const Size(40, 4);
     return Center(
       child: Container(
         margin: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
-        width: 40,
-        height: 4,
+        width: size.width,
+        height: size.height,
         decoration: BoxDecoration(
-          color: context.colors.borderStrong,
+          color: sheetTheme.dragHandleColor ?? context.colors.borderStrong,
           borderRadius: AppRadii.rPill,
         ),
       ),
@@ -71,26 +82,113 @@ class SheetHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTypography.headingLg.copyWith(color: c.textPrimary)),
+                Text(title,
+                    style:
+                        AppTypography.headingLg.copyWith(color: c.textPrimary)),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
                   Text(subtitle!,
-                      style: AppTypography.bodySm.copyWith(color: c.textSecondary)),
+                      style:
+                          AppTypography.bodySm.copyWith(color: c.textSecondary)),
                 ],
               ],
             ),
           ),
           if (trailing != null) trailing!,
           if (onClose != null)
-            IconButton(
-              onPressed: onClose ?? () => Navigator.of(context).pop(),
-              icon: Icon(HugeIcons.strokeRoundedCancel01, size: 22, color: c.textSecondary),
-              style: IconButton.styleFrom(
-                backgroundColor: c.surfaceSunken,
-                minimumSize: const Size(38, 38),
+            Padding(
+              padding: const EdgeInsets.only(left: AppSpacing.sm),
+              child: AppIconButton(
+                icon: HugeIcons.strokeRoundedCancel01,
+                iconSize: 18,
+                size: 38,
+                onPressed: onClose,
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Standard sheet layout: handle, header, a scrollable body that never grows
+/// past [maxHeightFactor] of the screen, and a pinned footer for the primary
+/// action. Lets a sheet's content stay scrollable without the action scrolling
+/// out of reach.
+class AppSheet extends StatelessWidget {
+  const AppSheet({
+    super.key,
+    required this.title,
+    required this.child,
+    this.subtitle,
+    this.footer,
+    this.headerTrailing,
+    this.showHandle = true,
+    this.showClose = true,
+    this.maxHeightFactor = 0.9,
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget child;
+
+  /// Pinned below the scroll area — typically a primary [AppButton].
+  final Widget? footer;
+  final Widget? headerTrailing;
+  final bool showHandle;
+  final bool showClose;
+  final double maxHeightFactor;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final media = MediaQuery.of(context);
+    final keyboard = media.viewInsets.bottom;
+    // Shrink against the keyboard as well as lifting above it, so the pinned
+    // footer stays reachable instead of being pushed past the top of the sheet.
+    final maxHeight = (media.size.height - keyboard) * maxHeightFactor;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (showHandle) const SheetHandle(),
+            SheetHeader(
+              title: title,
+              subtitle: subtitle,
+              trailing: headerTrailing,
+              onClose: showClose ? () => Navigator.of(context).pop() : null,
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: padding,
+                physics: const BouncingScrollPhysics(),
+                child: child,
+              ),
+            ),
+            if (footer != null)
+              Container(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.md,
+                  AppSpacing.xl,
+                  AppSpacing.lg,
+                ),
+                decoration: BoxDecoration(
+                  color: c.surface,
+                  border: Border(top: BorderSide(color: c.border)),
+                ),
+                child: footer!,
+              )
+            else
+              const SizedBox(height: AppSpacing.xl),
+          ],
+        ),
       ),
     );
   }

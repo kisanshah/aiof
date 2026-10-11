@@ -1,6 +1,7 @@
 import 'package:aiof/core/database/app_database.dart';
 import 'package:aiof/core/database/seed/database_seeder.dart';
 import 'package:aiof/core/services/notification_service.dart';
+import 'package:aiof/core/settings/settings.dart';
 import 'package:aiof/core/theme/theme.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,11 @@ Future<AppDatabase> seededTestDb() async {
   await DatabaseSeeder(db.exerciseDao, db.foodDao).ensureSeeded();
   return db;
 }
+
+/// A settings repository over [db] (or a throwaway db when the test doesn't
+/// care about preferences and only needs the dependency satisfied).
+SettingsRepository testSettings([AppDatabase? db]) =>
+    SettingsRepository((db ?? newTestDb()).settingsDao);
 
 /// No-op notification service so repository tests don't touch platform channels.
 class FakeNotificationService extends NotificationService {

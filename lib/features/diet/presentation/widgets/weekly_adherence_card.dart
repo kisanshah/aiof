@@ -54,13 +54,13 @@ class WeeklyAdherenceCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFB8500).withAlpha(40),
+                    color: c.fat.withAlpha(40),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     '🔥 $streak-Day Streak',
-                    style: const TextStyle(
-                      color: Color(0xFFFB8500),
+                    style: TextStyle(
+                      color: c.fat,
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                     ),
@@ -81,10 +81,10 @@ class WeeklyAdherenceCard extends StatelessWidget {
                 indicatorColor = c.surfaceSunken;
                 statusIcon = Icons.remove;
               } else if (day.isTargetMet) {
-                indicatorColor = const Color(0xFF2BB57E);
+                indicatorColor = c.success;
                 statusIcon = Icons.check_rounded;
               } else {
-                indicatorColor = const Color(0xFFE0A94A);
+                indicatorColor = c.warning;
                 statusIcon = Icons.circle;
               }
 
@@ -187,7 +187,7 @@ class WeeklyAdherenceCard extends StatelessWidget {
                               : '+$netDiff kcal Surplus',
                       style: TextStyle(
                         color: netDiff.abs() <= 300
-                            ? const Color(0xFF2BB57E)
+                            ? c.success
                             : (netDiff > 0 ? c.warning : c.textPrimary),
                         fontSize: 14,
                         fontWeight: FontWeight.w800,

@@ -23,10 +23,10 @@ class WorkoutNutritionBanner extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isPostWorkoutWindow ? const Color(0xFF1E2638) : c.surfaceElevated,
+        color: c.surfaceElevated,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isPostWorkoutWindow ? const Color(0xFF4A90E2) : c.border,
+          color: isPostWorkoutWindow ? c.info : c.border,
           width: isPostWorkoutWindow ? 1.5 : 1,
         ),
       ),
@@ -37,7 +37,7 @@ class WorkoutNutritionBanner extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: isPostWorkoutWindow
-                  ? const Color(0xFF4A90E2).withAlpha(50)
+                  ? c.info.withAlpha(50)
                   : c.primarySoft,
               shape: BoxShape.circle,
             ),
@@ -46,7 +46,7 @@ class WorkoutNutritionBanner extends StatelessWidget {
                   ? HugeIcons.strokeRoundedFlash
                   : HugeIcons.strokeRoundedDumbbell01,
               size: 20,
-              color: isPostWorkoutWindow ? const Color(0xFF4A90E2) : c.primary,
+              color: isPostWorkoutWindow ? c.info : c.primary,
             ),
           ),
           const SizedBox(width: 12),
@@ -69,7 +69,7 @@ class WorkoutNutritionBanner extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF4A90E2),
+                          color: c.info,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: const Text(

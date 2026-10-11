@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../theme/theme.dart';
@@ -22,6 +23,9 @@ class AppTextField extends StatelessWidget {
     this.textInputAction,
     this.textCapitalization = TextCapitalization.sentences,
     this.enabled = true,
+    this.inputFormatters,
+    this.suffixText,
+    this.focusNode,
   });
 
   final TextEditingController? controller;
@@ -29,6 +33,11 @@ class AppTextField extends StatelessWidget {
   final String? label;
   final IconData? prefixIcon;
   final Widget? suffix;
+
+  /// Static unit suffix (kg, cm, %) rendered inside the field.
+  final String? suffixText;
+  final List<TextInputFormatter>? inputFormatters;
+  final FocusNode? focusNode;
   final TextInputType? keyboardType;
   final int? maxLines;
   final int? minLines;
@@ -51,6 +60,7 @@ class AppTextField extends StatelessWidget {
         ],
         TextField(
           controller: controller,
+          focusNode: focusNode,
           keyboardType: keyboardType,
           maxLines: maxLines,
           minLines: minLines,
@@ -58,6 +68,7 @@ class AppTextField extends StatelessWidget {
           onSubmitted: onSubmitted,
           autofocus: autofocus,
           enabled: enabled,
+          inputFormatters: inputFormatters,
           textInputAction: textInputAction,
           textCapitalization: textCapitalization,
           style: AppTypography.bodyLg.copyWith(color: c.textPrimary),
@@ -69,6 +80,8 @@ class AppTextField extends StatelessWidget {
                 : null,
             prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             suffixIcon: suffix,
+            suffixText: suffixText,
+            suffixStyle: AppTypography.bodyMd.copyWith(color: c.textTertiary),
           ),
         ),
       ],

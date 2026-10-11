@@ -339,7 +339,7 @@ class _IntakeSummaryCard extends StatelessWidget {
                   label: 'Protein',
                   currentGrams: consumedP,
                   targetGrams: targetP,
-                  color: const Color(0xFF38B000),
+                  color: c.protein,
                 ),
               ),
               const SizedBox(width: 12),
@@ -348,7 +348,7 @@ class _IntakeSummaryCard extends StatelessWidget {
                   label: 'Carbs',
                   currentGrams: consumedC,
                   targetGrams: targetC,
-                  color: const Color(0xFFFFB703),
+                  color: c.carbs,
                 ),
               ),
               const SizedBox(width: 12),
@@ -357,7 +357,7 @@ class _IntakeSummaryCard extends StatelessWidget {
                   label: 'Fats',
                   currentGrams: consumedF,
                   targetGrams: targetF,
-                  color: const Color(0xFFFB8500),
+                  color: c.fat,
                 ),
               ),
             ],
@@ -526,7 +526,7 @@ class _AllPhasesCompleteCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.verified_rounded, color: const Color(0xFF2BB57E), size: 22),
+              Icon(Icons.verified_rounded, color: c.success, size: 22),
               const SizedBox(width: 8),
               Text(
                 'Complete Diet Engine Active',

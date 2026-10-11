@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../../../../core/enums/enums.dart';
+import '../../../../core/settings/settings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/template_models.dart';
@@ -32,10 +35,19 @@ class EditorSetRow extends StatefulWidget {
 }
 
 class _EditorSetRowState extends State<EditorSetRow> {
-  late final TextEditingController _weight =
-      TextEditingController(text: Formatters.weight(widget.set.targetWeight));
+  /// Targets persist in kilograms; the field shows and accepts the active unit.
+  UnitSystem get _units => context.read<SettingsCubit>().state.unitSystem;
+
+  late final TextEditingController _weight = TextEditingController();
   late final TextEditingController _reps =
       TextEditingController(text: widget.set.targetReps?.toString() ?? '');
+
+  @override
+  void initState() {
+    super.initState();
+    final kg = widget.set.targetWeight;
+    _weight.text = kg == null ? '' : Formatters.weightIn(_units, kg, decimals: 2);
+  }
 
   @override
   void dispose() {
@@ -80,7 +92,12 @@ class _EditorSetRowState extends State<EditorSetRow> {
             child: _NumField(
               controller: _weight,
               decimal: true,
-              onChanged: (v) => widget.onWeight(double.tryParse(v)),
+              onChanged: (v) {
+                final typed = double.tryParse(v);
+                widget.onWeight(
+                  typed == null ? null : _units.toStorageWeight(typed),
+                );
+              },
             ),
           ),
           const SizedBox(width: AppSpacing.sm),

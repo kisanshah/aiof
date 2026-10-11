@@ -50,7 +50,7 @@ void main() {
     }
 
     test('startFromTemplate attaches an active session', () async {
-      final cubit = ActiveWorkoutCubit(repo, uuid);
+      final cubit = ActiveWorkoutCubit(repo, uuid, testSettings(db));
       addTearDown(cubit.close);
       await cubit.startFromTemplate(await makeTemplate());
       expect(cubit.state.hasActive, true);
@@ -58,7 +58,7 @@ void main() {
     });
 
     test('toggleSetComplete commits ghost targets, computes volume, starts rest', () async {
-      final cubit = ActiveWorkoutCubit(repo, uuid);
+      final cubit = ActiveWorkoutCubit(repo, uuid, testSettings(db));
       addTearDown(cubit.close);
       await cubit.startFromTemplate(await makeTemplate());
       final ex = cubit.session!.exercises.single;
@@ -75,7 +75,7 @@ void main() {
     });
 
     test('typed actuals override the ghost target', () async {
-      final cubit = ActiveWorkoutCubit(repo, uuid);
+      final cubit = ActiveWorkoutCubit(repo, uuid, testSettings(db));
       addTearDown(cubit.close);
       await cubit.startFromTemplate(await makeTemplate());
       final ex = cubit.session!.exercises.single;
@@ -90,7 +90,7 @@ void main() {
     });
 
     test('toggling a completed set un-completes it', () async {
-      final cubit = ActiveWorkoutCubit(repo, uuid);
+      final cubit = ActiveWorkoutCubit(repo, uuid, testSettings(db));
       addTearDown(cubit.close);
       await cubit.startFromTemplate(await makeTemplate());
       final ex = cubit.session!.exercises.single;
@@ -102,7 +102,7 @@ void main() {
     });
 
     test('addSet and removeSet mutate the exercise', () async {
-      final cubit = ActiveWorkoutCubit(repo, uuid);
+      final cubit = ActiveWorkoutCubit(repo, uuid, testSettings(db));
       addTearDown(cubit.close);
       await cubit.startFromTemplate(await makeTemplate());
       final ex = cubit.session!.exercises.single;
@@ -114,7 +114,7 @@ void main() {
     });
 
     test('substituteExercise swaps identity but keeps sets', () async {
-      final cubit = ActiveWorkoutCubit(repo, uuid);
+      final cubit = ActiveWorkoutCubit(repo, uuid, testSettings(db));
       addTearDown(cubit.close);
       await cubit.startFromTemplate(await makeTemplate());
       final ex = cubit.session!.exercises.single;
@@ -130,7 +130,7 @@ void main() {
     });
 
     test('reorderExercises changes order', () async {
-      final cubit = ActiveWorkoutCubit(repo, uuid);
+      final cubit = ActiveWorkoutCubit(repo, uuid, testSettings(db));
       addTearDown(cubit.close);
       await cubit.startFromTemplate(
           await makeTemplate(names: ['Barbell Bench Press', 'Back Squat']));
@@ -140,7 +140,7 @@ void main() {
     });
 
     test('rest timer start / adjust / skip', () async {
-      final cubit = ActiveWorkoutCubit(repo, uuid);
+      final cubit = ActiveWorkoutCubit(repo, uuid, testSettings(db));
       addTearDown(cubit.close);
       await cubit.startQuickStart();
       cubit.startRest(const Duration(seconds: 60));
@@ -164,7 +164,7 @@ void main() {
           const Duration(hours: 13).inMilliseconds;
       await repo.persist(session);
 
-      final cubit = ActiveWorkoutCubit(repo, uuid);
+      final cubit = ActiveWorkoutCubit(repo, uuid, testSettings(db));
       addTearDown(cubit.close);
       await cubit.restore();
 
@@ -178,7 +178,7 @@ void main() {
           const Duration(hours: 13).inMilliseconds;
       await repo.persist(session);
 
-      final cubit = ActiveWorkoutCubit(repo, uuid);
+      final cubit = ActiveWorkoutCubit(repo, uuid, testSettings(db));
       addTearDown(cubit.close);
       await cubit.restore();
 
@@ -203,7 +203,7 @@ void main() {
     });
 
     test('finish with syncToPlan calls both finish and syncToPlan', () async {
-      final cubit = ActiveWorkoutCubit(repo, uuid);
+      final cubit = ActiveWorkoutCubit(repo, uuid, testSettings());
       addTearDown(cubit.close);
       await cubit.startQuickStart();
       await cubit.finish(syncToPlan: true);
@@ -214,7 +214,7 @@ void main() {
     });
 
     test('finish without syncToPlan never calls syncToPlan', () async {
-      final cubit = ActiveWorkoutCubit(repo, uuid);
+      final cubit = ActiveWorkoutCubit(repo, uuid, testSettings());
       addTearDown(cubit.close);
       await cubit.startQuickStart();
       await cubit.finish(syncToPlan: false);

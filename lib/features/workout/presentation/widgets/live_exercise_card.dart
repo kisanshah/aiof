@@ -1,3 +1,4 @@
+import 'package:aiof/core/settings/settings_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
@@ -92,7 +93,11 @@ class LiveExerciseCard extends StatelessWidget {
             children: [
               const SizedBox(width: 38, child: _Label('SET')),
               const SizedBox(width: AppSpacing.sm),
-              const Expanded(child: Center(child: _Label('WEIGHT'))),
+              Expanded(
+                child: Center(
+                  child: _Label(context.units.weightUnit.toUpperCase()),
+                ),
+              ),
               const SizedBox(width: AppSpacing.sm),
               const Expanded(child: Center(child: _Label('REPS'))),
               const SizedBox(width: AppSpacing.sm),

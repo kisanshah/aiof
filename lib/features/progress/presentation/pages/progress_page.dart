@@ -5,6 +5,8 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/router/app_router.dart';
+import '../../../../core/settings/settings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../analytics/domain/analytics_models.dart';
@@ -44,7 +46,17 @@ class _ProgressPageState extends State<ProgressPage> {
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Progress')),
+        appBar: AppBar(
+          title: const Text('Progress'),
+          actions: [
+            IconButton(
+              onPressed: () => context.router.push(const SettingsRoute()),
+              icon: const Icon(Icons.settings_outlined),
+              tooltip: 'Settings',
+            ),
+            const SizedBox(width: AppSpacing.sm),
+          ],
+        ),
         body: BlocBuilder<AnalyticsCubit, AnalyticsState>(
           builder: (context, state) {
             final data = state.data;
@@ -69,6 +81,8 @@ class _ProgressPageState extends State<ProgressPage> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   _SummaryRow(data: data),
+                  const SizedBox(height: AppSpacing.lg),
+                  const _ExploreGroup(),
                   const SizedBox(height: AppSpacing.lg),
                   if (data.isEmpty)
                     Padding(
@@ -105,6 +119,32 @@ class _ProgressPageState extends State<ProgressPage> {
   }
 }
 
+/// Entry points to the two record-keeping screens. They live here rather than
+/// as their own tabs because they are reviewed occasionally, not mid-workout.
+class _ExploreGroup extends StatelessWidget {
+  const _ExploreGroup();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppTileGroup(
+      children: [
+        AppListTile(
+          title: 'Workout history',
+          subtitle: 'Every session you have logged',
+          icon: HugeIcons.strokeRoundedTime04,
+          onTap: () => context.router.push(const HistoryRoute()),
+        ),
+        AppListTile(
+          title: 'Body measurements',
+          subtitle: 'Bodyweight and circumference trends',
+          icon: HugeIcons.strokeRoundedWeightScale01,
+          onTap: () => context.router.push(const BodyRoute()),
+        ),
+      ],
+    );
+  }
+}
+
 class _SummaryRow extends StatelessWidget {
   const _SummaryRow({required this.data});
   final AnalyticsData data;
@@ -112,6 +152,7 @@ class _SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fmt = NumberFormat.decimalPattern();
+    final units = context.units;
     return Row(
       children: [
         _SummaryTile(
@@ -122,8 +163,8 @@ class _SummaryRow extends StatelessWidget {
         const SizedBox(width: AppSpacing.md),
         _SummaryTile(
           icon: HugeIcons.strokeRoundedDumbbell01,
-          value: fmt.format(data.totalVolume.round()),
-          label: 'Volume (kg)',
+          value: fmt.format(units.toDisplayWeight(data.totalVolume).round()),
+          label: 'Volume (${units.weightUnit})',
         ),
         const SizedBox(width: AppSpacing.md),
         _SummaryTile(

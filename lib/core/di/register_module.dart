@@ -3,11 +3,13 @@ import 'package:uuid/uuid.dart';
 
 import '../database/app_database.dart';
 import '../database/daos/analytics_dao.dart';
+import '../database/daos/body_dao.dart';
 import '../database/daos/diet_dao.dart';
 import '../database/daos/exercise_dao.dart';
 import '../database/daos/food_dao.dart';
 import '../database/daos/meal_log_dao.dart';
 import '../database/daos/session_dao.dart';
+import '../database/daos/settings_dao.dart';
 import '../database/daos/template_dao.dart';
 import '../database/daos/water_log_dao.dart';
 
@@ -40,6 +42,12 @@ abstract class RegisterModule {
 
   @lazySingleton
   WaterLogDao waterLogDao(AppDatabase db) => db.waterLogDao;
+
+  @lazySingleton
+  SettingsDao settingsDao(AppDatabase db) => db.settingsDao;
+
+  @lazySingleton
+  BodyDao bodyDao(AppDatabase db) => db.bodyDao;
 
   @lazySingleton
   Uuid get uuid => const Uuid();

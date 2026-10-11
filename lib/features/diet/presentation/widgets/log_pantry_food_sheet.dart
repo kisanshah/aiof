@@ -347,9 +347,9 @@ class _LogPantryFoodSheetState extends State<LogPantryFoodSheet> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _MacroCol(label: 'Protein', value: '${p.toStringAsFixed(1)}g', color: const Color(0xFF38B000), colors: c),
-                    _MacroCol(label: 'Carbs', value: '${carbs.toStringAsFixed(1)}g', color: const Color(0xFFFFB703), colors: c),
-                    _MacroCol(label: 'Fat', value: '${fat.toStringAsFixed(1)}g', color: const Color(0xFFFB8500), colors: c),
+                    _MacroCol(label: 'Protein', value: '${p.toStringAsFixed(1)}g', color: c.protein, colors: c),
+                    _MacroCol(label: 'Carbs', value: '${carbs.toStringAsFixed(1)}g', color: c.carbs, colors: c),
+                    _MacroCol(label: 'Fat', value: '${fat.toStringAsFixed(1)}g', color: c.fat, colors: c),
                   ],
                 ),
               ],

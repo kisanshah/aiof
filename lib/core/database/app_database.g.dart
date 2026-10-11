@@ -5138,6 +5138,1032 @@ class DailyWaterLogsCompanion extends UpdateCompanion<WaterLogEntry> {
   }
 }
 
+class $UserSettingsTable extends UserSettings
+    with TableInfo<$UserSettingsTable, UserSettingsEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  @override
+  late final GeneratedColumnWithTypeConverter<AppThemeMode, String> themeMode =
+      GeneratedColumn<String>('theme_mode', aliasedName, false,
+              type: DriftSqlType.string, requiredDuringInsert: true)
+          .withConverter<AppThemeMode>($UserSettingsTable.$converterthemeMode);
+  @override
+  late final GeneratedColumnWithTypeConverter<UnitSystem, String> unitSystem =
+      GeneratedColumn<String>('unit_system', aliasedName, false,
+              type: DriftSqlType.string, requiredDuringInsert: true)
+          .withConverter<UnitSystem>($UserSettingsTable.$converterunitSystem);
+  static const VerificationMeta _restTimerSecondsMeta =
+      const VerificationMeta('restTimerSeconds');
+  @override
+  late final GeneratedColumn<int> restTimerSeconds = GeneratedColumn<int>(
+      'rest_timer_seconds', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(90));
+  static const VerificationMeta _autoStartRestTimerMeta =
+      const VerificationMeta('autoStartRestTimer');
+  @override
+  late final GeneratedColumn<bool> autoStartRestTimer = GeneratedColumn<bool>(
+      'auto_start_rest_timer', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("auto_start_rest_timer" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _hapticsEnabledMeta =
+      const VerificationMeta('hapticsEnabled');
+  @override
+  late final GeneratedColumn<bool> hapticsEnabled = GeneratedColumn<bool>(
+      'haptics_enabled', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("haptics_enabled" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _weeklyWorkoutGoalMeta =
+      const VerificationMeta('weeklyWorkoutGoal');
+  @override
+  late final GeneratedColumn<int> weeklyWorkoutGoal = GeneratedColumn<int>(
+      'weekly_workout_goal', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(4));
+  static const VerificationMeta _notificationsEnabledMeta =
+      const VerificationMeta('notificationsEnabled');
+  @override
+  late final GeneratedColumn<bool> notificationsEnabled = GeneratedColumn<bool>(
+      'notifications_enabled', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("notifications_enabled" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _restTimerAlertEnabledMeta =
+      const VerificationMeta('restTimerAlertEnabled');
+  @override
+  late final GeneratedColumn<bool> restTimerAlertEnabled =
+      GeneratedColumn<bool>('rest_timer_alert_enabled', aliasedName, false,
+          type: DriftSqlType.bool,
+          requiredDuringInsert: false,
+          defaultConstraints: GeneratedColumn.constraintIsAlways(
+              'CHECK ("rest_timer_alert_enabled" IN (0, 1))'),
+          defaultValue: const Constant(true));
+  static const VerificationMeta _displayNameMeta =
+      const VerificationMeta('displayName');
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+      'display_name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _heightCmMeta =
+      const VerificationMeta('heightCm');
+  @override
+  late final GeneratedColumn<double> heightCm = GeneratedColumn<double>(
+      'height_cm', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _birthYearMeta =
+      const VerificationMeta('birthYear');
+  @override
+  late final GeneratedColumn<int> birthYear = GeneratedColumn<int>(
+      'birth_year', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  @override
+  late final GeneratedColumnWithTypeConverter<Gender?, String> gender =
+      GeneratedColumn<String>('gender', aliasedName, true,
+              type: DriftSqlType.string, requiredDuringInsert: false)
+          .withConverter<Gender?>($UserSettingsTable.$convertergendern);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        themeMode,
+        unitSystem,
+        restTimerSeconds,
+        autoStartRestTimer,
+        hapticsEnabled,
+        weeklyWorkoutGoal,
+        notificationsEnabled,
+        restTimerAlertEnabled,
+        displayName,
+        heightCm,
+        birthYear,
+        gender,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_settings';
+  @override
+  VerificationContext validateIntegrity(Insertable<UserSettingsEntry> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('rest_timer_seconds')) {
+      context.handle(
+          _restTimerSecondsMeta,
+          restTimerSeconds.isAcceptableOrUnknown(
+              data['rest_timer_seconds']!, _restTimerSecondsMeta));
+    }
+    if (data.containsKey('auto_start_rest_timer')) {
+      context.handle(
+          _autoStartRestTimerMeta,
+          autoStartRestTimer.isAcceptableOrUnknown(
+              data['auto_start_rest_timer']!, _autoStartRestTimerMeta));
+    }
+    if (data.containsKey('haptics_enabled')) {
+      context.handle(
+          _hapticsEnabledMeta,
+          hapticsEnabled.isAcceptableOrUnknown(
+              data['haptics_enabled']!, _hapticsEnabledMeta));
+    }
+    if (data.containsKey('weekly_workout_goal')) {
+      context.handle(
+          _weeklyWorkoutGoalMeta,
+          weeklyWorkoutGoal.isAcceptableOrUnknown(
+              data['weekly_workout_goal']!, _weeklyWorkoutGoalMeta));
+    }
+    if (data.containsKey('notifications_enabled')) {
+      context.handle(
+          _notificationsEnabledMeta,
+          notificationsEnabled.isAcceptableOrUnknown(
+              data['notifications_enabled']!, _notificationsEnabledMeta));
+    }
+    if (data.containsKey('rest_timer_alert_enabled')) {
+      context.handle(
+          _restTimerAlertEnabledMeta,
+          restTimerAlertEnabled.isAcceptableOrUnknown(
+              data['rest_timer_alert_enabled']!, _restTimerAlertEnabledMeta));
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+          _displayNameMeta,
+          displayName.isAcceptableOrUnknown(
+              data['display_name']!, _displayNameMeta));
+    }
+    if (data.containsKey('height_cm')) {
+      context.handle(_heightCmMeta,
+          heightCm.isAcceptableOrUnknown(data['height_cm']!, _heightCmMeta));
+    }
+    if (data.containsKey('birth_year')) {
+      context.handle(_birthYearMeta,
+          birthYear.isAcceptableOrUnknown(data['birth_year']!, _birthYearMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UserSettingsEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserSettingsEntry(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      themeMode: $UserSettingsTable.$converterthemeMode.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}theme_mode'])!),
+      unitSystem: $UserSettingsTable.$converterunitSystem.fromSql(
+          attachedDatabase.typeMapping.read(
+              DriftSqlType.string, data['${effectivePrefix}unit_system'])!),
+      restTimerSeconds: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}rest_timer_seconds'])!,
+      autoStartRestTimer: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool, data['${effectivePrefix}auto_start_rest_timer'])!,
+      hapticsEnabled: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}haptics_enabled'])!,
+      weeklyWorkoutGoal: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}weekly_workout_goal'])!,
+      notificationsEnabled: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool, data['${effectivePrefix}notifications_enabled'])!,
+      restTimerAlertEnabled: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool,
+          data['${effectivePrefix}rest_timer_alert_enabled'])!,
+      displayName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}display_name']),
+      heightCm: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}height_cm']),
+      birthYear: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}birth_year']),
+      gender: $UserSettingsTable.$convertergendern.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}gender'])),
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $UserSettingsTable createAlias(String alias) {
+    return $UserSettingsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<AppThemeMode, String, String> $converterthemeMode =
+      const EnumNameConverter<AppThemeMode>(AppThemeMode.values);
+  static JsonTypeConverter2<UnitSystem, String, String> $converterunitSystem =
+      const EnumNameConverter<UnitSystem>(UnitSystem.values);
+  static JsonTypeConverter2<Gender, String, String> $convertergender =
+      const EnumNameConverter<Gender>(Gender.values);
+  static JsonTypeConverter2<Gender?, String?, String?> $convertergendern =
+      JsonTypeConverter2.asNullable($convertergender);
+}
+
+class UserSettingsEntry extends DataClass
+    implements Insertable<UserSettingsEntry> {
+  final int id;
+  final AppThemeMode themeMode;
+  final UnitSystem unitSystem;
+  final int restTimerSeconds;
+  final bool autoStartRestTimer;
+  final bool hapticsEnabled;
+  final int weeklyWorkoutGoal;
+  final bool notificationsEnabled;
+  final bool restTimerAlertEnabled;
+  final String? displayName;
+  final double? heightCm;
+  final int? birthYear;
+  final Gender? gender;
+  final int updatedAt;
+  const UserSettingsEntry(
+      {required this.id,
+      required this.themeMode,
+      required this.unitSystem,
+      required this.restTimerSeconds,
+      required this.autoStartRestTimer,
+      required this.hapticsEnabled,
+      required this.weeklyWorkoutGoal,
+      required this.notificationsEnabled,
+      required this.restTimerAlertEnabled,
+      this.displayName,
+      this.heightCm,
+      this.birthYear,
+      this.gender,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    {
+      map['theme_mode'] = Variable<String>(
+          $UserSettingsTable.$converterthemeMode.toSql(themeMode));
+    }
+    {
+      map['unit_system'] = Variable<String>(
+          $UserSettingsTable.$converterunitSystem.toSql(unitSystem));
+    }
+    map['rest_timer_seconds'] = Variable<int>(restTimerSeconds);
+    map['auto_start_rest_timer'] = Variable<bool>(autoStartRestTimer);
+    map['haptics_enabled'] = Variable<bool>(hapticsEnabled);
+    map['weekly_workout_goal'] = Variable<int>(weeklyWorkoutGoal);
+    map['notifications_enabled'] = Variable<bool>(notificationsEnabled);
+    map['rest_timer_alert_enabled'] = Variable<bool>(restTimerAlertEnabled);
+    if (!nullToAbsent || displayName != null) {
+      map['display_name'] = Variable<String>(displayName);
+    }
+    if (!nullToAbsent || heightCm != null) {
+      map['height_cm'] = Variable<double>(heightCm);
+    }
+    if (!nullToAbsent || birthYear != null) {
+      map['birth_year'] = Variable<int>(birthYear);
+    }
+    if (!nullToAbsent || gender != null) {
+      map['gender'] =
+          Variable<String>($UserSettingsTable.$convertergendern.toSql(gender));
+    }
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  UserSettingsCompanion toCompanion(bool nullToAbsent) {
+    return UserSettingsCompanion(
+      id: Value(id),
+      themeMode: Value(themeMode),
+      unitSystem: Value(unitSystem),
+      restTimerSeconds: Value(restTimerSeconds),
+      autoStartRestTimer: Value(autoStartRestTimer),
+      hapticsEnabled: Value(hapticsEnabled),
+      weeklyWorkoutGoal: Value(weeklyWorkoutGoal),
+      notificationsEnabled: Value(notificationsEnabled),
+      restTimerAlertEnabled: Value(restTimerAlertEnabled),
+      displayName: displayName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(displayName),
+      heightCm: heightCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(heightCm),
+      birthYear: birthYear == null && nullToAbsent
+          ? const Value.absent()
+          : Value(birthYear),
+      gender:
+          gender == null && nullToAbsent ? const Value.absent() : Value(gender),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory UserSettingsEntry.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserSettingsEntry(
+      id: serializer.fromJson<int>(json['id']),
+      themeMode: $UserSettingsTable.$converterthemeMode
+          .fromJson(serializer.fromJson<String>(json['themeMode'])),
+      unitSystem: $UserSettingsTable.$converterunitSystem
+          .fromJson(serializer.fromJson<String>(json['unitSystem'])),
+      restTimerSeconds: serializer.fromJson<int>(json['restTimerSeconds']),
+      autoStartRestTimer: serializer.fromJson<bool>(json['autoStartRestTimer']),
+      hapticsEnabled: serializer.fromJson<bool>(json['hapticsEnabled']),
+      weeklyWorkoutGoal: serializer.fromJson<int>(json['weeklyWorkoutGoal']),
+      notificationsEnabled:
+          serializer.fromJson<bool>(json['notificationsEnabled']),
+      restTimerAlertEnabled:
+          serializer.fromJson<bool>(json['restTimerAlertEnabled']),
+      displayName: serializer.fromJson<String?>(json['displayName']),
+      heightCm: serializer.fromJson<double?>(json['heightCm']),
+      birthYear: serializer.fromJson<int?>(json['birthYear']),
+      gender: $UserSettingsTable.$convertergendern
+          .fromJson(serializer.fromJson<String?>(json['gender'])),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'themeMode': serializer.toJson<String>(
+          $UserSettingsTable.$converterthemeMode.toJson(themeMode)),
+      'unitSystem': serializer.toJson<String>(
+          $UserSettingsTable.$converterunitSystem.toJson(unitSystem)),
+      'restTimerSeconds': serializer.toJson<int>(restTimerSeconds),
+      'autoStartRestTimer': serializer.toJson<bool>(autoStartRestTimer),
+      'hapticsEnabled': serializer.toJson<bool>(hapticsEnabled),
+      'weeklyWorkoutGoal': serializer.toJson<int>(weeklyWorkoutGoal),
+      'notificationsEnabled': serializer.toJson<bool>(notificationsEnabled),
+      'restTimerAlertEnabled': serializer.toJson<bool>(restTimerAlertEnabled),
+      'displayName': serializer.toJson<String?>(displayName),
+      'heightCm': serializer.toJson<double?>(heightCm),
+      'birthYear': serializer.toJson<int?>(birthYear),
+      'gender': serializer
+          .toJson<String?>($UserSettingsTable.$convertergendern.toJson(gender)),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  UserSettingsEntry copyWith(
+          {int? id,
+          AppThemeMode? themeMode,
+          UnitSystem? unitSystem,
+          int? restTimerSeconds,
+          bool? autoStartRestTimer,
+          bool? hapticsEnabled,
+          int? weeklyWorkoutGoal,
+          bool? notificationsEnabled,
+          bool? restTimerAlertEnabled,
+          Value<String?> displayName = const Value.absent(),
+          Value<double?> heightCm = const Value.absent(),
+          Value<int?> birthYear = const Value.absent(),
+          Value<Gender?> gender = const Value.absent(),
+          int? updatedAt}) =>
+      UserSettingsEntry(
+        id: id ?? this.id,
+        themeMode: themeMode ?? this.themeMode,
+        unitSystem: unitSystem ?? this.unitSystem,
+        restTimerSeconds: restTimerSeconds ?? this.restTimerSeconds,
+        autoStartRestTimer: autoStartRestTimer ?? this.autoStartRestTimer,
+        hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
+        weeklyWorkoutGoal: weeklyWorkoutGoal ?? this.weeklyWorkoutGoal,
+        notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+        restTimerAlertEnabled:
+            restTimerAlertEnabled ?? this.restTimerAlertEnabled,
+        displayName: displayName.present ? displayName.value : this.displayName,
+        heightCm: heightCm.present ? heightCm.value : this.heightCm,
+        birthYear: birthYear.present ? birthYear.value : this.birthYear,
+        gender: gender.present ? gender.value : this.gender,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  UserSettingsEntry copyWithCompanion(UserSettingsCompanion data) {
+    return UserSettingsEntry(
+      id: data.id.present ? data.id.value : this.id,
+      themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
+      unitSystem:
+          data.unitSystem.present ? data.unitSystem.value : this.unitSystem,
+      restTimerSeconds: data.restTimerSeconds.present
+          ? data.restTimerSeconds.value
+          : this.restTimerSeconds,
+      autoStartRestTimer: data.autoStartRestTimer.present
+          ? data.autoStartRestTimer.value
+          : this.autoStartRestTimer,
+      hapticsEnabled: data.hapticsEnabled.present
+          ? data.hapticsEnabled.value
+          : this.hapticsEnabled,
+      weeklyWorkoutGoal: data.weeklyWorkoutGoal.present
+          ? data.weeklyWorkoutGoal.value
+          : this.weeklyWorkoutGoal,
+      notificationsEnabled: data.notificationsEnabled.present
+          ? data.notificationsEnabled.value
+          : this.notificationsEnabled,
+      restTimerAlertEnabled: data.restTimerAlertEnabled.present
+          ? data.restTimerAlertEnabled.value
+          : this.restTimerAlertEnabled,
+      displayName:
+          data.displayName.present ? data.displayName.value : this.displayName,
+      heightCm: data.heightCm.present ? data.heightCm.value : this.heightCm,
+      birthYear: data.birthYear.present ? data.birthYear.value : this.birthYear,
+      gender: data.gender.present ? data.gender.value : this.gender,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserSettingsEntry(')
+          ..write('id: $id, ')
+          ..write('themeMode: $themeMode, ')
+          ..write('unitSystem: $unitSystem, ')
+          ..write('restTimerSeconds: $restTimerSeconds, ')
+          ..write('autoStartRestTimer: $autoStartRestTimer, ')
+          ..write('hapticsEnabled: $hapticsEnabled, ')
+          ..write('weeklyWorkoutGoal: $weeklyWorkoutGoal, ')
+          ..write('notificationsEnabled: $notificationsEnabled, ')
+          ..write('restTimerAlertEnabled: $restTimerAlertEnabled, ')
+          ..write('displayName: $displayName, ')
+          ..write('heightCm: $heightCm, ')
+          ..write('birthYear: $birthYear, ')
+          ..write('gender: $gender, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      themeMode,
+      unitSystem,
+      restTimerSeconds,
+      autoStartRestTimer,
+      hapticsEnabled,
+      weeklyWorkoutGoal,
+      notificationsEnabled,
+      restTimerAlertEnabled,
+      displayName,
+      heightCm,
+      birthYear,
+      gender,
+      updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserSettingsEntry &&
+          other.id == this.id &&
+          other.themeMode == this.themeMode &&
+          other.unitSystem == this.unitSystem &&
+          other.restTimerSeconds == this.restTimerSeconds &&
+          other.autoStartRestTimer == this.autoStartRestTimer &&
+          other.hapticsEnabled == this.hapticsEnabled &&
+          other.weeklyWorkoutGoal == this.weeklyWorkoutGoal &&
+          other.notificationsEnabled == this.notificationsEnabled &&
+          other.restTimerAlertEnabled == this.restTimerAlertEnabled &&
+          other.displayName == this.displayName &&
+          other.heightCm == this.heightCm &&
+          other.birthYear == this.birthYear &&
+          other.gender == this.gender &&
+          other.updatedAt == this.updatedAt);
+}
+
+class UserSettingsCompanion extends UpdateCompanion<UserSettingsEntry> {
+  final Value<int> id;
+  final Value<AppThemeMode> themeMode;
+  final Value<UnitSystem> unitSystem;
+  final Value<int> restTimerSeconds;
+  final Value<bool> autoStartRestTimer;
+  final Value<bool> hapticsEnabled;
+  final Value<int> weeklyWorkoutGoal;
+  final Value<bool> notificationsEnabled;
+  final Value<bool> restTimerAlertEnabled;
+  final Value<String?> displayName;
+  final Value<double?> heightCm;
+  final Value<int?> birthYear;
+  final Value<Gender?> gender;
+  final Value<int> updatedAt;
+  const UserSettingsCompanion({
+    this.id = const Value.absent(),
+    this.themeMode = const Value.absent(),
+    this.unitSystem = const Value.absent(),
+    this.restTimerSeconds = const Value.absent(),
+    this.autoStartRestTimer = const Value.absent(),
+    this.hapticsEnabled = const Value.absent(),
+    this.weeklyWorkoutGoal = const Value.absent(),
+    this.notificationsEnabled = const Value.absent(),
+    this.restTimerAlertEnabled = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.heightCm = const Value.absent(),
+    this.birthYear = const Value.absent(),
+    this.gender = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  UserSettingsCompanion.insert({
+    this.id = const Value.absent(),
+    required AppThemeMode themeMode,
+    required UnitSystem unitSystem,
+    this.restTimerSeconds = const Value.absent(),
+    this.autoStartRestTimer = const Value.absent(),
+    this.hapticsEnabled = const Value.absent(),
+    this.weeklyWorkoutGoal = const Value.absent(),
+    this.notificationsEnabled = const Value.absent(),
+    this.restTimerAlertEnabled = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.heightCm = const Value.absent(),
+    this.birthYear = const Value.absent(),
+    this.gender = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  })  : themeMode = Value(themeMode),
+        unitSystem = Value(unitSystem);
+  static Insertable<UserSettingsEntry> custom({
+    Expression<int>? id,
+    Expression<String>? themeMode,
+    Expression<String>? unitSystem,
+    Expression<int>? restTimerSeconds,
+    Expression<bool>? autoStartRestTimer,
+    Expression<bool>? hapticsEnabled,
+    Expression<int>? weeklyWorkoutGoal,
+    Expression<bool>? notificationsEnabled,
+    Expression<bool>? restTimerAlertEnabled,
+    Expression<String>? displayName,
+    Expression<double>? heightCm,
+    Expression<int>? birthYear,
+    Expression<String>? gender,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (themeMode != null) 'theme_mode': themeMode,
+      if (unitSystem != null) 'unit_system': unitSystem,
+      if (restTimerSeconds != null) 'rest_timer_seconds': restTimerSeconds,
+      if (autoStartRestTimer != null)
+        'auto_start_rest_timer': autoStartRestTimer,
+      if (hapticsEnabled != null) 'haptics_enabled': hapticsEnabled,
+      if (weeklyWorkoutGoal != null) 'weekly_workout_goal': weeklyWorkoutGoal,
+      if (notificationsEnabled != null)
+        'notifications_enabled': notificationsEnabled,
+      if (restTimerAlertEnabled != null)
+        'rest_timer_alert_enabled': restTimerAlertEnabled,
+      if (displayName != null) 'display_name': displayName,
+      if (heightCm != null) 'height_cm': heightCm,
+      if (birthYear != null) 'birth_year': birthYear,
+      if (gender != null) 'gender': gender,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  UserSettingsCompanion copyWith(
+      {Value<int>? id,
+      Value<AppThemeMode>? themeMode,
+      Value<UnitSystem>? unitSystem,
+      Value<int>? restTimerSeconds,
+      Value<bool>? autoStartRestTimer,
+      Value<bool>? hapticsEnabled,
+      Value<int>? weeklyWorkoutGoal,
+      Value<bool>? notificationsEnabled,
+      Value<bool>? restTimerAlertEnabled,
+      Value<String?>? displayName,
+      Value<double?>? heightCm,
+      Value<int?>? birthYear,
+      Value<Gender?>? gender,
+      Value<int>? updatedAt}) {
+    return UserSettingsCompanion(
+      id: id ?? this.id,
+      themeMode: themeMode ?? this.themeMode,
+      unitSystem: unitSystem ?? this.unitSystem,
+      restTimerSeconds: restTimerSeconds ?? this.restTimerSeconds,
+      autoStartRestTimer: autoStartRestTimer ?? this.autoStartRestTimer,
+      hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
+      weeklyWorkoutGoal: weeklyWorkoutGoal ?? this.weeklyWorkoutGoal,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      restTimerAlertEnabled:
+          restTimerAlertEnabled ?? this.restTimerAlertEnabled,
+      displayName: displayName ?? this.displayName,
+      heightCm: heightCm ?? this.heightCm,
+      birthYear: birthYear ?? this.birthYear,
+      gender: gender ?? this.gender,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (themeMode.present) {
+      map['theme_mode'] = Variable<String>(
+          $UserSettingsTable.$converterthemeMode.toSql(themeMode.value));
+    }
+    if (unitSystem.present) {
+      map['unit_system'] = Variable<String>(
+          $UserSettingsTable.$converterunitSystem.toSql(unitSystem.value));
+    }
+    if (restTimerSeconds.present) {
+      map['rest_timer_seconds'] = Variable<int>(restTimerSeconds.value);
+    }
+    if (autoStartRestTimer.present) {
+      map['auto_start_rest_timer'] = Variable<bool>(autoStartRestTimer.value);
+    }
+    if (hapticsEnabled.present) {
+      map['haptics_enabled'] = Variable<bool>(hapticsEnabled.value);
+    }
+    if (weeklyWorkoutGoal.present) {
+      map['weekly_workout_goal'] = Variable<int>(weeklyWorkoutGoal.value);
+    }
+    if (notificationsEnabled.present) {
+      map['notifications_enabled'] = Variable<bool>(notificationsEnabled.value);
+    }
+    if (restTimerAlertEnabled.present) {
+      map['rest_timer_alert_enabled'] =
+          Variable<bool>(restTimerAlertEnabled.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (heightCm.present) {
+      map['height_cm'] = Variable<double>(heightCm.value);
+    }
+    if (birthYear.present) {
+      map['birth_year'] = Variable<int>(birthYear.value);
+    }
+    if (gender.present) {
+      map['gender'] = Variable<String>(
+          $UserSettingsTable.$convertergendern.toSql(gender.value));
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserSettingsCompanion(')
+          ..write('id: $id, ')
+          ..write('themeMode: $themeMode, ')
+          ..write('unitSystem: $unitSystem, ')
+          ..write('restTimerSeconds: $restTimerSeconds, ')
+          ..write('autoStartRestTimer: $autoStartRestTimer, ')
+          ..write('hapticsEnabled: $hapticsEnabled, ')
+          ..write('weeklyWorkoutGoal: $weeklyWorkoutGoal, ')
+          ..write('notificationsEnabled: $notificationsEnabled, ')
+          ..write('restTimerAlertEnabled: $restTimerAlertEnabled, ')
+          ..write('displayName: $displayName, ')
+          ..write('heightCm: $heightCm, ')
+          ..write('birthYear: $birthYear, ')
+          ..write('gender: $gender, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BodyMeasurementsTable extends BodyMeasurements
+    with TableInfo<$BodyMeasurementsTable, BodyMeasurementEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BodyMeasurementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  late final GeneratedColumnWithTypeConverter<MeasurementType, String> type =
+      GeneratedColumn<String>('type', aliasedName, false,
+              type: DriftSqlType.string, requiredDuringInsert: true)
+          .withConverter<MeasurementType>(
+              $BodyMeasurementsTable.$convertertype);
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<double> value = GeneratedColumn<double>(
+      'value', aliasedName, false,
+      type: DriftSqlType.double, requiredDuringInsert: true);
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+      'note', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _measuredAtMeta =
+      const VerificationMeta('measuredAt');
+  @override
+  late final GeneratedColumn<int> measuredAt = GeneratedColumn<int>(
+      'measured_at', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [id, type, value, note, measuredAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'body_measurements';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<BodyMeasurementEntry> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+          _valueMeta, value.isAcceptableOrUnknown(data['value']!, _valueMeta));
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+          _noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+    }
+    if (data.containsKey('measured_at')) {
+      context.handle(
+          _measuredAtMeta,
+          measuredAt.isAcceptableOrUnknown(
+              data['measured_at']!, _measuredAtMeta));
+    } else if (isInserting) {
+      context.missing(_measuredAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BodyMeasurementEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BodyMeasurementEntry(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      type: $BodyMeasurementsTable.$convertertype.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}type'])!),
+      value: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}value'])!,
+      note: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}note']),
+      measuredAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}measured_at'])!,
+    );
+  }
+
+  @override
+  $BodyMeasurementsTable createAlias(String alias) {
+    return $BodyMeasurementsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<MeasurementType, String, String> $convertertype =
+      const EnumNameConverter<MeasurementType>(MeasurementType.values);
+}
+
+class BodyMeasurementEntry extends DataClass
+    implements Insertable<BodyMeasurementEntry> {
+  final String id;
+  final MeasurementType type;
+  final double value;
+  final String? note;
+
+  /// Epoch ms of the *day* being recorded (local midnight), so a day can hold
+  /// at most one entry per type and charts bucket cleanly.
+  final int measuredAt;
+  const BodyMeasurementEntry(
+      {required this.id,
+      required this.type,
+      required this.value,
+      this.note,
+      required this.measuredAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    {
+      map['type'] =
+          Variable<String>($BodyMeasurementsTable.$convertertype.toSql(type));
+    }
+    map['value'] = Variable<double>(value);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['measured_at'] = Variable<int>(measuredAt);
+    return map;
+  }
+
+  BodyMeasurementsCompanion toCompanion(bool nullToAbsent) {
+    return BodyMeasurementsCompanion(
+      id: Value(id),
+      type: Value(type),
+      value: Value(value),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      measuredAt: Value(measuredAt),
+    );
+  }
+
+  factory BodyMeasurementEntry.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BodyMeasurementEntry(
+      id: serializer.fromJson<String>(json['id']),
+      type: $BodyMeasurementsTable.$convertertype
+          .fromJson(serializer.fromJson<String>(json['type'])),
+      value: serializer.fromJson<double>(json['value']),
+      note: serializer.fromJson<String?>(json['note']),
+      measuredAt: serializer.fromJson<int>(json['measuredAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'type': serializer
+          .toJson<String>($BodyMeasurementsTable.$convertertype.toJson(type)),
+      'value': serializer.toJson<double>(value),
+      'note': serializer.toJson<String?>(note),
+      'measuredAt': serializer.toJson<int>(measuredAt),
+    };
+  }
+
+  BodyMeasurementEntry copyWith(
+          {String? id,
+          MeasurementType? type,
+          double? value,
+          Value<String?> note = const Value.absent(),
+          int? measuredAt}) =>
+      BodyMeasurementEntry(
+        id: id ?? this.id,
+        type: type ?? this.type,
+        value: value ?? this.value,
+        note: note.present ? note.value : this.note,
+        measuredAt: measuredAt ?? this.measuredAt,
+      );
+  BodyMeasurementEntry copyWithCompanion(BodyMeasurementsCompanion data) {
+    return BodyMeasurementEntry(
+      id: data.id.present ? data.id.value : this.id,
+      type: data.type.present ? data.type.value : this.type,
+      value: data.value.present ? data.value.value : this.value,
+      note: data.note.present ? data.note.value : this.note,
+      measuredAt:
+          data.measuredAt.present ? data.measuredAt.value : this.measuredAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BodyMeasurementEntry(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('value: $value, ')
+          ..write('note: $note, ')
+          ..write('measuredAt: $measuredAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, type, value, note, measuredAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BodyMeasurementEntry &&
+          other.id == this.id &&
+          other.type == this.type &&
+          other.value == this.value &&
+          other.note == this.note &&
+          other.measuredAt == this.measuredAt);
+}
+
+class BodyMeasurementsCompanion extends UpdateCompanion<BodyMeasurementEntry> {
+  final Value<String> id;
+  final Value<MeasurementType> type;
+  final Value<double> value;
+  final Value<String?> note;
+  final Value<int> measuredAt;
+  final Value<int> rowid;
+  const BodyMeasurementsCompanion({
+    this.id = const Value.absent(),
+    this.type = const Value.absent(),
+    this.value = const Value.absent(),
+    this.note = const Value.absent(),
+    this.measuredAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BodyMeasurementsCompanion.insert({
+    required String id,
+    required MeasurementType type,
+    required double value,
+    this.note = const Value.absent(),
+    required int measuredAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        type = Value(type),
+        value = Value(value),
+        measuredAt = Value(measuredAt);
+  static Insertable<BodyMeasurementEntry> custom({
+    Expression<String>? id,
+    Expression<String>? type,
+    Expression<double>? value,
+    Expression<String>? note,
+    Expression<int>? measuredAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (type != null) 'type': type,
+      if (value != null) 'value': value,
+      if (note != null) 'note': note,
+      if (measuredAt != null) 'measured_at': measuredAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BodyMeasurementsCompanion copyWith(
+      {Value<String>? id,
+      Value<MeasurementType>? type,
+      Value<double>? value,
+      Value<String?>? note,
+      Value<int>? measuredAt,
+      Value<int>? rowid}) {
+    return BodyMeasurementsCompanion(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      value: value ?? this.value,
+      note: note ?? this.note,
+      measuredAt: measuredAt ?? this.measuredAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(
+          $BodyMeasurementsTable.$convertertype.toSql(type.value));
+    }
+    if (value.present) {
+      map['value'] = Variable<double>(value.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (measuredAt.present) {
+      map['measured_at'] = Variable<int>(measuredAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BodyMeasurementsCompanion(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('value: $value, ')
+          ..write('note: $note, ')
+          ..write('measuredAt: $measuredAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5156,6 +6182,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FoodsTable foods = $FoodsTable(this);
   late final $DailyMealLogsTable dailyMealLogs = $DailyMealLogsTable(this);
   late final $DailyWaterLogsTable dailyWaterLogs = $DailyWaterLogsTable(this);
+  late final $UserSettingsTable userSettings = $UserSettingsTable(this);
+  late final $BodyMeasurementsTable bodyMeasurements =
+      $BodyMeasurementsTable(this);
   late final ExerciseDao exerciseDao = ExerciseDao(this as AppDatabase);
   late final TemplateDao templateDao = TemplateDao(this as AppDatabase);
   late final SessionDao sessionDao = SessionDao(this as AppDatabase);
@@ -5164,6 +6193,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final FoodDao foodDao = FoodDao(this as AppDatabase);
   late final MealLogDao mealLogDao = MealLogDao(this as AppDatabase);
   late final WaterLogDao waterLogDao = WaterLogDao(this as AppDatabase);
+  late final SettingsDao settingsDao = SettingsDao(this as AppDatabase);
+  late final BodyDao bodyDao = BodyDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5179,7 +6210,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         dietGoals,
         foods,
         dailyMealLogs,
-        dailyWaterLogs
+        dailyWaterLogs,
+        userSettings,
+        bodyMeasurements
       ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
@@ -8665,6 +9698,505 @@ typedef $$DailyWaterLogsTableProcessedTableManager = ProcessedTableManager<
     ),
     WaterLogEntry,
     PrefetchHooks Function()>;
+typedef $$UserSettingsTableCreateCompanionBuilder = UserSettingsCompanion
+    Function({
+  Value<int> id,
+  required AppThemeMode themeMode,
+  required UnitSystem unitSystem,
+  Value<int> restTimerSeconds,
+  Value<bool> autoStartRestTimer,
+  Value<bool> hapticsEnabled,
+  Value<int> weeklyWorkoutGoal,
+  Value<bool> notificationsEnabled,
+  Value<bool> restTimerAlertEnabled,
+  Value<String?> displayName,
+  Value<double?> heightCm,
+  Value<int?> birthYear,
+  Value<Gender?> gender,
+  Value<int> updatedAt,
+});
+typedef $$UserSettingsTableUpdateCompanionBuilder = UserSettingsCompanion
+    Function({
+  Value<int> id,
+  Value<AppThemeMode> themeMode,
+  Value<UnitSystem> unitSystem,
+  Value<int> restTimerSeconds,
+  Value<bool> autoStartRestTimer,
+  Value<bool> hapticsEnabled,
+  Value<int> weeklyWorkoutGoal,
+  Value<bool> notificationsEnabled,
+  Value<bool> restTimerAlertEnabled,
+  Value<String?> displayName,
+  Value<double?> heightCm,
+  Value<int?> birthYear,
+  Value<Gender?> gender,
+  Value<int> updatedAt,
+});
+
+class $$UserSettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $UserSettingsTable> {
+  $$UserSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<AppThemeMode, AppThemeMode, String>
+      get themeMode => $composableBuilder(
+          column: $table.themeMode,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnWithTypeConverterFilters<UnitSystem, UnitSystem, String>
+      get unitSystem => $composableBuilder(
+          column: $table.unitSystem,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<int> get restTimerSeconds => $composableBuilder(
+      column: $table.restTimerSeconds,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get autoStartRestTimer => $composableBuilder(
+      column: $table.autoStartRestTimer,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get hapticsEnabled => $composableBuilder(
+      column: $table.hapticsEnabled,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get weeklyWorkoutGoal => $composableBuilder(
+      column: $table.weeklyWorkoutGoal,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get notificationsEnabled => $composableBuilder(
+      column: $table.notificationsEnabled,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get restTimerAlertEnabled => $composableBuilder(
+      column: $table.restTimerAlertEnabled,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get heightCm => $composableBuilder(
+      column: $table.heightCm, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get birthYear => $composableBuilder(
+      column: $table.birthYear, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<Gender?, Gender, String> get gender =>
+      $composableBuilder(
+          column: $table.gender,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$UserSettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserSettingsTable> {
+  $$UserSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get themeMode => $composableBuilder(
+      column: $table.themeMode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get unitSystem => $composableBuilder(
+      column: $table.unitSystem, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get restTimerSeconds => $composableBuilder(
+      column: $table.restTimerSeconds,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get autoStartRestTimer => $composableBuilder(
+      column: $table.autoStartRestTimer,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get hapticsEnabled => $composableBuilder(
+      column: $table.hapticsEnabled,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get weeklyWorkoutGoal => $composableBuilder(
+      column: $table.weeklyWorkoutGoal,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get notificationsEnabled => $composableBuilder(
+      column: $table.notificationsEnabled,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get restTimerAlertEnabled => $composableBuilder(
+      column: $table.restTimerAlertEnabled,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get heightCm => $composableBuilder(
+      column: $table.heightCm, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get birthYear => $composableBuilder(
+      column: $table.birthYear, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get gender => $composableBuilder(
+      column: $table.gender, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$UserSettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserSettingsTable> {
+  $$UserSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<AppThemeMode, String> get themeMode =>
+      $composableBuilder(column: $table.themeMode, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<UnitSystem, String> get unitSystem =>
+      $composableBuilder(
+          column: $table.unitSystem, builder: (column) => column);
+
+  GeneratedColumn<int> get restTimerSeconds => $composableBuilder(
+      column: $table.restTimerSeconds, builder: (column) => column);
+
+  GeneratedColumn<bool> get autoStartRestTimer => $composableBuilder(
+      column: $table.autoStartRestTimer, builder: (column) => column);
+
+  GeneratedColumn<bool> get hapticsEnabled => $composableBuilder(
+      column: $table.hapticsEnabled, builder: (column) => column);
+
+  GeneratedColumn<int> get weeklyWorkoutGoal => $composableBuilder(
+      column: $table.weeklyWorkoutGoal, builder: (column) => column);
+
+  GeneratedColumn<bool> get notificationsEnabled => $composableBuilder(
+      column: $table.notificationsEnabled, builder: (column) => column);
+
+  GeneratedColumn<bool> get restTimerAlertEnabled => $composableBuilder(
+      column: $table.restTimerAlertEnabled, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+      column: $table.displayName, builder: (column) => column);
+
+  GeneratedColumn<double> get heightCm =>
+      $composableBuilder(column: $table.heightCm, builder: (column) => column);
+
+  GeneratedColumn<int> get birthYear =>
+      $composableBuilder(column: $table.birthYear, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Gender?, String> get gender =>
+      $composableBuilder(column: $table.gender, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$UserSettingsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $UserSettingsTable,
+    UserSettingsEntry,
+    $$UserSettingsTableFilterComposer,
+    $$UserSettingsTableOrderingComposer,
+    $$UserSettingsTableAnnotationComposer,
+    $$UserSettingsTableCreateCompanionBuilder,
+    $$UserSettingsTableUpdateCompanionBuilder,
+    (
+      UserSettingsEntry,
+      BaseReferences<_$AppDatabase, $UserSettingsTable, UserSettingsEntry>
+    ),
+    UserSettingsEntry,
+    PrefetchHooks Function()> {
+  $$UserSettingsTableTableManager(_$AppDatabase db, $UserSettingsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserSettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserSettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserSettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<AppThemeMode> themeMode = const Value.absent(),
+            Value<UnitSystem> unitSystem = const Value.absent(),
+            Value<int> restTimerSeconds = const Value.absent(),
+            Value<bool> autoStartRestTimer = const Value.absent(),
+            Value<bool> hapticsEnabled = const Value.absent(),
+            Value<int> weeklyWorkoutGoal = const Value.absent(),
+            Value<bool> notificationsEnabled = const Value.absent(),
+            Value<bool> restTimerAlertEnabled = const Value.absent(),
+            Value<String?> displayName = const Value.absent(),
+            Value<double?> heightCm = const Value.absent(),
+            Value<int?> birthYear = const Value.absent(),
+            Value<Gender?> gender = const Value.absent(),
+            Value<int> updatedAt = const Value.absent(),
+          }) =>
+              UserSettingsCompanion(
+            id: id,
+            themeMode: themeMode,
+            unitSystem: unitSystem,
+            restTimerSeconds: restTimerSeconds,
+            autoStartRestTimer: autoStartRestTimer,
+            hapticsEnabled: hapticsEnabled,
+            weeklyWorkoutGoal: weeklyWorkoutGoal,
+            notificationsEnabled: notificationsEnabled,
+            restTimerAlertEnabled: restTimerAlertEnabled,
+            displayName: displayName,
+            heightCm: heightCm,
+            birthYear: birthYear,
+            gender: gender,
+            updatedAt: updatedAt,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required AppThemeMode themeMode,
+            required UnitSystem unitSystem,
+            Value<int> restTimerSeconds = const Value.absent(),
+            Value<bool> autoStartRestTimer = const Value.absent(),
+            Value<bool> hapticsEnabled = const Value.absent(),
+            Value<int> weeklyWorkoutGoal = const Value.absent(),
+            Value<bool> notificationsEnabled = const Value.absent(),
+            Value<bool> restTimerAlertEnabled = const Value.absent(),
+            Value<String?> displayName = const Value.absent(),
+            Value<double?> heightCm = const Value.absent(),
+            Value<int?> birthYear = const Value.absent(),
+            Value<Gender?> gender = const Value.absent(),
+            Value<int> updatedAt = const Value.absent(),
+          }) =>
+              UserSettingsCompanion.insert(
+            id: id,
+            themeMode: themeMode,
+            unitSystem: unitSystem,
+            restTimerSeconds: restTimerSeconds,
+            autoStartRestTimer: autoStartRestTimer,
+            hapticsEnabled: hapticsEnabled,
+            weeklyWorkoutGoal: weeklyWorkoutGoal,
+            notificationsEnabled: notificationsEnabled,
+            restTimerAlertEnabled: restTimerAlertEnabled,
+            displayName: displayName,
+            heightCm: heightCm,
+            birthYear: birthYear,
+            gender: gender,
+            updatedAt: updatedAt,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$UserSettingsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $UserSettingsTable,
+    UserSettingsEntry,
+    $$UserSettingsTableFilterComposer,
+    $$UserSettingsTableOrderingComposer,
+    $$UserSettingsTableAnnotationComposer,
+    $$UserSettingsTableCreateCompanionBuilder,
+    $$UserSettingsTableUpdateCompanionBuilder,
+    (
+      UserSettingsEntry,
+      BaseReferences<_$AppDatabase, $UserSettingsTable, UserSettingsEntry>
+    ),
+    UserSettingsEntry,
+    PrefetchHooks Function()>;
+typedef $$BodyMeasurementsTableCreateCompanionBuilder
+    = BodyMeasurementsCompanion Function({
+  required String id,
+  required MeasurementType type,
+  required double value,
+  Value<String?> note,
+  required int measuredAt,
+  Value<int> rowid,
+});
+typedef $$BodyMeasurementsTableUpdateCompanionBuilder
+    = BodyMeasurementsCompanion Function({
+  Value<String> id,
+  Value<MeasurementType> type,
+  Value<double> value,
+  Value<String?> note,
+  Value<int> measuredAt,
+  Value<int> rowid,
+});
+
+class $$BodyMeasurementsTableFilterComposer
+    extends Composer<_$AppDatabase, $BodyMeasurementsTable> {
+  $$BodyMeasurementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<MeasurementType, MeasurementType, String>
+      get type => $composableBuilder(
+          column: $table.type,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<double> get value => $composableBuilder(
+      column: $table.value, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get note => $composableBuilder(
+      column: $table.note, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get measuredAt => $composableBuilder(
+      column: $table.measuredAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$BodyMeasurementsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BodyMeasurementsTable> {
+  $$BodyMeasurementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get type => $composableBuilder(
+      column: $table.type, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get value => $composableBuilder(
+      column: $table.value, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get note => $composableBuilder(
+      column: $table.note, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get measuredAt => $composableBuilder(
+      column: $table.measuredAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$BodyMeasurementsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BodyMeasurementsTable> {
+  $$BodyMeasurementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<MeasurementType, String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<double> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get measuredAt => $composableBuilder(
+      column: $table.measuredAt, builder: (column) => column);
+}
+
+class $$BodyMeasurementsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $BodyMeasurementsTable,
+    BodyMeasurementEntry,
+    $$BodyMeasurementsTableFilterComposer,
+    $$BodyMeasurementsTableOrderingComposer,
+    $$BodyMeasurementsTableAnnotationComposer,
+    $$BodyMeasurementsTableCreateCompanionBuilder,
+    $$BodyMeasurementsTableUpdateCompanionBuilder,
+    (
+      BodyMeasurementEntry,
+      BaseReferences<_$AppDatabase, $BodyMeasurementsTable,
+          BodyMeasurementEntry>
+    ),
+    BodyMeasurementEntry,
+    PrefetchHooks Function()> {
+  $$BodyMeasurementsTableTableManager(
+      _$AppDatabase db, $BodyMeasurementsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BodyMeasurementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BodyMeasurementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BodyMeasurementsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<MeasurementType> type = const Value.absent(),
+            Value<double> value = const Value.absent(),
+            Value<String?> note = const Value.absent(),
+            Value<int> measuredAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              BodyMeasurementsCompanion(
+            id: id,
+            type: type,
+            value: value,
+            note: note,
+            measuredAt: measuredAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required MeasurementType type,
+            required double value,
+            Value<String?> note = const Value.absent(),
+            required int measuredAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              BodyMeasurementsCompanion.insert(
+            id: id,
+            type: type,
+            value: value,
+            note: note,
+            measuredAt: measuredAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$BodyMeasurementsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $BodyMeasurementsTable,
+    BodyMeasurementEntry,
+    $$BodyMeasurementsTableFilterComposer,
+    $$BodyMeasurementsTableOrderingComposer,
+    $$BodyMeasurementsTableAnnotationComposer,
+    $$BodyMeasurementsTableCreateCompanionBuilder,
+    $$BodyMeasurementsTableUpdateCompanionBuilder,
+    (
+      BodyMeasurementEntry,
+      BaseReferences<_$AppDatabase, $BodyMeasurementsTable,
+          BodyMeasurementEntry>
+    ),
+    BodyMeasurementEntry,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -8691,4 +10223,8 @@ class $AppDatabaseManager {
       $$DailyMealLogsTableTableManager(_db, _db.dailyMealLogs);
   $$DailyWaterLogsTableTableManager get dailyWaterLogs =>
       $$DailyWaterLogsTableTableManager(_db, _db.dailyWaterLogs);
+  $$UserSettingsTableTableManager get userSettings =>
+      $$UserSettingsTableTableManager(_db, _db.userSettings);
+  $$BodyMeasurementsTableTableManager get bodyMeasurements =>
+      $$BodyMeasurementsTableTableManager(_db, _db.bodyMeasurements);
 }

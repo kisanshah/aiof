@@ -42,7 +42,8 @@ class AppSegmentedControl<T> extends StatelessWidget {
               onTap: () => onChanged(seg.value),
               behavior: HitTestBehavior.opaque,
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
+                duration: AppMotion.fast,
+                curve: AppMotion.standard,
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
                   color: selected ? accent : Colors.transparent,
@@ -52,7 +53,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                 child: Text(
                   seg.label,
                   style: AppTypography.label.copyWith(
-                    color: selected ? Colors.white : c.textSecondary,
+                    color: selected ? c.onPrimary : c.textSecondary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

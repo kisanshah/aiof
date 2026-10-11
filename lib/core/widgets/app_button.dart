@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
 
-enum AppButtonVariant { primary, secondary, ghost, danger }
+enum AppButtonVariant { primary, tonal, secondary, ghost, danger }
 
 enum AppButtonSize { small, medium, large }
 
 /// The canonical button across the app. Handles variants, sizes, a leading
 /// icon, loading state and full-width layout with consistent ink feedback.
+///
+/// This is a bespoke button rather than a themed [FilledButton] because the
+/// app needs a loading state and a fixed height scale; the Material button
+/// themes still exist so stock buttons inside dialogs and pickers match.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -16,6 +20,7 @@ class AppButton extends StatelessWidget {
     this.variant = AppButtonVariant.primary,
     this.size = AppButtonSize.large,
     this.icon,
+    this.trailingIcon,
     this.loading = false,
     this.expand = true,
   });
@@ -25,6 +30,7 @@ class AppButton extends StatelessWidget {
   final AppButtonVariant variant;
   final AppButtonSize size;
   final IconData? icon;
+  final IconData? trailingIcon;
   final bool loading;
   final bool expand;
 
@@ -36,6 +42,8 @@ class AppButton extends StatelessWidget {
 
   double get _fontSize => size == AppButtonSize.small ? 14 : 15.5;
 
+  double get _iconSize => size == AppButtonSize.small ? 16 : 19;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -43,12 +51,14 @@ class AppButton extends StatelessWidget {
 
     final (Color bg, Color fg, Color? border) = switch (variant) {
       AppButtonVariant.primary => (c.primary, c.onPrimary, null),
+      AppButtonVariant.tonal => (c.primarySoft, c.onPrimarySoft, null),
       AppButtonVariant.danger => (c.danger, Colors.white, null),
       AppButtonVariant.secondary => (c.surfaceSunken, c.textPrimary, c.border),
       AppButtonVariant.ghost => (Colors.transparent, c.primary, null),
     };
 
-    return Opacity(
+    return AnimatedOpacity(
+      duration: AppMotion.fast,
       opacity: enabled ? 1 : 0.5,
       child: Material(
         color: bg,
@@ -83,18 +93,27 @@ class AppButton extends StatelessWidget {
                   ),
                 ] else ...[
                   if (icon != null) ...[
-                    Icon(icon, size: 19, color: fg),
+                    Icon(icon, size: _iconSize, color: fg),
                     const SizedBox(width: AppSpacing.sm),
                   ],
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: fg,
-                      fontSize: _fontSize,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.1,
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: fg,
+                        fontSize: _fontSize,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.1,
+                      ),
                     ),
                   ),
+                  if (trailingIcon != null) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    Icon(trailingIcon, size: _iconSize, color: fg),
+                  ],
                 ],
               ],
             ),
@@ -102,5 +121,55 @@ class AppButton extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// A square, tinted icon-only action — used in app bars, sheet headers and
+/// card corners where a labelled button would crowd the layout.
+class AppIconButton extends StatelessWidget {
+  const AppIconButton({
+    super.key,
+    required this.icon,
+    required this.onPressed,
+    this.tooltip,
+    this.color,
+    this.background,
+    this.size = 40,
+    this.iconSize = 20,
+    this.filled = true,
+  });
+
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final String? tooltip;
+  final Color? color;
+  final Color? background;
+  final double size;
+  final double iconSize;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final fg = color ?? c.textSecondary;
+    final bg = filled ? (background ?? c.surfaceSunken) : Colors.transparent;
+
+    final button = Material(
+      color: bg,
+      borderRadius: AppRadii.rSm,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: AppRadii.rSm,
+        splashColor: fg.withValues(alpha: 0.12),
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Icon(icon, size: iconSize, color: fg),
+        ),
+      ),
+    );
+
+    if (tooltip == null) return button;
+    return Tooltip(message: tooltip!, child: button);
   }
 }

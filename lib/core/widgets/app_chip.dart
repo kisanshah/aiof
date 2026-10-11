@@ -32,7 +32,8 @@ class AppChip extends StatelessWidget {
         borderRadius: AppRadii.rPill,
         splashColor: c.primary.withValues(alpha: 0.1),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
+          duration: AppMotion.fast,
+          curve: AppMotion.standard,
           padding: EdgeInsets.symmetric(
             horizontal: icon != null ? AppSpacing.md : AppSpacing.lg,
             vertical: AppSpacing.sm,

@@ -33,6 +33,44 @@ class SessionDao extends DatabaseAccessor<AppDatabase> with _$SessionDaoMixin {
         .get();
   }
 
+  /// Every session ever recorded, newest first — the grain the history
+  /// browser reads (it filters by status in memory because personal records
+  /// have to be derived across the whole archive anyway).
+  Future<List<WorkoutSession>> getAllSessions() {
+    return (select(workoutSessions)
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.startedAt, mode: OrderingMode.desc)
+          ]))
+        .get();
+  }
+
+  /// Snapshot exercises for many sessions in a single read, so building a
+  /// history list never degrades into one query per session.
+  Future<List<SessionExercise>> getExercisesForSessions(
+    List<String> sessionIds,
+  ) {
+    if (sessionIds.isEmpty) return Future.value(const []);
+    return (select(sessionExercises)
+          ..where((t) => t.sessionId.isIn(sessionIds))
+          ..orderBy([(t) => OrderingTerm(expression: t.orderIndex)]))
+        .get();
+  }
+
+  /// Every logged set belonging to [sessionIds], reached through their
+  /// snapshot exercises.
+  Future<List<SessionSet>> getSetsForSessions(List<String> sessionIds) {
+    if (sessionIds.isEmpty) return Future.value(const []);
+    final query = select(sessionSets).join([
+      innerJoin(
+        sessionExercises,
+        sessionExercises.id.equalsExp(sessionSets.sessionExerciseId),
+      ),
+    ])
+      ..where(sessionExercises.sessionId.isIn(sessionIds))
+      ..orderBy([OrderingTerm(expression: sessionSets.orderIndex)]);
+    return query.map((row) => row.readTable(sessionSets)).get();
+  }
+
   Future<List<SessionExercise>> getExercises(String sessionId) {
     return (select(sessionExercises)
           ..where((t) => t.sessionId.equals(sessionId))

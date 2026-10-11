@@ -4,6 +4,7 @@ import 'core/app.dart';
 import 'core/database/seed/database_seeder.dart';
 import 'core/di/injection.dart';
 import 'core/services/notification_service.dart';
+import 'core/settings/settings.dart';
 import 'features/workout/presentation/cubit/active_workout_cubit.dart';
 
 Future<void> main() async {
@@ -14,6 +15,11 @@ Future<void> main() async {
   // either never blocks the app from launching (offline-first).
   try {
     await getIt<DatabaseSeeder>().ensureSeeded();
+  } catch (_) {}
+  // Preferences must be resolved before the first frame so the app never
+  // flashes the wrong theme.
+  try {
+    await getIt<SettingsCubit>().load();
   } catch (_) {}
   try {
     await getIt<NotificationService>().init();

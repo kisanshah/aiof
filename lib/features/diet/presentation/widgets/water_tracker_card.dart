@@ -21,7 +21,7 @@ class WaterTrackerCard extends StatelessWidget {
     final c = context.colors;
     final cubit = context.read<DailyDietCubit>();
     final progress = (waterMl / targetMl).clamp(0.0, 1.0);
-    const waterColor = Color(0xFF0096C7);
+    final waterColor = c.water;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -70,7 +70,7 @@ class WaterTrackerCard extends StatelessWidget {
               value: progress,
               minHeight: 6,
               backgroundColor: c.surfaceSunken,
-              valueColor: const AlwaysStoppedAnimation<Color>(waterColor),
+              valueColor: AlwaysStoppedAnimation<Color>(waterColor),
             ),
           ),
           const SizedBox(height: 14),
@@ -84,7 +84,7 @@ class WaterTrackerCard extends StatelessWidget {
                     HapticFeedback.lightImpact();
                     cubit.addWater(250);
                   },
-                  icon: const Icon(Icons.add, size: 14, color: waterColor),
+                  icon: Icon(Icons.add, size: 14, color: waterColor),
                   label: const Text('+250 ml (Glass)', style: TextStyle(fontSize: 12)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: c.textPrimary,
@@ -101,7 +101,7 @@ class WaterTrackerCard extends StatelessWidget {
                     HapticFeedback.lightImpact();
                     cubit.addWater(500);
                   },
-                  icon: const Icon(Icons.add, size: 14, color: waterColor),
+                  icon: Icon(Icons.add, size: 14, color: waterColor),
                   label: const Text('+500 ml (Bottle)', style: TextStyle(fontSize: 12)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: c.textPrimary,

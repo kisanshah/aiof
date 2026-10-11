@@ -485,7 +485,7 @@ class _DietGoalSetupViewState extends State<DietGoalSetupView> {
                         label: 'PROTEIN',
                         value: '${targets.proteinGrams}g',
                         subtitle: '${targets.proteinGrams * 4} kcal',
-                        color: const Color(0xFF38B000),
+                        color: c.protein,
                         colors: c,
                       ),
                     ),
@@ -495,7 +495,7 @@ class _DietGoalSetupViewState extends State<DietGoalSetupView> {
                         label: 'CARBS',
                         value: '${targets.carbsGrams}g',
                         subtitle: '${targets.carbsGrams * 4} kcal',
-                        color: const Color(0xFFFFB703),
+                        color: c.carbs,
                         colors: c,
                       ),
                     ),
@@ -505,7 +505,7 @@ class _DietGoalSetupViewState extends State<DietGoalSetupView> {
                         label: 'FAT',
                         value: '${targets.fatGrams}g',
                         subtitle: '${targets.fatGrams * 9} kcal',
-                        color: const Color(0xFFFB8500),
+                        color: c.fat,
                         colors: c,
                       ),
                     ),
@@ -609,7 +609,7 @@ class _TabButton extends StatelessWidget {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: Colors.black.withAlpha(20),
+                    color: c.shadow.withValues(alpha: 20 / 255),
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),

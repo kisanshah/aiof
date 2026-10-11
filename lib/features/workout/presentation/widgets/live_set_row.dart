@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../../../../core/enums/enums.dart';
+import '../../../../core/settings/settings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/active_models.dart';
@@ -34,11 +37,24 @@ class LiveSetRow extends StatefulWidget {
 }
 
 class _LiveSetRowState extends State<LiveSetRow> {
-  late final TextEditingController _weight =
-      TextEditingController(text: Formatters.weight(widget.set.actualWeight));
+  /// Weights persist in kilograms, so the field shows the value converted into
+  /// the active unit and converts back on every keystroke. Without this an
+  /// imperial user's "225" would be stored as 225 kg and read back as 496 lb.
+  UnitSystem get _units => context.read<SettingsCubit>().state.unitSystem;
+
+  String _display(double? kg) =>
+      kg == null ? '' : Formatters.weightIn(_units, kg, decimals: 2);
+
+  late final TextEditingController _weight = TextEditingController();
   late final TextEditingController _reps =
       TextEditingController(text: widget.set.actualReps?.toString() ?? '');
   late bool _wasCompleted = widget.set.isCompleted;
+
+  @override
+  void initState() {
+    super.initState();
+    _weight.text = _display(widget.set.actualWeight);
+  }
 
   @override
   void didUpdateWidget(covariant LiveSetRow oldWidget) {
@@ -48,7 +64,7 @@ class _LiveSetRowState extends State<LiveSetRow> {
     // compare against a cached flag rather than the old widget).
     if (widget.set.isCompleted && !_wasCompleted) {
       if (_weight.text.isEmpty && widget.set.actualWeight != null) {
-        _weight.text = Formatters.weight(widget.set.actualWeight);
+        _weight.text = _display(widget.set.actualWeight);
       }
       if (_reps.text.isEmpty && widget.set.actualReps != null) {
         _reps.text = widget.set.actualReps.toString();
@@ -106,10 +122,15 @@ class _LiveSetRowState extends State<LiveSetRow> {
           Expanded(
             child: _GhostField(
               controller: _weight,
-              ghost: Formatters.weight(set.targetWeight),
+              ghost: _display(set.targetWeight),
               decimal: true,
               done: done,
-              onChanged: (v) => widget.onWeight(double.tryParse(v)),
+              onChanged: (v) {
+                final typed = double.tryParse(v);
+                widget.onWeight(
+                  typed == null ? null : _units.toStorageWeight(typed),
+                );
+              },
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -125,10 +146,9 @@ class _LiveSetRowState extends State<LiveSetRow> {
           const SizedBox(width: AppSpacing.sm),
           _CompleteButton(
             done: done,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              widget.onToggleComplete();
-            },
+            // Haptics live in ActiveWorkoutCubit.toggleSetComplete so they
+            // honour the user's preference in one place (and don't double-buzz).
+            onTap: widget.onToggleComplete,
             onLongPress: widget.onDelete,
           ),
         ],
