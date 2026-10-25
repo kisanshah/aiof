@@ -45,7 +45,8 @@ class NotificationService {
     final ios = _plugin.resolvePlatformSpecificImplementation<
         IOSFlutterLocalNotificationsPlugin>();
     if (ios != null) {
-      return await ios.requestPermissions(alert: true, badge: true, sound: true) ??
+      return await ios.requestPermissions(
+              alert: true, badge: true, sound: true) ??
           false;
     }
     final android = _plugin.resolvePlatformSpecificImplementation<
@@ -87,8 +88,6 @@ class NotificationService {
           _nextInstanceOfWeekday(weekday, hour, minute),
           _details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
           matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
         );
       } catch (_) {

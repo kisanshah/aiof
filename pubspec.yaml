@@ -28,7 +28,7 @@ dependencies:
   sqlite3_flutter_libs: ^0.5.28
 
   # Icons & vector art
-  hugeicons: ^1.2.0
+  hugeicons: ^0.0.11
   path_drawing: ^1.0.1 # parses SVG path data into Flutter Paths for CustomPaint
 
   # Notifications
