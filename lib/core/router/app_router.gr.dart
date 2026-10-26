@@ -125,6 +125,16 @@ class HistoryDetailRouteArgs {
   String toString() {
     return 'HistoryDetailRouteArgs{key: $key, sessionId: $sessionId}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! HistoryDetailRouteArgs) return false;
+    return key == other.key && sessionId == other.sessionId;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ sessionId.hashCode;
 }
 
 /// generated route for
@@ -260,4 +270,14 @@ class TemplateEditorRouteArgs {
   String toString() {
     return 'TemplateEditorRouteArgs{key: $key, templateId: $templateId}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! TemplateEditorRouteArgs) return false;
+    return key == other.key && templateId == other.templateId;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ templateId.hashCode;
 }

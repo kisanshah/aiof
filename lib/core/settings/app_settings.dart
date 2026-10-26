@@ -16,6 +16,7 @@ class AppSettings extends Equatable {
     this.weeklyWorkoutGoal = 4,
     this.notificationsEnabled = true,
     this.restTimerAlertEnabled = true,
+    this.dietEnabled = false,
     this.displayName,
     this.heightCm,
     this.birthYear,
@@ -31,6 +32,7 @@ class AppSettings extends Equatable {
         weeklyWorkoutGoal: e.weeklyWorkoutGoal,
         notificationsEnabled: e.notificationsEnabled,
         restTimerAlertEnabled: e.restTimerAlertEnabled,
+        dietEnabled: e.dietEnabled,
         displayName: e.displayName,
         heightCm: e.heightCm,
         birthYear: e.birthYear,
@@ -49,6 +51,7 @@ class AppSettings extends Equatable {
 
   final bool notificationsEnabled;
   final bool restTimerAlertEnabled;
+  final bool dietEnabled;
 
   final String? displayName;
   final double? heightCm;
@@ -74,6 +77,7 @@ class AppSettings extends Equatable {
     int? weeklyWorkoutGoal,
     bool? notificationsEnabled,
     bool? restTimerAlertEnabled,
+    bool? dietEnabled,
     String? displayName,
     double? heightCm,
     int? birthYear,
@@ -89,6 +93,7 @@ class AppSettings extends Equatable {
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       restTimerAlertEnabled:
           restTimerAlertEnabled ?? this.restTimerAlertEnabled,
+      dietEnabled: dietEnabled ?? this.dietEnabled,
       displayName: displayName ?? this.displayName,
       heightCm: heightCm ?? this.heightCm,
       birthYear: birthYear ?? this.birthYear,
@@ -106,6 +111,7 @@ class AppSettings extends Equatable {
         weeklyWorkoutGoal,
         notificationsEnabled,
         restTimerAlertEnabled,
+        dietEnabled,
         displayName,
         heightCm,
         birthYear,

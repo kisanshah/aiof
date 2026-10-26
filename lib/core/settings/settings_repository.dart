@@ -54,6 +54,9 @@ class SettingsRepository {
   Future<void> setRestTimerAlertEnabled(bool value) =>
       _write(UserSettingsCompanion(restTimerAlertEnabled: Value(value)));
 
+  Future<void> setDietEnabled(bool value) =>
+      _write(UserSettingsCompanion(dietEnabled: Value(value)));
+
   /// Writes the profile block in one go. Passing `null` for a field clears it,
   /// which is why this takes the whole block rather than per-field setters.
   Future<void> saveProfile({

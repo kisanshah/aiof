@@ -41,6 +41,8 @@ class SettingsPage extends StatelessWidget {
               const SizedBox(height: AppSpacing.xl),
               _NotificationGroup(settings: settings),
               const SizedBox(height: AppSpacing.xl),
+              _FeaturesGroup(settings: settings),
+              const SizedBox(height: AppSpacing.xl),
               const _DataGroup(),
               const SizedBox(height: AppSpacing.xl),
               const _AboutGroup(),
@@ -270,6 +272,28 @@ class _NotificationGroup extends StatelessWidget {
           // Pointless without the master switch, so it follows it.
           enabled: settings.notificationsEnabled,
           onChanged: cubit.setRestTimerAlertEnabled,
+        ),
+      ],
+    );
+  }
+}
+
+class _FeaturesGroup extends StatelessWidget {
+  const _FeaturesGroup({required this.settings});
+  final AppSettings settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<SettingsCubit>();
+    return AppTileGroup(
+      header: 'Features',
+      children: [
+        AppSwitchTile(
+          title: 'Diet tracker',
+          subtitle: 'Track meals, water intake, and nutrition goals',
+          icon: HugeIcons.strokeRoundedApple01,
+          value: settings.dietEnabled,
+          onChanged: cubit.setDietEnabled,
         ),
       ],
     );

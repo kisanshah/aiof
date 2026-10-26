@@ -5217,6 +5217,16 @@ class $UserSettingsTable extends UserSettings
           defaultConstraints: GeneratedColumn.constraintIsAlways(
               'CHECK ("rest_timer_alert_enabled" IN (0, 1))'),
           defaultValue: const Constant(true));
+  static const VerificationMeta _dietEnabledMeta =
+      const VerificationMeta('dietEnabled');
+  @override
+  late final GeneratedColumn<bool> dietEnabled = GeneratedColumn<bool>(
+      'diet_enabled', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("diet_enabled" IN (0, 1))'),
+      defaultValue: const Constant(false));
   static const VerificationMeta _displayNameMeta =
       const VerificationMeta('displayName');
   @override
@@ -5259,6 +5269,7 @@ class $UserSettingsTable extends UserSettings
         weeklyWorkoutGoal,
         notificationsEnabled,
         restTimerAlertEnabled,
+        dietEnabled,
         displayName,
         heightCm,
         birthYear,
@@ -5314,6 +5325,12 @@ class $UserSettingsTable extends UserSettings
           restTimerAlertEnabled.isAcceptableOrUnknown(
               data['rest_timer_alert_enabled']!, _restTimerAlertEnabledMeta));
     }
+    if (data.containsKey('diet_enabled')) {
+      context.handle(
+          _dietEnabledMeta,
+          dietEnabled.isAcceptableOrUnknown(
+              data['diet_enabled']!, _dietEnabledMeta));
+    }
     if (data.containsKey('display_name')) {
       context.handle(
           _displayNameMeta,
@@ -5362,6 +5379,8 @@ class $UserSettingsTable extends UserSettings
       restTimerAlertEnabled: attachedDatabase.typeMapping.read(
           DriftSqlType.bool,
           data['${effectivePrefix}rest_timer_alert_enabled'])!,
+      dietEnabled: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}diet_enabled'])!,
       displayName: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}display_name']),
       heightCm: attachedDatabase.typeMapping
@@ -5402,6 +5421,7 @@ class UserSettingsEntry extends DataClass
   final int weeklyWorkoutGoal;
   final bool notificationsEnabled;
   final bool restTimerAlertEnabled;
+  final bool dietEnabled;
   final String? displayName;
   final double? heightCm;
   final int? birthYear;
@@ -5417,6 +5437,7 @@ class UserSettingsEntry extends DataClass
       required this.weeklyWorkoutGoal,
       required this.notificationsEnabled,
       required this.restTimerAlertEnabled,
+      required this.dietEnabled,
       this.displayName,
       this.heightCm,
       this.birthYear,
@@ -5440,6 +5461,7 @@ class UserSettingsEntry extends DataClass
     map['weekly_workout_goal'] = Variable<int>(weeklyWorkoutGoal);
     map['notifications_enabled'] = Variable<bool>(notificationsEnabled);
     map['rest_timer_alert_enabled'] = Variable<bool>(restTimerAlertEnabled);
+    map['diet_enabled'] = Variable<bool>(dietEnabled);
     if (!nullToAbsent || displayName != null) {
       map['display_name'] = Variable<String>(displayName);
     }
@@ -5468,6 +5490,7 @@ class UserSettingsEntry extends DataClass
       weeklyWorkoutGoal: Value(weeklyWorkoutGoal),
       notificationsEnabled: Value(notificationsEnabled),
       restTimerAlertEnabled: Value(restTimerAlertEnabled),
+      dietEnabled: Value(dietEnabled),
       displayName: displayName == null && nullToAbsent
           ? const Value.absent()
           : Value(displayName),
@@ -5500,6 +5523,7 @@ class UserSettingsEntry extends DataClass
           serializer.fromJson<bool>(json['notificationsEnabled']),
       restTimerAlertEnabled:
           serializer.fromJson<bool>(json['restTimerAlertEnabled']),
+      dietEnabled: serializer.fromJson<bool>(json['dietEnabled']),
       displayName: serializer.fromJson<String?>(json['displayName']),
       heightCm: serializer.fromJson<double?>(json['heightCm']),
       birthYear: serializer.fromJson<int?>(json['birthYear']),
@@ -5523,6 +5547,7 @@ class UserSettingsEntry extends DataClass
       'weeklyWorkoutGoal': serializer.toJson<int>(weeklyWorkoutGoal),
       'notificationsEnabled': serializer.toJson<bool>(notificationsEnabled),
       'restTimerAlertEnabled': serializer.toJson<bool>(restTimerAlertEnabled),
+      'dietEnabled': serializer.toJson<bool>(dietEnabled),
       'displayName': serializer.toJson<String?>(displayName),
       'heightCm': serializer.toJson<double?>(heightCm),
       'birthYear': serializer.toJson<int?>(birthYear),
@@ -5542,6 +5567,7 @@ class UserSettingsEntry extends DataClass
           int? weeklyWorkoutGoal,
           bool? notificationsEnabled,
           bool? restTimerAlertEnabled,
+          bool? dietEnabled,
           Value<String?> displayName = const Value.absent(),
           Value<double?> heightCm = const Value.absent(),
           Value<int?> birthYear = const Value.absent(),
@@ -5558,6 +5584,7 @@ class UserSettingsEntry extends DataClass
         notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
         restTimerAlertEnabled:
             restTimerAlertEnabled ?? this.restTimerAlertEnabled,
+        dietEnabled: dietEnabled ?? this.dietEnabled,
         displayName: displayName.present ? displayName.value : this.displayName,
         heightCm: heightCm.present ? heightCm.value : this.heightCm,
         birthYear: birthYear.present ? birthYear.value : this.birthYear,
@@ -5588,6 +5615,8 @@ class UserSettingsEntry extends DataClass
       restTimerAlertEnabled: data.restTimerAlertEnabled.present
           ? data.restTimerAlertEnabled.value
           : this.restTimerAlertEnabled,
+      dietEnabled:
+          data.dietEnabled.present ? data.dietEnabled.value : this.dietEnabled,
       displayName:
           data.displayName.present ? data.displayName.value : this.displayName,
       heightCm: data.heightCm.present ? data.heightCm.value : this.heightCm,
@@ -5609,6 +5638,7 @@ class UserSettingsEntry extends DataClass
           ..write('weeklyWorkoutGoal: $weeklyWorkoutGoal, ')
           ..write('notificationsEnabled: $notificationsEnabled, ')
           ..write('restTimerAlertEnabled: $restTimerAlertEnabled, ')
+          ..write('dietEnabled: $dietEnabled, ')
           ..write('displayName: $displayName, ')
           ..write('heightCm: $heightCm, ')
           ..write('birthYear: $birthYear, ')
@@ -5629,6 +5659,7 @@ class UserSettingsEntry extends DataClass
       weeklyWorkoutGoal,
       notificationsEnabled,
       restTimerAlertEnabled,
+      dietEnabled,
       displayName,
       heightCm,
       birthYear,
@@ -5647,6 +5678,7 @@ class UserSettingsEntry extends DataClass
           other.weeklyWorkoutGoal == this.weeklyWorkoutGoal &&
           other.notificationsEnabled == this.notificationsEnabled &&
           other.restTimerAlertEnabled == this.restTimerAlertEnabled &&
+          other.dietEnabled == this.dietEnabled &&
           other.displayName == this.displayName &&
           other.heightCm == this.heightCm &&
           other.birthYear == this.birthYear &&
@@ -5664,6 +5696,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsEntry> {
   final Value<int> weeklyWorkoutGoal;
   final Value<bool> notificationsEnabled;
   final Value<bool> restTimerAlertEnabled;
+  final Value<bool> dietEnabled;
   final Value<String?> displayName;
   final Value<double?> heightCm;
   final Value<int?> birthYear;
@@ -5679,6 +5712,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsEntry> {
     this.weeklyWorkoutGoal = const Value.absent(),
     this.notificationsEnabled = const Value.absent(),
     this.restTimerAlertEnabled = const Value.absent(),
+    this.dietEnabled = const Value.absent(),
     this.displayName = const Value.absent(),
     this.heightCm = const Value.absent(),
     this.birthYear = const Value.absent(),
@@ -5695,6 +5729,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsEntry> {
     this.weeklyWorkoutGoal = const Value.absent(),
     this.notificationsEnabled = const Value.absent(),
     this.restTimerAlertEnabled = const Value.absent(),
+    this.dietEnabled = const Value.absent(),
     this.displayName = const Value.absent(),
     this.heightCm = const Value.absent(),
     this.birthYear = const Value.absent(),
@@ -5712,6 +5747,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsEntry> {
     Expression<int>? weeklyWorkoutGoal,
     Expression<bool>? notificationsEnabled,
     Expression<bool>? restTimerAlertEnabled,
+    Expression<bool>? dietEnabled,
     Expression<String>? displayName,
     Expression<double>? heightCm,
     Expression<int>? birthYear,
@@ -5731,6 +5767,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsEntry> {
         'notifications_enabled': notificationsEnabled,
       if (restTimerAlertEnabled != null)
         'rest_timer_alert_enabled': restTimerAlertEnabled,
+      if (dietEnabled != null) 'diet_enabled': dietEnabled,
       if (displayName != null) 'display_name': displayName,
       if (heightCm != null) 'height_cm': heightCm,
       if (birthYear != null) 'birth_year': birthYear,
@@ -5749,6 +5786,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsEntry> {
       Value<int>? weeklyWorkoutGoal,
       Value<bool>? notificationsEnabled,
       Value<bool>? restTimerAlertEnabled,
+      Value<bool>? dietEnabled,
       Value<String?>? displayName,
       Value<double?>? heightCm,
       Value<int?>? birthYear,
@@ -5765,6 +5803,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsEntry> {
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       restTimerAlertEnabled:
           restTimerAlertEnabled ?? this.restTimerAlertEnabled,
+      dietEnabled: dietEnabled ?? this.dietEnabled,
       displayName: displayName ?? this.displayName,
       heightCm: heightCm ?? this.heightCm,
       birthYear: birthYear ?? this.birthYear,
@@ -5806,6 +5845,9 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsEntry> {
       map['rest_timer_alert_enabled'] =
           Variable<bool>(restTimerAlertEnabled.value);
     }
+    if (dietEnabled.present) {
+      map['diet_enabled'] = Variable<bool>(dietEnabled.value);
+    }
     if (displayName.present) {
       map['display_name'] = Variable<String>(displayName.value);
     }
@@ -5837,6 +5879,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsEntry> {
           ..write('weeklyWorkoutGoal: $weeklyWorkoutGoal, ')
           ..write('notificationsEnabled: $notificationsEnabled, ')
           ..write('restTimerAlertEnabled: $restTimerAlertEnabled, ')
+          ..write('dietEnabled: $dietEnabled, ')
           ..write('displayName: $displayName, ')
           ..write('heightCm: $heightCm, ')
           ..write('birthYear: $birthYear, ')
@@ -9709,6 +9752,7 @@ typedef $$UserSettingsTableCreateCompanionBuilder = UserSettingsCompanion
   Value<int> weeklyWorkoutGoal,
   Value<bool> notificationsEnabled,
   Value<bool> restTimerAlertEnabled,
+  Value<bool> dietEnabled,
   Value<String?> displayName,
   Value<double?> heightCm,
   Value<int?> birthYear,
@@ -9726,6 +9770,7 @@ typedef $$UserSettingsTableUpdateCompanionBuilder = UserSettingsCompanion
   Value<int> weeklyWorkoutGoal,
   Value<bool> notificationsEnabled,
   Value<bool> restTimerAlertEnabled,
+  Value<bool> dietEnabled,
   Value<String?> displayName,
   Value<double?> heightCm,
   Value<int?> birthYear,
@@ -9778,6 +9823,9 @@ class $$UserSettingsTableFilterComposer
   ColumnFilters<bool> get restTimerAlertEnabled => $composableBuilder(
       column: $table.restTimerAlertEnabled,
       builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get dietEnabled => $composableBuilder(
+      column: $table.dietEnabled, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get displayName => $composableBuilder(
       column: $table.displayName, builder: (column) => ColumnFilters(column));
@@ -9839,6 +9887,9 @@ class $$UserSettingsTableOrderingComposer
       column: $table.restTimerAlertEnabled,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<bool> get dietEnabled => $composableBuilder(
+      column: $table.dietEnabled, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get displayName => $composableBuilder(
       column: $table.displayName, builder: (column) => ColumnOrderings(column));
 
@@ -9892,6 +9943,9 @@ class $$UserSettingsTableAnnotationComposer
   GeneratedColumn<bool> get restTimerAlertEnabled => $composableBuilder(
       column: $table.restTimerAlertEnabled, builder: (column) => column);
 
+  GeneratedColumn<bool> get dietEnabled => $composableBuilder(
+      column: $table.dietEnabled, builder: (column) => column);
+
   GeneratedColumn<String> get displayName => $composableBuilder(
       column: $table.displayName, builder: (column) => column);
 
@@ -9943,6 +9997,7 @@ class $$UserSettingsTableTableManager extends RootTableManager<
             Value<int> weeklyWorkoutGoal = const Value.absent(),
             Value<bool> notificationsEnabled = const Value.absent(),
             Value<bool> restTimerAlertEnabled = const Value.absent(),
+            Value<bool> dietEnabled = const Value.absent(),
             Value<String?> displayName = const Value.absent(),
             Value<double?> heightCm = const Value.absent(),
             Value<int?> birthYear = const Value.absent(),
@@ -9959,6 +10014,7 @@ class $$UserSettingsTableTableManager extends RootTableManager<
             weeklyWorkoutGoal: weeklyWorkoutGoal,
             notificationsEnabled: notificationsEnabled,
             restTimerAlertEnabled: restTimerAlertEnabled,
+            dietEnabled: dietEnabled,
             displayName: displayName,
             heightCm: heightCm,
             birthYear: birthYear,
@@ -9975,6 +10031,7 @@ class $$UserSettingsTableTableManager extends RootTableManager<
             Value<int> weeklyWorkoutGoal = const Value.absent(),
             Value<bool> notificationsEnabled = const Value.absent(),
             Value<bool> restTimerAlertEnabled = const Value.absent(),
+            Value<bool> dietEnabled = const Value.absent(),
             Value<String?> displayName = const Value.absent(),
             Value<double?> heightCm = const Value.absent(),
             Value<int?> birthYear = const Value.absent(),
@@ -9991,6 +10048,7 @@ class $$UserSettingsTableTableManager extends RootTableManager<
             weeklyWorkoutGoal: weeklyWorkoutGoal,
             notificationsEnabled: notificationsEnabled,
             restTimerAlertEnabled: restTimerAlertEnabled,
+            dietEnabled: dietEnabled,
             displayName: displayName,
             heightCm: heightCm,
             birthYear: birthYear,

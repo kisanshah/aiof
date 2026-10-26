@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/router/app_router.dart';
+import '../../../core/settings/settings.dart';
 import '../../../core/theme/theme.dart';
 import '../../workout/domain/active_models.dart';
 import '../../workout/presentation/cubit/active_workout_cubit.dart';
@@ -73,18 +74,17 @@ class _MainShellPageState extends State<MainShellPage> {
 
   @override
   Widget build(BuildContext context) {
-    return AutoTabsRouter(
-      routes: const [
-        RoutinesRoute(),
-        ExercisesRoute(),
-        DietRoute(),
-        ProgressRoute(),
-      ],
-      transitionBuilder: (context, child, animation) =>
-          FadeTransition(opacity: animation, child: child),
-      builder: (context, child) {
-        final tabsRouter = AutoTabsRouter.of(context);
-        return BlocConsumer<ActiveWorkoutCubit, ActiveWorkoutState>(
+    return BlocBuilder<SettingsCubit, AppSettings>(
+      buildWhen: (prev, curr) => prev.dietEnabled != curr.dietEnabled,
+      builder: (settingsContext, settings) {
+        final routes = _buildRoutes(settings.dietEnabled);
+        return AutoTabsRouter(
+          routes: routes,
+          transitionBuilder: (context, child, animation) =>
+              FadeTransition(opacity: animation, child: child),
+          builder: (context, child) {
+            final tabsRouter = AutoTabsRouter.of(context);
+            return BlocConsumer<ActiveWorkoutCubit, ActiveWorkoutState>(
           listenWhen: (prev, curr) =>
               curr.staleSession != null &&
               prev.staleSession?.id != curr.staleSession?.id,
@@ -111,11 +111,26 @@ class _MainShellPageState extends State<MainShellPage> {
                             context.router.push(const LiveWorkoutRoute()),
                       )
                     : null,
+                dietEnabled: settings.dietEnabled,
               ),
             );
           },
         );
+            },
+          );
       },
     );
+  }
+
+  List<PageRouteInfo> _buildRoutes(bool dietEnabled) {
+    final routes = [
+      const RoutinesRoute(),
+      const ExercisesRoute(),
+      const ProgressRoute(),
+    ];
+    if (dietEnabled) {
+      routes.insert(2, const DietRoute());
+    }
+    return routes;
   }
 }

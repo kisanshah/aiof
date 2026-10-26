@@ -215,6 +215,9 @@ class UserSettings extends Table {
   BoolColumn get restTimerAlertEnabled =>
       boolean().withDefault(const Constant(true))();
 
+  // Feature flags.
+  BoolColumn get dietEnabled => boolean().withDefault(const Constant(false))();
+
   // Profile.
   TextColumn get displayName => text().nullable()();
   RealColumn get heightCm => real().nullable()();

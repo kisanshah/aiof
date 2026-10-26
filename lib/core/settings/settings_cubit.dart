@@ -49,6 +49,9 @@ class SettingsCubit extends Cubit<AppSettings> {
   Future<void> setRestTimerAlertEnabled(bool value) =>
       _repository.setRestTimerAlertEnabled(value);
 
+  Future<void> setDietEnabled(bool value) =>
+      _repository.setDietEnabled(value);
+
   Future<void> saveProfile({
     String? displayName,
     double? heightCm,

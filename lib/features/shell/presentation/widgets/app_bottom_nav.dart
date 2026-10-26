@@ -13,12 +13,14 @@ class AppBottomNav extends StatelessWidget {
     required this.onTap,
     required this.onStart,
     this.miniPlayer,
+    this.dietEnabled = false,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
   final VoidCallback onStart;
   final Widget? miniPlayer;
+  final bool dietEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -55,20 +57,21 @@ class AppBottomNav extends StatelessWidget {
                     ),
                   ),
                   _StartButton(onTap: onStart),
-                  Expanded(
-                    child: _NavItem(
-                      icon: HugeIcons.strokeRoundedApple01,
-                      label: 'Diet',
-                      selected: currentIndex == 2,
-                      onTap: () => onTap(2),
+                  if (dietEnabled)
+                    Expanded(
+                      child: _NavItem(
+                        icon: HugeIcons.strokeRoundedApple01,
+                        label: 'Diet',
+                        selected: currentIndex == 2,
+                        onTap: () => onTap(2),
+                      ),
                     ),
-                  ),
                   Expanded(
                     child: _NavItem(
                       icon: HugeIcons.strokeRoundedChartLineData01,
                       label: 'Progress',
-                      selected: currentIndex == 3,
-                      onTap: () => onTap(3),
+                      selected: currentIndex == (dietEnabled ? 3 : 2),
+                      onTap: () => onTap(dietEnabled ? 3 : 2),
                     ),
                   ),
                 ],
