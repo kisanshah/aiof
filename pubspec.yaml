@@ -24,7 +24,7 @@ dependencies:
 
   # Database (offline-first)
   drift: ^2.24.0
-  drift_flutter: ^0.2.7 # pinned: 0.2.7 is incompatible with drift 2.26.x
+  drift_flutter: 0.2.5 # pinned: 0.2.7+ is incompatible with drift 2.26.x (drift_flutter 0.2.7 calls createBackgroundConnection with isolateDebugLog which drift 2.26.x lacks)
   sqlite3_flutter_libs: ^0.5.28
 
   # Icons & vector art
