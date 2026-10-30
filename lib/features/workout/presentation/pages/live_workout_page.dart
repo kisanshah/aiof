@@ -16,7 +16,6 @@ import '../../domain/active_models.dart';
 import '../cubit/active_workout_cubit.dart';
 import '../widgets/finish_workout_sheet.dart';
 import '../widgets/live_exercise_card.dart';
-import '../widgets/rest_timer_bar.dart';
 import '../widgets/workout_clock.dart';
 
 /// The live workout tracker — ghost-text logger, timers and set manipulation
@@ -81,13 +80,24 @@ class LiveWorkoutPage extends StatelessWidget {
           ),
         ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.md),
-            child: TextButton(
-              onPressed: () => _finish(context),
-              child: Text('Finish',
-                  style: context.text.semibold13.copyWith(color: c.primary)),
-            ),
+          // Early-finish lives here only while sets remain; once everything is
+          // done the bottom bar shows the primary "Finish workout" button, so
+          // there's never two finish controls at once.
+          BlocBuilder<ActiveWorkoutCubit, ActiveWorkoutState>(
+            builder: (context, state) {
+              final session = state.session;
+              if (session == null || session.currentSet == null) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.md),
+                child: TextButton(
+                  onPressed: () => _finish(context),
+                  child: Text('Finish',
+                      style: context.text.semibold13.copyWith(color: c.primary)),
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -97,48 +107,43 @@ class LiveWorkoutPage extends StatelessWidget {
           if (session == null) {
             return Center(child: CircularProgressIndicator(color: c.primary));
           }
-          return Column(
-            children: [
-              _WorkoutHeader(session: session, elapsed: cubit.elapsed),
-              RestTimerBar(
-                listenable: cubit.rest,
-                onAdd: () => cubit.adjustRest(const Duration(seconds: 15)),
-                onSkip: cubit.skipRest,
+          if (session.exercises.isEmpty) {
+            return EmptyState(
+              icon: HugeIcons.strokeRoundedDumbbell01,
+              title: 'Empty workout',
+              message: 'Add your first exercise to start logging.',
+              action: FilledButton.icon(
+                onPressed: () => _addExercises(context),
+                icon: const Icon(HugeIcons.strokeRoundedAdd01),
+                label: const Text('Add exercise'),
               ),
-              Expanded(
-                child: session.exercises.isEmpty
-                    ? EmptyState(
-                        icon: HugeIcons.strokeRoundedDumbbell01,
-                        title: 'Empty workout',
-                        message: 'Add your first exercise to start logging.',
-                        action: FilledButton.icon(
-                          onPressed: () => _addExercises(context),
-                          icon: const Icon(HugeIcons.strokeRoundedAdd01),
-                          label: const Text('Add exercise'),
-                        ),
-                      )
-                    : ReorderableListView(
-                        padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.xxl),
-                        buildDefaultDragHandles: false,
-                        onReorder: cubit.reorderExercises,
-                        footer: Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.md),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () => _addExercises(context),
-                              icon: const Icon(HugeIcons.strokeRoundedAdd01),
-                              label: const Text('Add exercise'),
-                            ),
-                          ),
-                        ),
-                        children: [
-                          for (var i = 0; i < session.exercises.length; i++)
-                            Padding(
-                              key: ValueKey(session.exercises[i].id),
-                              padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                              child: LiveExerciseCard(
+            );
+          }
+          return ReorderableListView(
+            padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.xxl),
+            buildDefaultDragHandles: false,
+            onReorder: cubit.reorderExercises,
+            // The stat card scrolls away with the content so a long exercise
+            // list gets the full screen height.
+            header: _WorkoutHeader(session: session, elapsed: cubit.elapsed),
+            footer: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () => _addExercises(context),
+                  icon: const Icon(HugeIcons.strokeRoundedAdd01),
+                  label: const Text('Add exercise'),
+                ),
+              ),
+            ),
+            children: [
+              for (var i = 0; i < session.exercises.length; i++)
+                Padding(
+                  key: ValueKey(session.exercises[i].id),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: LiveExerciseCard(
                                 index: i,
                                 exercise: session.exercises[i],
                                 currentSetId: session.currentSet?.id,
@@ -163,10 +168,7 @@ class LiveWorkoutPage extends StatelessWidget {
                               ),
                             ),
                         ],
-                      ),
-              ),
-            ],
-          );
+                      );
         },
       ),
       bottomNavigationBar: BlocBuilder<ActiveWorkoutCubit, ActiveWorkoutState>(
@@ -299,8 +301,7 @@ class _WorkoutHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      margin: const EdgeInsets.fromLTRB(
-          AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.md),
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: c.surface,

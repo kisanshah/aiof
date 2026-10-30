@@ -35,10 +35,39 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: TemplateEditorRoute.page, path: '/template-editor'),
         AutoRoute(page: ExercisePickerRoute.page, path: '/exercise-picker'),
         AutoRoute(page: CustomExerciseRoute.page, path: '/custom-exercise'),
-        AutoRoute(page: LiveWorkoutRoute.page, path: '/live-workout'),
+        // Scales + fades up so opening from the mini-player reads as the card
+        // expanding into the full session page.
+        CustomRoute(
+          page: LiveWorkoutRoute.page,
+          path: '/live-workout',
+          transitionsBuilder: _expandTransition,
+          durationInMilliseconds: 300,
+          reverseDurationInMilliseconds: 240,
+        ),
         AutoRoute(page: SettingsRoute.page, path: '/settings'),
         AutoRoute(page: HistoryRoute.page, path: '/history'),
         AutoRoute(page: HistoryDetailRoute.page, path: '/history/:sessionId'),
         AutoRoute(page: BodyRoute.page, path: '/body'),
       ];
+}
+
+/// A fade + scale-up that makes a pushed page feel like it grows into view.
+Widget _expandTransition(
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> secondaryAnimation,
+  Widget child,
+) {
+  final curved = CurvedAnimation(
+    parent: animation,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeInCubic,
+  );
+  return FadeTransition(
+    opacity: curved,
+    child: ScaleTransition(
+      scale: Tween<double>(begin: 0.92, end: 1).animate(curved),
+      child: child,
+    ),
+  );
 }

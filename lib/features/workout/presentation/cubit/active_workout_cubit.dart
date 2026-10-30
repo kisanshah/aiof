@@ -13,27 +13,16 @@ import '../../../../core/settings/settings.dart';
 import '../../data/workout_repository.dart';
 import '../../domain/active_models.dart';
 
-/// Snapshot of the running rest countdown.
-class RestState {
-  const RestState({required this.remaining, required this.total});
-  final Duration remaining;
-  final Duration total;
-  double get progress =>
-      total.inSeconds == 0 ? 0 : remaining.inSeconds / total.inSeconds;
-}
-
 /// The global live-workout engine. Registered as a singleton so it survives
 /// navigation (background persistence) and drives both the workout screen and
-/// the floating mini-player. The ticking clock and rest countdown are exposed
-/// as [ValueNotifier]s so only those widgets rebuild each second — the set list
-/// rebuilds only on real data changes via [state].revision.
+/// the floating mini-player. The ticking clock is exposed as a [ValueNotifier]
+/// so only the clock widgets rebuild each second — the set list rebuilds only
+/// on real data changes via [state].revision.
 @lazySingleton
 class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   ActiveWorkoutCubit(this._repository, this._uuid, this._settings)
       : super(const ActiveWorkoutState()) {
     _settingsSub = _settings.watch().listen((s) {
-      restDefaultSeconds = s.restTimerSeconds;
-      autoStartRest = s.autoStartRestTimer;
       hapticsEnabled = s.hapticsEnabled;
     });
   }
@@ -43,19 +32,15 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   final SettingsRepository _settings;
 
   final ValueNotifier<Duration> elapsed = ValueNotifier(Duration.zero);
-  final ValueNotifier<RestState?> rest = ValueNotifier(null);
 
   int _rev = 0;
 
-  /// Mirrors of the persisted preferences, kept in plain fields so the hot
+  /// Mirror of the persisted preference, kept in a plain field so the hot
   /// logging path never has to touch the database.
-  int restDefaultSeconds = 90;
-  bool autoStartRest = true;
   bool hapticsEnabled = true;
 
   StreamSubscription<AppSettings>? _settingsSub;
   Timer? _stopwatch;
-  Timer? _restTimer;
   Timer? _persistDebounce;
 
   ActiveSession? get session => state.session;
@@ -133,53 +118,6 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     );
   }
 
-  // ── Rest timer ──────────────────────────────────────────────────────────
-  void startRest([Duration? total]) {
-    final duration = total ?? Duration(seconds: restDefaultSeconds);
-    _restTimer?.cancel();
-    rest.value = RestState(remaining: duration, total: duration);
-    _restTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      final current = rest.value;
-      if (current == null) {
-        _restTimer?.cancel();
-        return;
-      }
-      final next = current.remaining - const Duration(seconds: 1);
-      if (next <= Duration.zero) {
-        _restTimer?.cancel();
-        rest.value = null;
-        if (hapticsEnabled) HapticFeedback.heavyImpact();
-      } else {
-        rest.value = RestState(remaining: next, total: current.total);
-      }
-    });
-  }
-
-  void adjustRest(Duration delta) {
-    final current = rest.value;
-    if (current == null) {
-      if (delta.isNegative) return;
-      startRest(delta);
-      return;
-    }
-    final remaining = current.remaining + delta;
-    if (remaining <= Duration.zero) {
-      skipRest();
-    } else {
-      rest.value = RestState(
-        remaining: remaining,
-        total: current.total + (delta.isNegative ? Duration.zero : delta),
-      );
-    }
-  }
-
-  void skipRest() {
-    _restTimer?.cancel();
-    rest.value = null;
-  }
-
-  void setRestDefault(int seconds) => restDefaultSeconds = seconds;
-
   // ── Set edits ───────────────────────────────────────────────────────────
   void toggleSetComplete(String exerciseId, String setId) {
     final exercise = _findExercise(exerciseId);
@@ -218,7 +156,6 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     set.isCompleted = true;
     set.completedAt = DateTime.now().millisecondsSinceEpoch;
     if (hapticsEnabled) HapticFeedback.mediumImpact();
-    if (autoStartRest) startRest();
   }
 
   void setActualWeight(String exerciseId, String setId, double? weight) {
@@ -325,7 +262,6 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     final s = state.session;
     if (s == null) return;
     _stopwatch?.cancel();
-    skipRest();
     await _repository.finish(s);
     if (syncToPlan) await _repository.syncToPlan(s);
     _clear();
@@ -335,7 +271,6 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     final s = state.session;
     if (s == null) return;
     _stopwatch?.cancel();
-    skipRest();
     await _repository.discard(s);
     _clear();
   }
@@ -383,11 +318,9 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   @override
   Future<void> close() {
     _stopwatch?.cancel();
-    _restTimer?.cancel();
     _persistDebounce?.cancel();
     _settingsSub?.cancel();
     elapsed.dispose();
-    rest.dispose();
     return super.close();
   }
 }

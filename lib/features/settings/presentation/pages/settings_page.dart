@@ -10,7 +10,6 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../widgets/profile_sheet.dart';
-import '../widgets/rest_timer_sheet.dart';
 
 /// Every app preference in one place, grouped the way iOS settings are so the
 /// destructive actions stay far from the everyday toggles.
@@ -226,20 +225,6 @@ class _WorkoutGroup extends StatelessWidget {
     return AppTileGroup(
       header: 'Workout',
       children: [
-        AppListTile(
-          title: 'Default rest timer',
-          subtitle: 'Applied to new sets',
-          icon: HugeIcons.strokeRoundedTimer02,
-          value: Formatters.duration(settings.restDuration),
-          onTap: () => showRestTimerSheet(context),
-        ),
-        AppSwitchTile(
-          title: 'Auto-start rest timer',
-          subtitle: 'Start counting as soon as a set is logged',
-          icon: HugeIcons.strokeRoundedClock01,
-          value: settings.autoStartRestTimer,
-          onChanged: cubit.setAutoStartRestTimer,
-        ),
         AppSwitchTile(
           title: 'Haptic feedback',
           subtitle: 'Vibrate on set completion and timer end',
@@ -271,19 +256,10 @@ class _NotificationGroup extends StatelessWidget {
       children: [
         AppSwitchTile(
           title: 'Allow notifications',
-          subtitle: 'Routine reminders and timer alerts',
+          subtitle: 'Routine reminders',
           icon: HugeIcons.strokeRoundedNotification01,
           value: settings.notificationsEnabled,
           onChanged: cubit.setNotificationsEnabled,
-        ),
-        AppSwitchTile(
-          title: 'Rest timer alert',
-          subtitle: 'Notify when a rest period finishes',
-          icon: HugeIcons.strokeRoundedAlarmClock,
-          value: settings.restTimerAlertEnabled,
-          // Pointless without the master switch, so it follows it.
-          enabled: settings.notificationsEnabled,
-          onChanged: cubit.setRestTimerAlertEnabled,
         ),
       ],
     );

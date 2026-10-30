@@ -36,11 +36,11 @@ class WorkoutMiniPlayer extends StatelessWidget {
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
+                    color: c.onPrimary.withValues(alpha: 0.18),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(HugeIcons.strokeRoundedWorkoutRun,
-                      color: Colors.white, size: 18),
+                  child: Icon(HugeIcons.strokeRoundedWorkoutRun,
+                      color: c.onPrimary, size: 18),
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
