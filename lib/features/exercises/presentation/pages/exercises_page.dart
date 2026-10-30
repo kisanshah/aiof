@@ -8,9 +8,9 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../cubit/exercise_catalog_cubit.dart';
-import '../widgets/catalog_filter_bar.dart';
 import '../widgets/exercise_card.dart';
 import '../widgets/exercise_detail_sheet.dart';
+import '../widgets/exercise_filter_sheet.dart';
 
 /// Browse / search / filter the exercise catalog. Tap an exercise for details;
 /// add your own via the custom-exercise creator.
@@ -64,23 +64,27 @@ class _ExercisesPageState extends State<ExercisesPage> {
                   AppSpacing.screen,
                   AppSpacing.md,
                 ),
-                child: AppSearchField(
-                  controller: _search,
-                  hint: 'Search exercises',
-                  onChanged: _cubit.search,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: AppSearchField(
+                        controller: _search,
+                        hint: 'Search exercises',
+                        onChanged: _cubit.search,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    BlocBuilder<ExerciseCatalogCubit, ExerciseCatalogState>(
+                      buildWhen: (a, b) =>
+                          a.category != b.category || a.equipment != b.equipment,
+                      builder: (context, state) => _FilterButton(
+                        count: state.activeFilterCount,
+                        onTap: () => showExerciseFilterSheet(context, _cubit),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              BlocBuilder<ExerciseCatalogCubit, ExerciseCatalogState>(
-                buildWhen: (a, b) =>
-                    a.category != b.category || a.equipment != b.equipment,
-                builder: (context, state) => CatalogFilterBar(
-                  category: state.category,
-                  equipment: state.equipment,
-                  onCategory: (v) => _cubit.toggleCategory(v),
-                  onEquipment: (v) => _cubit.toggleEquipment(v),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
               Expanded(
                 child: BlocBuilder<ExerciseCatalogCubit, ExerciseCatalogState>(
                   builder: (context, state) {
@@ -143,6 +147,66 @@ class _ExercisesPageState extends State<ExercisesPage> {
                   },
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A square filter button that mirrors the search field's height and shows a
+/// badge with the number of active filters. Turns ink when any filter is on.
+class _FilterButton extends StatelessWidget {
+  const _FilterButton({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final active = count > 0;
+    return Material(
+      color: active ? c.primary : c.surfaceSunken,
+      borderRadius: AppRadii.rMd,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          width: 50,
+          height: 50,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Icon(
+                HugeIcons.strokeRoundedFilterHorizontal,
+                size: 22,
+                color: active ? c.onPrimary : c.textSecondary,
+              ),
+              if (active)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 16),
+                    height: 16,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      color: c.danger,
+                      borderRadius: AppRadii.rPill,
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      '$count',
+                      style: context.text.custom(
+                        size: 10,
+                        weight: 700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

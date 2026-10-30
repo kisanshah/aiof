@@ -39,8 +39,26 @@ class ExerciseCatalogCubit extends Cubit<ExerciseCatalogState> {
     ));
   }
 
+  /// Sets the muscle filter directly (null = all) — used by the filter sheet,
+  /// where tapping "All" must clear the current selection.
+  void setCategory(MuscleCategory? category) => emit(
+        state.copyWith(category: category, clearCategory: category == null),
+      );
+
+  /// Sets the equipment filter directly (null = any).
+  void setEquipment(Equipment? equipment) => emit(
+        state.copyWith(equipment: equipment, clearEquipment: equipment == null),
+      );
+
   void clearFilters() => emit(state.copyWith(
         query: '',
+        clearCategory: true,
+        clearEquipment: true,
+      ));
+
+  /// Clears the muscle/equipment filters but keeps the search query — used by
+  /// the filter sheet's Reset action, which shouldn't wipe the search field.
+  void resetFilters() => emit(state.copyWith(
         clearCategory: true,
         clearEquipment: true,
       ));
@@ -69,6 +87,11 @@ class ExerciseCatalogState extends Equatable {
 
   bool get hasFilters =>
       query.isNotEmpty || category != null || equipment != null;
+
+  /// Number of active muscle/equipment filters (excludes the search query) —
+  /// shown as a badge on the Exercises filter button.
+  int get activeFilterCount =>
+      (category != null ? 1 : 0) + (equipment != null ? 1 : 0);
 
   /// The catalog after applying the active search + filters.
   List<Exercise> get filtered {
