@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 /// Semantic color tokens carried by both the light and dark themes as a
 /// [ThemeExtension]. Widgets read these via `context.colors` so light/dark
 /// parity is guaranteed by construction — every token exists in both palettes.
+///
+/// The system is near-monochrome: a dark charcoal **ink** is the action color
+/// (buttons, selected state, one dark stat tile), paired with soft **pastel**
+/// accent fills (peach / blue / lilac / mint / pink) for stat tiles and feature
+/// banners. Red is no longer the brand — it survives only as `danger`.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
@@ -33,6 +38,11 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.failure,
     required this.overlay,
     required this.shadow,
+    required this.accentPeach,
+    required this.accentBlue,
+    required this.accentLilac,
+    required this.accentMint,
+    required this.accentPink,
     required this.heatmap0,
     required this.heatmap1,
     required this.heatmap2,
@@ -48,6 +58,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color textPrimary;
   final Color textSecondary;
   final Color textTertiary;
+
+  /// The ink action color (buttons, selected state). Near-black in light, near
+  /// white in dark.
   final Color primary;
   final Color onPrimary;
   final Color primarySoft;
@@ -76,78 +89,100 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color overlay;
   final Color shadow;
 
+  // Pastel accent fills — the signature of the look. Text on these is
+  // [textPrimary] (the ink), so they always carry a readable dark label.
+  final Color accentPeach;
+  final Color accentBlue;
+  final Color accentLilac;
+  final Color accentMint;
+  final Color accentPink;
+
   // Muscle-activation heatmap bands (Phase 5): 0 / low / optimal / high.
   final Color heatmap0;
   final Color heatmap1;
   final Color heatmap2;
   final Color heatmap3;
 
+  /// All five pastel fills, in a stable order — handy for cycling across a grid.
+  List<Color> get pastels =>
+      [accentPeach, accentBlue, accentLilac, accentMint, accentPink];
+
   static const AppColors lightColors = AppColors(
-    background: Color(0xFFF6F7F9),
+    background: Color(0xFFF4F6F5),
     surface: Color(0xFFFFFFFF),
     surfaceElevated: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFEFF1F4),
-    border: Color(0xFFE8EAEE),
-    borderStrong: Color(0xFFD7DAE0),
-    textPrimary: Color(0xFF15171C),
-    textSecondary: Color(0xFF596070),
-    textTertiary: Color(0xFF9AA1AF),
-    primary: Color(0xFFE11D2A),
+    surfaceSunken: Color(0xFFEBEEED),
+    border: Color(0xFFE6E9E8),
+    borderStrong: Color(0xFFD5DAD8),
+    textPrimary: Color(0xFF1B2524),
+    textSecondary: Color(0xFF6A7471),
+    textTertiary: Color(0xFF9BA4A1),
+    primary: Color(0xFF222E2C),
     onPrimary: Color(0xFFFFFFFF),
-    primarySoft: Color(0xFFFDECED),
-    onPrimarySoft: Color(0xFFC21622),
-    success: Color(0xFF12946A),
+    primarySoft: Color(0xFFE9EDEB),
+    onPrimarySoft: Color(0xFF222E2C),
+    success: Color(0xFF1F9D6B),
     warning: Color(0xFFC9820E),
-    danger: Color(0xFFE1372B),
+    danger: Color(0xFFE1453A),
     info: Color(0xFF2F6FD0),
     protein: Color(0xFF2E9E2E),
     carbs: Color(0xFFD99206),
     fat: Color(0xFFE07204),
     water: Color(0xFF0082AD),
     warmup: Color(0xFFD98324),
-    working: Color(0xFFE11D2A),
+    working: Color(0xFF2F6FD0),
     dropSet: Color(0xFF6C5CE7),
-    failure: Color(0xFFB3121F),
-    overlay: Color(0xFF0C0D10),
-    shadow: Color(0xFF10131A),
-    heatmap0: Color(0xFFE6E8EC),
-    heatmap1: Color(0xFFF6B0BA),
-    heatmap2: Color(0xFFEF5D67),
-    heatmap3: Color(0xFFD21F2B),
+    failure: Color(0xFFE1453A),
+    overlay: Color(0xFF10201D),
+    shadow: Color(0xFF16211F),
+    accentPeach: Color(0xFFF7E4C3),
+    accentBlue: Color(0xFFD7E8EC),
+    accentLilac: Color(0xFFE7DCF0),
+    accentMint: Color(0xFFD9EBDE),
+    accentPink: Color(0xFFF6DEE3),
+    heatmap0: Color(0xFFEDEFEE),
+    heatmap1: Color(0xFFCFE6DA),
+    heatmap2: Color(0xFF7FC6A3),
+    heatmap3: Color(0xFF2E8F63),
   );
 
   static const AppColors darkColors = AppColors(
-    background: Color(0xFF0C0D10),
-    surface: Color(0xFF16181D),
-    surfaceElevated: Color(0xFF1E2128),
-    surfaceSunken: Color(0xFF21242C),
-    border: Color(0xFF262A32),
-    borderStrong: Color(0xFF333843),
-    textPrimary: Color(0xFFF3F5F8),
-    textSecondary: Color(0xFFA5ACBA),
-    textTertiary: Color(0xFF6C7482),
-    primary: Color(0xFFFF4D57),
-    onPrimary: Color(0xFFFFFFFF),
-    primarySoft: Color(0xFF2A1518),
-    onPrimarySoft: Color(0xFFFF8A90),
+    background: Color(0xFF0E1211),
+    surface: Color(0xFF161B1A),
+    surfaceElevated: Color(0xFF1C2221),
+    surfaceSunken: Color(0xFF212827),
+    border: Color(0xFF262D2C),
+    borderStrong: Color(0xFF333B39),
+    textPrimary: Color(0xFFF0F3F2),
+    textSecondary: Color(0xFFA3ADAA),
+    textTertiary: Color(0xFF6C7673),
+    primary: Color(0xFFEDEFEE),
+    onPrimary: Color(0xFF16201E),
+    primarySoft: Color(0xFF242B2A),
+    onPrimarySoft: Color(0xFFEDEFEE),
     success: Color(0xFF2BB57E),
     warning: Color(0xFFE0A94A),
-    danger: Color(0xFFFF5A50),
+    danger: Color(0xFFFF6155),
     info: Color(0xFF5B9BF0),
     protein: Color(0xFF55C95A),
     carbs: Color(0xFFF0B544),
     fat: Color(0xFFFF9A3D),
     water: Color(0xFF3FC0E8),
     warmup: Color(0xFFE8A33D),
-    working: Color(0xFFFF4D57),
+    working: Color(0xFF5B9BF0),
     dropSet: Color(0xFF8B7BFF),
-    failure: Color(0xFFFF6B6B),
+    failure: Color(0xFFFF6155),
     overlay: Color(0xFF000000),
     shadow: Color(0xFF000000),
-    heatmap0: Color(0xFF2A2E37),
-    heatmap1: Color(0xFFF6B0BA),
-    heatmap2: Color(0xFFEF5D67),
-    heatmap3: Color(0xFFD21F2B),
+    accentPeach: Color(0xFF342E22),
+    accentBlue: Color(0xFF1E2D32),
+    accentLilac: Color(0xFF2A2536),
+    accentMint: Color(0xFF1F302A),
+    accentPink: Color(0xFF342430),
+    heatmap0: Color(0xFF242B2A),
+    heatmap1: Color(0xFF2C4A3D),
+    heatmap2: Color(0xFF4E9C75),
+    heatmap3: Color(0xFF78D3A6),
   );
 
   @override
@@ -179,6 +214,11 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? failure,
     Color? overlay,
     Color? shadow,
+    Color? accentPeach,
+    Color? accentBlue,
+    Color? accentLilac,
+    Color? accentMint,
+    Color? accentPink,
     Color? heatmap0,
     Color? heatmap1,
     Color? heatmap2,
@@ -212,6 +252,11 @@ class AppColors extends ThemeExtension<AppColors> {
       failure: failure ?? this.failure,
       overlay: overlay ?? this.overlay,
       shadow: shadow ?? this.shadow,
+      accentPeach: accentPeach ?? this.accentPeach,
+      accentBlue: accentBlue ?? this.accentBlue,
+      accentLilac: accentLilac ?? this.accentLilac,
+      accentMint: accentMint ?? this.accentMint,
+      accentPink: accentPink ?? this.accentPink,
       heatmap0: heatmap0 ?? this.heatmap0,
       heatmap1: heatmap1 ?? this.heatmap1,
       heatmap2: heatmap2 ?? this.heatmap2,
@@ -251,6 +296,11 @@ class AppColors extends ThemeExtension<AppColors> {
       failure: l(failure, other.failure),
       overlay: l(overlay, other.overlay),
       shadow: l(shadow, other.shadow),
+      accentPeach: l(accentPeach, other.accentPeach),
+      accentBlue: l(accentBlue, other.accentBlue),
+      accentLilac: l(accentLilac, other.accentLilac),
+      accentMint: l(accentMint, other.accentMint),
+      accentPink: l(accentPink, other.accentPink),
       heatmap0: l(heatmap0, other.heatmap0),
       heatmap1: l(heatmap1, other.heatmap1),
       heatmap2: l(heatmap2, other.heatmap2),

@@ -153,59 +153,76 @@ class _SummaryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final fmt = NumberFormat.decimalPattern();
     final units = context.units;
+    final c = context.colors;
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _SummaryTile(
-          icon: HugeIcons.strokeRoundedCalendar03,
           value: '${data.workoutDays}',
           label: 'Workout days',
+          color: c.primary,
+          onColor: c.onPrimary,
         ),
         const SizedBox(width: AppSpacing.md),
         _SummaryTile(
-          icon: HugeIcons.strokeRoundedDumbbell01,
           value: fmt.format(units.toDisplayWeight(data.totalVolume).round()),
           label: 'Volume (${units.weightUnit})',
+          color: c.accentBlue,
+          onColor: c.textPrimary,
         ),
         const SizedBox(width: AppSpacing.md),
         _SummaryTile(
-          icon: HugeIcons.strokeRoundedTick02,
           value: '${data.totalSets}',
           label: 'Sets',
+          color: c.accentPeach,
+          onColor: c.textPrimary,
         ),
       ],
     );
   }
 }
 
+/// A pastel (or dark ink) stat tile: small label over a large value, no border.
 class _SummaryTile extends StatelessWidget {
-  const _SummaryTile({required this.icon, required this.value, required this.label});
-  final IconData icon;
+  const _SummaryTile({
+    required this.value,
+    required this.label,
+    required this.color,
+    required this.onColor,
+  });
   final String value;
   final String label;
+  final Color color;
+  final Color onColor;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.sm),
+        height: 104,
+        padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: c.surface,
+          color: color,
           borderRadius: AppRadii.rLg,
-          border: Border.all(color: c.border),
         ),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Icon(icon, size: 18, color: c.primary),
-            const SizedBox(height: 6),
-            FittedBox(
-              child: Text(value,
-                  style: context.text.numericLg.copyWith(color: c.textPrimary)),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.text.medium12.copyWith(
+                color: onColor.withValues(alpha: 0.7),
+              ),
             ),
-            const SizedBox(height: 2),
-            Text(label,
-                textAlign: TextAlign.center,
-                style: context.text.medium12.copyWith(color: c.textTertiary)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(value,
+                  style: context.text.numericLg.copyWith(color: onColor)),
+            ),
           ],
         ),
       ),
@@ -228,8 +245,8 @@ class _Section extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
           color: c.surface,
-          borderRadius: AppRadii.rLg,
-          border: Border.all(color: c.border),
+          borderRadius: AppRadii.rXl,
+          boxShadow: AppElevation.level1(c, dark: context.isDark),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

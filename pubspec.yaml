@@ -63,3 +63,9 @@ flutter:
   uses-material-design: true
   assets:
     - assets/body/
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        # Variable font — weight is a continuous axis (wght 200–800), driven by
+        # FontVariation('wght', …) in AppTextStyles so any weight can be dialled in.
+        - asset: assets/fonts/PlusJakartaSans-Variable.ttf

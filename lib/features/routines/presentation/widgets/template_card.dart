@@ -26,18 +26,22 @@ class TemplateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final days = template.suggestedDays.toSet();
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadii.rLg,
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: c.surface,
-            border: Border.all(color: c.border),
-            borderRadius: AppRadii.rLg,
-          ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: AppRadii.rXl,
+        boxShadow: AppElevation.level1(c, dark: context.isDark),
+      ),
+      child: Material(
+        color: c.surface,
+        borderRadius: AppRadii.rXl,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: const BoxDecoration(
+              borderRadius: AppRadii.rXl,
+            ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -80,6 +84,7 @@ class TemplateCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

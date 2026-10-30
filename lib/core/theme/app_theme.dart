@@ -111,14 +111,12 @@ abstract final class AppTheme {
       cardTheme: CardThemeData(
         color: c.surface,
         surfaceTintColor: Colors.transparent,
-        shadowColor: c.shadow,
-        elevation: 0,
+        shadowColor: c.shadow.withValues(alpha: isDark ? 0.6 : 0.10),
+        elevation: isDark ? 0 : 3,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadii.rLg,
-          side: BorderSide(color: c.border),
-        ),
+        // Borderless, soft-shadowed — the look leans on fills + lift, not outlines.
+        shape: const RoundedRectangleBorder(borderRadius: AppRadii.rXl),
       ),
       bottomSheetTheme: _bottomSheet(c, isDark),
       dialogTheme: _dialog(c),
@@ -297,10 +295,10 @@ abstract final class AppTheme {
       scrolledUnderElevation: 0,
       elevation: 0,
       centerTitle: false,
-      toolbarHeight: 56,
       titleSpacing: AppSpacing.screen,
       foregroundColor: c.textPrimary,
-      titleTextStyle: t.bold22.copyWith(color: c.textPrimary),
+      toolbarHeight: 60,
+      titleTextStyle: t.bold24.copyWith(color: c.textPrimary),
       toolbarTextStyle: t.regular14.copyWith(color: c.textPrimary),
       iconTheme: IconThemeData(color: c.textPrimary, size: 22),
       actionsIconTheme: IconThemeData(color: c.textSecondary, size: 22),
@@ -402,13 +400,13 @@ abstract final class AppTheme {
   // Buttons — one shared geometry, four weights.
   // ===========================================================================
 
-  static const Size _buttonMinSize = Size(0, 48);
+  static const Size _buttonMinSize = Size(0, 54);
   static const EdgeInsets _buttonPadding =
-      EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md);
+      EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.lg);
 
   static TextStyle _buttonLabel(AppColors c) => _type(c).custom(
         size: 15.5,
-        weight: 700,
+        weight: 640,
         letterSpacing: 0.1,
       );
 
@@ -453,16 +451,16 @@ abstract final class AppTheme {
     return _baseButton(c).copyWith(
       backgroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled)
-            ? c.surfaceSunken
-            : c.surface,
+            ? c.surfaceSunken.withValues(alpha: 0.6)
+            : c.surfaceSunken,
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled)
             ? c.textTertiary
             : c.textPrimary,
       ),
-      overlayColor: WidgetStatePropertyAll(c.primary.withValues(alpha: 0.06)),
-      side: WidgetStatePropertyAll(BorderSide(color: c.border)),
+      overlayColor: WidgetStatePropertyAll(c.primary.withValues(alpha: 0.05)),
+      side: const WidgetStatePropertyAll(BorderSide.none),
     );
   }
 
@@ -741,15 +739,21 @@ abstract final class AppTheme {
       prefixIconColor: c.textTertiary,
       suffixIconColor: c.textTertiary,
       iconColor: c.textTertiary,
-      border: OutlineInputBorder(
+      border: const OutlineInputBorder(
         borderRadius: AppRadii.rMd,
         borderSide: BorderSide.none,
       ),
-      enabledBorder: border(c.border),
+      enabledBorder: const OutlineInputBorder(
+        borderRadius: AppRadii.rMd,
+        borderSide: BorderSide.none,
+      ),
       focusedBorder: border(c.primary, 1.5),
       errorBorder: border(c.danger),
       focusedErrorBorder: border(c.danger, 1.5),
-      disabledBorder: border(c.border.withValues(alpha: 0.6)),
+      disabledBorder: const OutlineInputBorder(
+        borderRadius: AppRadii.rMd,
+        borderSide: BorderSide.none,
+      ),
     );
   }
 
@@ -865,10 +869,10 @@ abstract final class AppTheme {
   static ChipThemeData _chip(AppColors c) {
     final t = _type(c);
     return ChipThemeData(
-      backgroundColor: c.surface,
+      backgroundColor: c.surfaceSunken,
       selectedColor: c.primary,
       secondarySelectedColor: c.primary,
-      disabledColor: c.surfaceSunken,
+      disabledColor: c.surfaceSunken.withValues(alpha: 0.6),
       deleteIconColor: c.textSecondary,
       checkmarkColor: c.onPrimary,
       shadowColor: c.shadow,
@@ -884,11 +888,7 @@ abstract final class AppTheme {
       ),
       labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       iconTheme: IconThemeData(color: c.textSecondary, size: 16),
-      side: WidgetStateBorderSide.resolveWith(
-        (states) => BorderSide(
-          color: states.contains(WidgetState.selected) ? c.primary : c.border,
-        ),
-      ),
+      side: BorderSide.none,
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.rPill),
     );
   }

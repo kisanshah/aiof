@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 /// style resolves from one place and inherits the active palette's text color.
 ///
 /// Read it via `context.text` — e.g. `context.text.semibold16`, or
-/// `context.text.custom(size: 15, weight: 600)` for a one-off. The baked-in
-/// [color] defaults to the palette's primary text color; pass a `color` to any
-/// getter's `.copyWith` (or to [custom]) to override per widget.
+/// `context.text.custom(size: 15, weight: 560)` for a one-off. Weight is driven
+/// by the **variable** font's `wght` axis via [FontVariation], so any value in
+/// 200–800 can be dialled in — not just the named steps.
 ///
 /// Numeric/stat styles ([numericMd], [numericLg], [numericXl]) enable tabular
 /// figures so weights, reps and timers don't jitter as digits change.
@@ -17,30 +17,15 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
   /// Default text color, set from the palette's `textPrimary` by the theme.
   final Color color;
 
+  /// The bundled variable font (see pubspec `fonts:`).
+  static const String fontFamily = 'PlusJakartaSans';
+
   static const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
 
-  TextStyle _style(
-    double size,
-    FontWeight weight, {
-    Color? color,
-    double? height,
-    double? letterSpacing,
-    bool tabular = false,
-  }) {
-    return TextStyle(
-      fontSize: size,
-      fontWeight: weight,
-      height: height,
-      letterSpacing: letterSpacing,
-      color: color ?? this.color,
-      fontFeatures: tabular ? _tabular : null,
-    );
-  }
-
-  /// Maps a numeric weight (400/500/600/700…) to the nearest [FontWeight].
-  static FontWeight _weight(num weight) {
-    final w = weight.round();
-    if (w <= 350) return FontWeight.w300;
+  /// Maps a continuous weight to the nearest [FontWeight] (semantic fallback —
+  /// the `wght` [FontVariation] is what actually drives the rendered weight).
+  static FontWeight _nearest(double w) {
+    if (w < 350) return FontWeight.w300;
     if (w < 450) return FontWeight.w400;
     if (w < 550) return FontWeight.w500;
     if (w < 650) return FontWeight.w600;
@@ -48,10 +33,31 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
     return FontWeight.w800;
   }
 
-  /// One-off style generator: `context.text.custom(size: 15, weight: 600)`.
+  TextStyle _style(
+    double size,
+    double weight, {
+    Color? color,
+    double? height,
+    double? letterSpacing,
+    bool tabular = false,
+  }) {
+    return TextStyle(
+      fontFamily: fontFamily,
+      fontSize: size,
+      fontWeight: _nearest(weight),
+      fontVariations: [FontVariation('wght', weight)],
+      height: height,
+      letterSpacing: letterSpacing,
+      color: color ?? this.color,
+      fontFeatures: tabular ? _tabular : null,
+    );
+  }
+
+  /// One-off style generator with a precise weight:
+  /// `context.text.custom(size: 15, weight: 560)`.
   TextStyle custom({
     required double size,
-    num weight = 400,
+    double weight = 400,
     Color? color,
     double? height,
     double? letterSpacing,
@@ -59,81 +65,79 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
   }) =>
       _style(
         size,
-        _weight(weight),
+        weight,
         color: color,
         height: height,
         letterSpacing: letterSpacing,
         tabular: tabular,
       );
 
-  // ==================== Regular (w400) ====================
-  TextStyle get regular8 => _style(8, FontWeight.w400);
-  TextStyle get regular10 => _style(10, FontWeight.w400);
-  TextStyle get regular11 => _style(11, FontWeight.w400);
-  TextStyle get regular12 => _style(12, FontWeight.w400);
-  TextStyle get regular13 => _style(13, FontWeight.w400);
-  TextStyle get regular14 => _style(14, FontWeight.w400);
-  TextStyle get regular15 => _style(15, FontWeight.w400);
-  TextStyle get regular16 => _style(16, FontWeight.w400);
-  TextStyle get regular17 => _style(17, FontWeight.w400);
-  TextStyle get regular18 => _style(18, FontWeight.w400);
-  TextStyle get regular20 => _style(20, FontWeight.w400);
-  TextStyle get regular22 => _style(22, FontWeight.w400);
-  TextStyle get regular24 => _style(24, FontWeight.w400);
+  // ==================== Regular (400) ====================
+  TextStyle get regular8 => _style(8, 400);
+  TextStyle get regular10 => _style(10, 400);
+  TextStyle get regular11 => _style(11, 400);
+  TextStyle get regular12 => _style(12, 400);
+  TextStyle get regular13 => _style(13, 400, height: 1.4);
+  TextStyle get regular14 => _style(14, 400, height: 1.45);
+  TextStyle get regular15 => _style(15, 400, height: 1.45);
+  TextStyle get regular16 => _style(16, 400, height: 1.45);
+  TextStyle get regular17 => _style(17, 400);
+  TextStyle get regular18 => _style(18, 400);
+  TextStyle get regular20 => _style(20, 400);
+  TextStyle get regular22 => _style(22, 400);
+  TextStyle get regular24 => _style(24, 400);
 
-  // ==================== Medium (w500) ====================
-  TextStyle get medium10 => _style(10, FontWeight.w500);
-  TextStyle get medium11 => _style(11, FontWeight.w500);
-  TextStyle get medium12 => _style(12, FontWeight.w500);
-  TextStyle get medium13 => _style(13, FontWeight.w500);
-  TextStyle get medium14 => _style(14, FontWeight.w500);
-  TextStyle get medium15 => _style(15, FontWeight.w500);
-  TextStyle get medium16 => _style(16, FontWeight.w500);
-  TextStyle get medium17 => _style(17, FontWeight.w500);
-  TextStyle get medium18 => _style(18, FontWeight.w500);
-  TextStyle get medium20 => _style(20, FontWeight.w500);
-  TextStyle get medium22 => _style(22, FontWeight.w500);
+  // ==================== Medium (500) ====================
+  TextStyle get medium10 => _style(10, 500);
+  TextStyle get medium11 => _style(11, 500);
+  TextStyle get medium12 => _style(12, 500, height: 1.3);
+  TextStyle get medium13 => _style(13, 500);
+  TextStyle get medium14 => _style(14, 500);
+  TextStyle get medium15 => _style(15, 500);
+  TextStyle get medium16 => _style(16, 500);
+  TextStyle get medium17 => _style(17, 500);
+  TextStyle get medium18 => _style(18, 500);
+  TextStyle get medium20 => _style(20, 500);
+  TextStyle get medium22 => _style(22, 500);
 
-  // ==================== Semibold (w600) ====================
-  TextStyle get semibold10 => _style(10, FontWeight.w600);
-  TextStyle get semibold11 => _style(11, FontWeight.w600);
-  TextStyle get semibold12 => _style(12, FontWeight.w600);
-  TextStyle get semibold13 => _style(13, FontWeight.w600, letterSpacing: 0.1);
-  TextStyle get semibold14 => _style(14, FontWeight.w600);
-  TextStyle get semibold15 => _style(15, FontWeight.w600);
-  TextStyle get semibold16 => _style(16, FontWeight.w600, letterSpacing: -0.1);
-  TextStyle get semibold17 => _style(17, FontWeight.w600);
-  TextStyle get semibold18 => _style(18, FontWeight.w600);
-  TextStyle get semibold20 => _style(20, FontWeight.w600);
-  TextStyle get semibold22 => _style(22, FontWeight.w600);
+  // ==================== Semibold (600) ====================
+  TextStyle get semibold10 => _style(10, 600);
+  TextStyle get semibold11 => _style(11, 600);
+  TextStyle get semibold12 => _style(12, 600);
+  TextStyle get semibold13 => _style(13, 600, letterSpacing: 0.1);
+  TextStyle get semibold14 => _style(14, 600);
+  TextStyle get semibold15 => _style(15, 600);
+  TextStyle get semibold16 => _style(16, 600, letterSpacing: -0.1);
+  TextStyle get semibold17 => _style(17, 600);
+  TextStyle get semibold18 => _style(18, 600);
+  TextStyle get semibold20 => _style(20, 600);
+  TextStyle get semibold22 => _style(22, 600);
 
-  // ==================== Bold (w700) ====================
-  TextStyle get bold11 => _style(11, FontWeight.w700);
-  TextStyle get bold12 => _style(12, FontWeight.w700);
-  TextStyle get bold13 => _style(13, FontWeight.w700);
-  TextStyle get bold14 => _style(14, FontWeight.w700);
-  TextStyle get bold15 => _style(15, FontWeight.w700);
-  TextStyle get bold16 => _style(16, FontWeight.w700, letterSpacing: -0.1);
-  TextStyle get bold18 => _style(18, FontWeight.w700, letterSpacing: -0.2);
-  TextStyle get bold20 => _style(20, FontWeight.w700, letterSpacing: -0.2);
-  TextStyle get bold22 => _style(22, FontWeight.w700, letterSpacing: -0.3);
-  TextStyle get bold24 => _style(24, FontWeight.w700, letterSpacing: -0.3);
-  TextStyle get bold28 =>
-      _style(28, FontWeight.w800, height: 1.14, letterSpacing: -0.4);
-  TextStyle get bold34 =>
-      _style(34, FontWeight.w800, height: 1.08, letterSpacing: -0.6);
+  // ==================== Bold (700) ====================
+  TextStyle get bold11 => _style(11, 700);
+  TextStyle get bold12 => _style(12, 700);
+  TextStyle get bold13 => _style(13, 700);
+  TextStyle get bold14 => _style(14, 700);
+  TextStyle get bold15 => _style(15, 700);
+  TextStyle get bold16 => _style(16, 700, letterSpacing: -0.1);
+  TextStyle get bold18 => _style(18, 700, height: 1.25, letterSpacing: -0.2);
+  TextStyle get bold20 => _style(20, 700, height: 1.2, letterSpacing: -0.3);
+  TextStyle get bold22 => _style(22, 720, height: 1.18, letterSpacing: -0.4);
+  TextStyle get bold24 => _style(24, 720, height: 1.15, letterSpacing: -0.5);
+  TextStyle get bold28 => _style(28, 760, height: 1.12, letterSpacing: -0.6);
+  TextStyle get bold34 => _style(34, 780, height: 1.06, letterSpacing: -0.8);
 
   // ==================== Tracked label ====================
   /// Small all-caps section label (tracked). Apply to uppercased text.
   TextStyle get overline =>
-      _style(11, FontWeight.w700, height: 1.2, letterSpacing: 0.8);
+      _style(11, 700, height: 1.2, letterSpacing: 0.6);
 
   // ==================== Numeric / stat (tabular figures) ====================
-  TextStyle get numericMd => _style(17, FontWeight.w700, height: 1.1, tabular: true);
+  TextStyle get numericMd => _style(17, 700, height: 1.1, tabular: true);
   TextStyle get numericLg =>
-      _style(26, FontWeight.w800, height: 1.0, letterSpacing: -0.4, tabular: true);
+      _style(26, 760, height: 1.0, letterSpacing: -0.6, tabular: true);
   TextStyle get numericXl =>
-      _style(40, FontWeight.w800, height: 1.0, letterSpacing: -1.0, tabular: true);
+      _style(40, 780, height: 0.98, letterSpacing: -1.2, tabular: true);
 
   /// Builds a Material [TextTheme] from this scale so stock widgets inherit it.
   TextTheme toTextTheme() {

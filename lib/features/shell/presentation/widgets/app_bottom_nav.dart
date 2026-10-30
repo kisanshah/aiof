@@ -23,23 +23,34 @@ class AppBottomNav extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (miniPlayer != null) miniPlayer!,
-        Container(
-          decoration: BoxDecoration(
-            color: c.surface,
-            border: Border(top: BorderSide(color: c.border, width: 0.5)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 8,
-                offset: const Offset(0, -2),
-              ),
-            ],
+        if (miniPlayer != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.sm,
+            ),
+            child: miniPlayer!,
           ),
-          child: SafeArea(
-            top: false,
-            child: SizedBox(
-              height: 68,
+        // Floating rounded bar, lifted clear of the screen edge.
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.xs,
+              AppSpacing.lg,
+              AppSpacing.md,
+            ),
+            child: Container(
+              height: 66,
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: AppRadii.rXxl,
+                boxShadow: AppElevation.level2(c, dark: context.isDark),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
               child: Row(
                 children: [
                   Expanded(
@@ -100,31 +111,33 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final color = selected ? c.primary : c.textTertiary;
-    return Material(
-      color: Colors.transparent,
-      child: InkResponse(
-        onTap: onTap,
-        radius: 48,
-        splashColor: c.primary.withValues(alpha: 0.08),
-        highlightColor: Colors.transparent,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 24, color: color),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: color,
-                  letterSpacing: selected ? 0.2 : 0,
-                ),
+    return Semantics(
+      label: label,
+      selected: selected,
+      button: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkResponse(
+          onTap: onTap,
+          radius: 46,
+          splashColor: c.primary.withValues(alpha: 0.06),
+          highlightColor: Colors.transparent,
+          child: Center(
+            child: AnimatedContainer(
+              duration: AppMotion.fast,
+              curve: AppMotion.standard,
+              height: 46,
+              width: selected ? 58 : 46,
+              decoration: BoxDecoration(
+                color: selected ? c.primary : Colors.transparent,
+                borderRadius: AppRadii.rPill,
               ),
-            ],
+              child: Icon(
+                icon,
+                size: 23,
+                color: selected ? c.onPrimary : c.textTertiary,
+              ),
+            ),
           ),
         ),
       ),
