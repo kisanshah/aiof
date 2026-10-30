@@ -168,7 +168,7 @@ class _FilterButton extends StatelessWidget {
     final c = context.colors;
     final active = count > 0;
     return Material(
-      color: active ? c.primary : c.surfaceSunken,
+      color: c.surfaceSunken,
       borderRadius: AppRadii.rMd,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -177,32 +177,35 @@ class _FilterButton extends StatelessWidget {
           width: 50,
           height: 50,
           child: Stack(
+            clipBehavior: Clip.none,
             alignment: Alignment.center,
             children: [
               Icon(
                 HugeIcons.strokeRoundedFilterHorizontal,
                 size: 22,
-                color: active ? c.onPrimary : c.textSecondary,
+                color: active ? c.textPrimary : c.textSecondary,
               ),
               if (active)
                 Positioned(
-                  top: 8,
-                  right: 8,
+                  top: 7,
+                  right: 7,
                   child: Container(
-                    constraints: const BoxConstraints(minWidth: 16),
-                    height: 16,
+                    constraints: const BoxConstraints(minWidth: 15),
+                    height: 15,
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(
-                      color: c.danger,
+                      color: c.primary,
                       borderRadius: AppRadii.rPill,
+                      border: Border.all(color: c.surfaceSunken, width: 1.5),
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       '$count',
                       style: context.text.custom(
-                        size: 10,
+                        size: 9.5,
                         weight: 700,
-                        color: Colors.white,
+                        color: c.onPrimary,
+                        height: 1,
                       ),
                     ),
                   ),
