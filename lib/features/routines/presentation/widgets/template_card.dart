@@ -26,48 +26,60 @@ class TemplateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final days = template.suggestedDays.toSet();
-    return AppCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadii.rLg,
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            color: c.surface,
+            border: Border.all(color: c.border),
+            borderRadius: AppRadii.rLg,
+          ),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  template.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.headingMd.copyWith(color: c.textPrimary),
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      template.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.bold18.copyWith(color: c.textPrimary),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => _showActions(context),
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: AppSpacing.sm),
+                      child: Icon(HugeIcons.strokeRoundedMoreVertical,
+                          size: 20, color: c.textTertiary),
+                    ),
+                  ),
+                ],
               ),
-              GestureDetector(
-                onTap: () => _showActions(context),
-                behavior: HitTestBehavior.opaque,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: AppSpacing.sm),
-                  child: Icon(HugeIcons.strokeRoundedMoreVertical,
-                      size: 20, color: c.textTertiary),
-                ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  Icon(HugeIcons.strokeRoundedDumbbell01,
+                      size: 15, color: c.textTertiary),
+                  const SizedBox(width: 5),
+                  Text(
+                    '$exerciseCount exercise${exerciseCount == 1 ? '' : 's'}',
+                    style: context.text.regular13.copyWith(color: c.textSecondary),
+                  ),
+                  const Spacer(),
+                  if (days.isNotEmpty) _DayStrip(selected: days),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              Icon(HugeIcons.strokeRoundedDumbbell01, size: 15, color: c.textTertiary),
-              const SizedBox(width: 5),
-              Text(
-                '$exerciseCount exercise${exerciseCount == 1 ? '' : 's'}',
-                style: AppTypography.bodySm.copyWith(color: c.textSecondary),
-              ),
-              const Spacer(),
-              if (days.isNotEmpty) _DayStrip(selected: days),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -165,7 +177,7 @@ class _ActionTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       leading: Icon(icon, color: color, size: 22),
-      title: Text(label, style: AppTypography.titleMd.copyWith(color: color)),
+      title: Text(label, style: context.text.semibold16.copyWith(color: color)),
     );
   }
 }

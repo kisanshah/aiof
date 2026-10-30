@@ -16,7 +16,7 @@ class VolumeBreakdown extends StatelessWidget {
       ..sort((a, b) => b.value.compareTo(a.value));
     if (entries.isEmpty) {
       return Text('No volume logged yet.',
-          style: AppTypography.bodyMd.copyWith(color: c.textTertiary));
+          style: context.text.regular14.copyWith(color: c.textTertiary));
     }
     final max = entries.first.value;
 
@@ -37,7 +37,7 @@ class VolumeBreakdown extends StatelessWidget {
                         child: Text(entry.key.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySm.copyWith(color: c.textSecondary)),
+                            style: context.text.regular13.copyWith(color: c.textSecondary)),
                       ),
                     ],
                   ),
@@ -72,7 +72,7 @@ class VolumeBreakdown extends StatelessWidget {
                   child: Text(
                     '${entry.value.toStringAsFixed(0)} kg',
                     textAlign: TextAlign.right,
-                    style: AppTypography.caption.copyWith(color: c.textPrimary),
+                    style: context.text.medium12.copyWith(color: c.textPrimary),
                   ),
                 ),
               ],

@@ -157,7 +157,13 @@ class _BodyPageState extends State<BodyPage> {
                     onSelected: _cubit.selectType,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  AppCard(
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      borderRadius: AppRadii.rLg,
+                      border: Border.all(color: c.border),
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -263,10 +269,10 @@ class _TypePicker extends StatelessWidget {
         separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, index) {
           final type = MeasurementType.values[index];
-          return AppChip(
-            label: type.label,
+          return ChoiceChip(
             selected: type == selected,
-            onTap: () => onSelected(type),
+            onSelected: (_) => onSelected(type),
+            label: Text(type.label),
           );
         },
       ),
@@ -290,42 +296,54 @@ class _EntryTile extends StatelessWidget {
     final c = context.colors;
     final note = point.note;
 
-    return AppCard(
-      onTap: onTap,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  DateFormat.yMMMEd().format(point.day),
-                  style: AppTypography.titleMd.copyWith(color: c.textPrimary),
+    return Material(
+      color: c.surface,
+      borderRadius: AppRadii.rLg,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadii.rLg,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: AppRadii.rLg,
+            border: Border.all(color: c.border),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      DateFormat.yMMMEd().format(point.day),
+                      style: context.text.semibold16
+                          .copyWith(color: c.textPrimary),
+                    ),
+                    if (note != null && note.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        note,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.regular13
+                            .copyWith(color: c.textSecondary),
+                      ),
+                    ],
+                  ],
                 ),
-                if (note != null && note.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    note,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style:
-                        AppTypography.bodySm.copyWith(color: c.textSecondary),
-                  ),
-                ],
-              ],
-            ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Text(
+                '${Formatters.decimal(point.type.toDisplay(units, point.valueMetric))}'
+                ' ${point.type.unitSuffix(units)}',
+                style: context.text.numericMd.copyWith(color: c.textPrimary),
+              ),
+            ],
           ),
-          const SizedBox(width: AppSpacing.md),
-          Text(
-            '${Formatters.decimal(point.type.toDisplay(units, point.valueMetric))}'
-            ' ${point.type.unitSuffix(units)}',
-            style: AppTypography.numericMd.copyWith(color: c.textPrimary),
-          ),
-        ],
+        ),
       ),
     );
   }

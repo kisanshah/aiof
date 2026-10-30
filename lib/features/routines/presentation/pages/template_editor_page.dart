@@ -95,11 +95,19 @@ class _TemplateEditorPageState extends State<TemplateEditorPage> {
                       color: c.surface,
                       border: Border(top: BorderSide(color: c.border)),
                     ),
-                    child: AppButton(
-                      label: 'Save Routine',
-                      icon: HugeIcons.strokeRoundedTick02,
-                      loading: state.saving,
-                      onPressed: state.canSave ? _save : null,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: state.saving || !state.canSave ? null : _save,
+                        icon: state.saving
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(HugeIcons.strokeRoundedTick02),
+                        label: const Text('Save Routine'),
+                      ),
                     ),
                   ),
             body: draft == null
@@ -113,20 +121,22 @@ class _TemplateEditorPageState extends State<TemplateEditorPage> {
                     ),
                     physics: const BouncingScrollPhysics(),
                     children: [
-                      AppTextField(
+                      TextField(
                         controller: _title,
-                        label: 'Routine name',
-                        hint: 'e.g. Push Day — Strength',
                         textCapitalization: TextCapitalization.words,
                         onChanged: _cubit.setTitle,
+                        decoration: const InputDecoration(
+                          labelText: 'Routine name',
+                          hintText: 'e.g. Push Day — Strength',
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       Text('Suggested days',
-                          style: AppTypography.label.copyWith(color: c.textSecondary)),
+                          style: context.text.semibold13.copyWith(color: c.textSecondary)),
                       const SizedBox(height: 2),
                       Text(
                         'Optional — we\'ll remind you on these days',
-                        style: AppTypography.bodySm.copyWith(color: c.textTertiary),
+                        style: context.text.regular13.copyWith(color: c.textTertiary),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       WeekdaySelector(
@@ -146,7 +156,7 @@ class _TemplateEditorPageState extends State<TemplateEditorPage> {
                                 icon: Icon(HugeIcons.strokeRoundedAdd01,
                                     size: 18, color: c.primary),
                                 label: Text('Add',
-                                    style: AppTypography.label.copyWith(color: c.primary)),
+                                    style: context.text.semibold13.copyWith(color: c.primary)),
                               ),
                       ),
                       const SizedBox(height: AppSpacing.md),
@@ -186,11 +196,13 @@ class _TemplateEditorPageState extends State<TemplateEditorPage> {
                               ),
                           ],
                         ),
-                        AppButton(
-                          label: 'Add exercise',
-                          icon: HugeIcons.strokeRoundedAdd01,
-                          variant: AppButtonVariant.secondary,
-                          onPressed: _addExercises,
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: _addExercises,
+                            icon: const Icon(HugeIcons.strokeRoundedAdd01),
+                            label: const Text('Add exercise'),
+                          ),
                         ),
                       ],
                     ],
@@ -222,19 +234,18 @@ class _EmptyExercises extends StatelessWidget {
           Icon(HugeIcons.strokeRoundedDumbbell01, size: 34, color: c.textTertiary),
           const SizedBox(height: AppSpacing.md),
           Text('No exercises yet',
-              style: AppTypography.titleMd.copyWith(color: c.textPrimary)),
+              style: context.text.semibold16.copyWith(color: c.textPrimary)),
           const SizedBox(height: 4),
           Text(
             'Add exercises from the catalog to build this routine.',
             textAlign: TextAlign.center,
-            style: AppTypography.bodySm.copyWith(color: c.textSecondary),
+            style: context.text.regular13.copyWith(color: c.textSecondary),
           ),
           const SizedBox(height: AppSpacing.lg),
-          AppButton(
-            label: 'Add exercises',
-            icon: HugeIcons.strokeRoundedAdd01,
-            expand: false,
+          FilledButton.icon(
             onPressed: onAdd,
+            icon: const Icon(HugeIcons.strokeRoundedAdd01),
+            label: const Text('Add exercises'),
           ),
         ],
       ),

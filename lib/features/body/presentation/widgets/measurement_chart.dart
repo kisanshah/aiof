@@ -47,7 +47,7 @@ class MeasurementChart extends StatelessWidget {
           samples: samples,
           accent: c.primary,
           gridColor: c.border,
-          labelColor: c.textTertiary,
+          labelStyle: context.text.medium12.copyWith(color: c.textTertiary),
           haloColor: c.surface,
         ),
       ),
@@ -60,14 +60,14 @@ class _MeasurementChartPainter extends CustomPainter {
     required this.samples,
     required this.accent,
     required this.gridColor,
-    required this.labelColor,
+    required this.labelStyle,
     required this.haloColor,
   });
 
   final List<ChartSample> samples;
   final Color accent;
   final Color gridColor;
-  final Color labelColor;
+  final TextStyle labelStyle;
   final Color haloColor;
 
   static const double _topPad = 12;
@@ -203,7 +203,7 @@ class _MeasurementChartPainter extends CustomPainter {
     return TextPainter(
       text: TextSpan(
         text: value,
-        style: AppTypography.caption.copyWith(color: labelColor),
+        style: labelStyle,
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -256,6 +256,6 @@ class _MeasurementChartPainter extends CustomPainter {
       !listEquals(old.samples, samples) ||
       old.accent != accent ||
       old.gridColor != gridColor ||
-      old.labelColor != labelColor ||
+      old.labelStyle != labelStyle ||
       old.haloColor != haloColor;
 }

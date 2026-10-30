@@ -27,7 +27,7 @@ class HistoryStatRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final valueStyle =
-        (emphasised ? AppTypography.numericLg : AppTypography.numericMd)
+        (emphasised ? context.text.numericLg : context.text.numericMd)
             .copyWith(color: c.textPrimary);
 
     return Row(
@@ -46,7 +46,7 @@ class HistoryStatRow extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
                   stats[i].label,
-                  style: AppTypography.caption.copyWith(color: c.textTertiary),
+                  style: context.text.medium12.copyWith(color: c.textTertiary),
                 ),
               ],
             ),

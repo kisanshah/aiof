@@ -79,40 +79,51 @@ class _ProfileSheetState extends State<_ProfileSheet> {
     return AppSheet(
       title: 'Your profile',
       subtitle: 'Used to personalise calorie and training targets',
-      footer: AppButton(label: 'Save', onPressed: _save),
+      footer: SizedBox(
+        width: double.infinity,
+        child: FilledButton(onPressed: _save, child: const Text('Save')),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppTextField(
+          TextField(
             controller: _name,
-            label: 'Name',
-            hint: 'Optional',
             textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(
+              labelText: 'Name',
+              hintText: 'Optional',
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: AppTextField(
+                child: TextField(
                   controller: _height,
-                  label: 'Height (${units.lengthUnit})',
-                  hint: units == UnitSystem.metric ? '175' : '69',
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                   ],
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: 'Height (${units.lengthUnit})',
+                    hintText: units == UnitSystem.metric ? '175' : '69',
+                  ),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: AppTextField(
+                child: TextField(
                   controller: _birthYear,
-                  label: 'Birth year',
-                  hint: '1995',
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    labelText: 'Birth year',
+                    hintText: '1995',
+                  ),
                 ),
               ),
             ],
@@ -121,7 +132,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
           Text(
             'Sex',
             style:
-                AppTypography.label.copyWith(color: context.colors.textSecondary),
+                context.text.semibold13.copyWith(color: context.colors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.sm),
           Row(
@@ -129,12 +140,12 @@ class _ProfileSheetState extends State<_ProfileSheet> {
               for (final gender in Gender.values) ...[
                 if (gender != Gender.values.first)
                   const SizedBox(width: AppSpacing.sm),
-                AppChip(
-                  label: gender.label,
+                ChoiceChip(
                   selected: _gender == gender,
-                  onTap: () => setState(
+                  onSelected: (_) => setState(
                     () => _gender = _gender == gender ? null : gender,
                   ),
+                  label: Text(gender.label),
                 ),
               ],
             ],

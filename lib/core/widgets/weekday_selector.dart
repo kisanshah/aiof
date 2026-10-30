@@ -43,7 +43,7 @@ class WeekdaySelector extends StatelessWidget {
                 alignment: Alignment.center,
                 child: Text(
                   _labels[i],
-                  style: AppTypography.titleMd.copyWith(
+                  style: context.text.semibold16.copyWith(
                     color: isOn ? c.onPrimary : c.textSecondary,
                     fontWeight: FontWeight.w700,
                   ),

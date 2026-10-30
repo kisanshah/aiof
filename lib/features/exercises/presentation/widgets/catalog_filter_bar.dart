@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/enums/enums.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/widgets.dart';
 
 /// Two horizontally-scrollable chip rows: muscle categories and equipment.
 /// A null selection means "All".
@@ -27,18 +26,18 @@ class CatalogFilterBar extends StatelessWidget {
         _ChipRow(
           child: Row(
             children: [
-              AppChip(
-                label: 'All',
+              ChoiceChip(
+                label: const Text('All'),
                 selected: category == null,
-                onTap: () => onCategory(null),
+                onSelected: (_) => onCategory(null),
               ),
               for (final cat in MuscleCategory.values) ...[
                 const SizedBox(width: AppSpacing.sm),
-                AppChip(
-                  label: cat.label,
-                  icon: cat.icon,
+                ChoiceChip(
+                  label: Text(cat.label),
+                  avatar: Icon(cat.icon, size: 16),
                   selected: category == cat,
-                  onTap: () => onCategory(cat),
+                  onSelected: (_) => onCategory(cat),
                 ),
               ],
             ],
@@ -48,18 +47,18 @@ class CatalogFilterBar extends StatelessWidget {
         _ChipRow(
           child: Row(
             children: [
-              AppChip(
-                label: 'Any equipment',
+              ChoiceChip(
+                label: const Text('Any equipment'),
                 selected: equipment == null,
-                onTap: () => onEquipment(null),
+                onSelected: (_) => onEquipment(null),
               ),
               for (final eq in Equipment.values) ...[
                 const SizedBox(width: AppSpacing.sm),
-                AppChip(
-                  label: eq.label,
-                  icon: eq.icon,
+                ChoiceChip(
+                  label: Text(eq.label),
+                  avatar: Icon(eq.icon, size: 16),
                   selected: equipment == eq,
-                  onTap: () => onEquipment(eq),
+                  onSelected: (_) => onEquipment(eq),
                 ),
               ],
             ],

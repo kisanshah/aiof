@@ -77,10 +77,10 @@ Future<FinishChoice?> showFinishSheet(
                         value: sync,
                         onChanged: (v) => setState(() => sync = v),
                         title: Text('Sync to Plan',
-                            style: AppTypography.titleMd.copyWith(color: c.textPrimary)),
+                            style: context.text.semibold16.copyWith(color: c.textPrimary)),
                         subtitle: Text(
                           "Update this routine's targets with today's numbers",
-                          style: AppTypography.bodySm.copyWith(color: c.textSecondary),
+                          style: context.text.regular13.copyWith(color: c.textSecondary),
                         ),
                       ),
                     ),
@@ -89,17 +89,24 @@ Future<FinishChoice?> showFinishSheet(
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   child: Column(
                     children: [
-                      AppButton(
-                        label: 'Finish workout',
-                        icon: HugeIcons.strokeRoundedTick02,
-                        onPressed: () => Navigator.of(sheetContext)
-                            .pop(FinishChoice(syncToPlan: sync)),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () => Navigator.of(sheetContext)
+                              .pop(FinishChoice(syncToPlan: sync)),
+                          icon: const Icon(HugeIcons.strokeRoundedTick02),
+                          label: const Text('Finish workout'),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      AppButton(
-                        label: 'Keep going',
-                        variant: AppButtonVariant.ghost,
-                        onPressed: () => Navigator.of(sheetContext).pop(),
+                      SizedBox(
+                        width: double.infinity,
+                        child: TextButton(
+                          style: TextButton.styleFrom(
+                              foregroundColor: c.textSecondary),
+                          onPressed: () => Navigator.of(sheetContext).pop(),
+                          child: const Text('Keep going'),
+                        ),
                       ),
                     ],
                   ),
@@ -136,11 +143,11 @@ class _Stat extends StatelessWidget {
             const SizedBox(height: 6),
             FittedBox(
               child: Text(value,
-                  style: AppTypography.numericMd.copyWith(color: c.textPrimary)),
+                  style: context.text.numericMd.copyWith(color: c.textPrimary)),
             ),
             const SizedBox(height: 2),
             Text(label,
-                style: AppTypography.caption.copyWith(color: c.textTertiary)),
+                style: context.text.medium12.copyWith(color: c.textTertiary)),
           ],
         ),
       ),

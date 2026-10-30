@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
-import 'app_button.dart';
 
 /// Severity of a confirmation, which decides the accent on the confirm action.
 enum AppDialogTone { neutral, danger }
@@ -37,21 +36,19 @@ Future<bool> showAppConfirmDialog(
       title: title,
       message: message,
       actions: [
-        AppButton(
-          label: cancelLabel,
-          variant: AppButtonVariant.secondary,
-          size: AppButtonSize.medium,
-          expand: false,
+        ElevatedButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(cancelLabel),
         ),
-        AppButton(
-          label: confirmLabel,
-          variant: tone == AppDialogTone.danger
-              ? AppButtonVariant.danger
-              : AppButtonVariant.primary,
-          size: AppButtonSize.medium,
-          expand: false,
+        FilledButton(
+          style: tone == AppDialogTone.danger
+              ? FilledButton.styleFrom(
+                  backgroundColor: dialogContext.colors.danger,
+                  foregroundColor: Colors.white,
+                )
+              : null,
           onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(confirmLabel),
         ),
       ],
     ),
@@ -110,14 +107,14 @@ class AppDialog extends StatelessWidget {
             Text(
               title,
               textAlign: icon != null ? TextAlign.center : TextAlign.start,
-              style: AppTypography.headingMd.copyWith(color: c.textPrimary),
+              style: context.text.bold18.copyWith(color: c.textPrimary),
             ),
             if (message != null) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
                 message!,
                 textAlign: icon != null ? TextAlign.center : TextAlign.start,
-                style: AppTypography.bodyMd.copyWith(color: c.textSecondary),
+                style: context.text.regular14.copyWith(color: c.textSecondary),
               ),
             ],
             if (content != null) ...[

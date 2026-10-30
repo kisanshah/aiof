@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../theme/theme.dart';
-import 'app_button.dart';
 
 /// Presents a modal bottom sheet using the app's [BottomSheetThemeData]
 /// (rounded top, themed barrier, max width).
@@ -83,13 +82,12 @@ class SheetHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
-                    style:
-                        AppTypography.headingLg.copyWith(color: c.textPrimary)),
+                    style: context.text.bold22.copyWith(color: c.textPrimary)),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
                   Text(subtitle!,
-                      style:
-                          AppTypography.bodySm.copyWith(color: c.textSecondary)),
+                      style: context.text.regular13
+                          .copyWith(color: c.textSecondary)),
                 ],
               ],
             ),
@@ -98,10 +96,18 @@ class SheetHeader extends StatelessWidget {
           if (onClose != null)
             Padding(
               padding: const EdgeInsets.only(left: AppSpacing.sm),
-              child: AppIconButton(
-                icon: HugeIcons.strokeRoundedCancel01,
+              child: IconButton.filledTonal(
+                icon: const Icon(HugeIcons.strokeRoundedCancel01),
                 iconSize: 18,
-                size: 38,
+                constraints: const BoxConstraints.tightFor(width: 38, height: 38),
+                padding: EdgeInsets.zero,
+                style: IconButton.styleFrom(
+                  backgroundColor: c.surfaceElevated,
+                  foregroundColor: c.textPrimary,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadii.rMd,
+                  ),
+                ),
                 onPressed: onClose,
               ),
             ),
@@ -133,7 +139,7 @@ class AppSheet extends StatelessWidget {
   final String? subtitle;
   final Widget child;
 
-  /// Pinned below the scroll area — typically a primary [AppButton].
+  /// Pinned below the scroll area — typically a primary [FilledButton].
   final Widget? footer;
   final Widget? headerTrailing;
   final bool showHandle;

@@ -29,12 +29,12 @@ class SectionHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTypography.headingMd.copyWith(color: c.textPrimary)),
+                Text(title, style: context.text.bold18.copyWith(color: c.textPrimary)),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
                   Text(
                     subtitle!,
-                    style: AppTypography.bodySm.copyWith(color: c.textSecondary),
+                    style: context.text.regular13.copyWith(color: c.textSecondary),
                   ),
                 ],
               ],

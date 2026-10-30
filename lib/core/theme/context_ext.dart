@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../enums/enums.dart';
 import 'app_colors.dart';
+import 'app_text_styles.dart';
 
-/// Ergonomic theme access: `context.colors.primary`, `context.textTheme…`.
+/// Ergonomic theme access: `context.colors.primary`, `context.text.semibold16`.
 extension AppThemeContext on BuildContext {
   AppColors get colors => Theme.of(this).extension<AppColors>()!;
+  AppTextStyles get text => Theme.of(this).extension<AppTextStyles>()!;
   TextTheme get textTheme => Theme.of(this).textTheme;
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
 }

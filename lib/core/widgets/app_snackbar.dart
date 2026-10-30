@@ -52,7 +52,7 @@ abstract final class AppSnack {
               Expanded(
                 child: Text(
                   message,
-                  style: AppTypography.bodyMd.copyWith(color: foreground),
+                  style: context.text.regular14.copyWith(color: foreground),
                 ),
               ),
             ],

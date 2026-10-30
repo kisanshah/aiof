@@ -25,7 +25,7 @@ class AppTileGroup extends StatelessWidget {
             ),
             child: Text(
               header!.toUpperCase(),
-              style: AppTypography.overline.copyWith(color: c.textTertiary),
+              style: context.text.overline.copyWith(color: c.textTertiary),
             ),
           ),
         ],
@@ -119,13 +119,13 @@ class AppListTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: AppTypography.titleMd.copyWith(color: titleColor),
+                      style: context.text.semibold16.copyWith(color: titleColor),
                     ),
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
                       Text(
                         subtitle!,
-                        style: AppTypography.bodySm
+                        style: context.text.regular13
                             .copyWith(color: c.textSecondary),
                       ),
                     ],
@@ -136,7 +136,7 @@ class AppListTile extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Text(
                   value!,
-                  style: AppTypography.bodyMd.copyWith(color: c.textSecondary),
+                  style: context.text.regular14.copyWith(color: c.textSecondary),
                 ),
               ],
               if (trailing != null) ...[

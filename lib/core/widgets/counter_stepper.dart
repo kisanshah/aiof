@@ -40,7 +40,7 @@ class CounterStepper extends StatelessWidget {
             child: Text(
               '$value',
               textAlign: TextAlign.center,
-              style: AppTypography.numericMd.copyWith(color: c.textPrimary),
+              style: context.text.numericMd.copyWith(color: c.textPrimary),
             ),
           ),
           _StepButton(

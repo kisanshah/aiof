@@ -74,7 +74,7 @@ class LiveWorkoutPage extends StatelessWidget {
         title: BlocBuilder<ActiveWorkoutCubit, ActiveWorkoutState>(
           builder: (context, state) => Text(
             state.session?.title ?? 'Workout',
-            style: AppTypography.headingMd.copyWith(color: c.textPrimary),
+            style: context.text.bold18.copyWith(color: c.textPrimary),
           ),
         ),
         actions: [
@@ -83,7 +83,7 @@ class LiveWorkoutPage extends StatelessWidget {
             child: TextButton(
               onPressed: () => _finish(context),
               child: Text('Finish',
-                  style: AppTypography.label.copyWith(color: c.primary)),
+                  style: context.text.semibold13.copyWith(color: c.primary)),
             ),
           ),
         ],
@@ -108,11 +108,10 @@ class LiveWorkoutPage extends StatelessWidget {
                         icon: HugeIcons.strokeRoundedDumbbell01,
                         title: 'Empty workout',
                         message: 'Add your first exercise to start logging.',
-                        action: AppButton(
-                          label: 'Add exercise',
-                          icon: HugeIcons.strokeRoundedAdd01,
-                          expand: false,
+                        action: FilledButton.icon(
                           onPressed: () => _addExercises(context),
+                          icon: const Icon(HugeIcons.strokeRoundedAdd01),
+                          label: const Text('Add exercise'),
                         ),
                       )
                     : ReorderableListView(
@@ -122,11 +121,13 @@ class LiveWorkoutPage extends StatelessWidget {
                         onReorder: cubit.reorderExercises,
                         footer: Padding(
                           padding: const EdgeInsets.only(top: AppSpacing.md),
-                          child: AppButton(
-                            label: 'Add exercise',
-                            icon: HugeIcons.strokeRoundedAdd01,
-                            variant: AppButtonVariant.secondary,
-                            onPressed: () => _addExercises(context),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: () => _addExercises(context),
+                              icon: const Icon(HugeIcons.strokeRoundedAdd01),
+                              label: const Text('Add exercise'),
+                            ),
                           ),
                         ),
                         children: [
@@ -179,10 +180,13 @@ class LiveWorkoutPage extends StatelessWidget {
               color: c.surface,
               border: Border(top: BorderSide(color: c.border)),
             ),
-            child: AppButton(
-              label: 'Finish workout',
-              icon: HugeIcons.strokeRoundedTick02,
-              onPressed: () => _finish(context),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => _finish(context),
+                icon: const Icon(HugeIcons.strokeRoundedTick02),
+                label: const Text('Finish workout'),
+              ),
             ),
           );
         },
@@ -213,7 +217,7 @@ class _WorkoutHeader extends StatelessWidget {
         children: [
           WorkoutClock(
             listenable: elapsed,
-            style: AppTypography.numericXl.copyWith(color: c.textPrimary),
+            style: context.text.numericXl.copyWith(color: c.textPrimary),
           ),
           const SizedBox(height: AppSpacing.md),
           Row(
@@ -251,9 +255,9 @@ class _HeaderStat extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(value, style: AppTypography.numericMd.copyWith(color: c.textPrimary)),
+          Text(value, style: context.text.numericMd.copyWith(color: c.textPrimary)),
           const SizedBox(height: 2),
-          Text(label, style: AppTypography.caption.copyWith(color: c.textTertiary)),
+          Text(label, style: context.text.medium12.copyWith(color: c.textTertiary)),
         ],
       ),
     );

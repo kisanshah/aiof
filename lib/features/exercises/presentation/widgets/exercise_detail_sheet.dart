@@ -83,7 +83,7 @@ class _ExerciseDetailSheet extends StatelessWidget {
                       title: 'Preparation',
                       child: Text(
                         exercise.prepInstructions,
-                        style: AppTypography.bodyMd.copyWith(
+                        style: context.text.regular14.copyWith(
                           color: c.textSecondary,
                           height: 1.5,
                         ),
@@ -144,7 +144,7 @@ class _Section extends StatelessWidget {
             children: [
               Icon(icon, size: 18, color: c.primary),
               const SizedBox(width: AppSpacing.sm),
-              Text(title, style: AppTypography.headingMd.copyWith(color: c.textPrimary)),
+              Text(title, style: context.text.bold18.copyWith(color: c.textPrimary)),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
@@ -176,11 +176,11 @@ class _MuscleRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.md),
-          Text(label, style: AppTypography.bodyMd.copyWith(color: c.textPrimary)),
+          Text(label, style: context.text.regular14.copyWith(color: c.textPrimary)),
           const SizedBox(width: AppSpacing.sm),
           Text(
             primary ? 'Primary' : 'Secondary',
-            style: AppTypography.caption.copyWith(
+            style: context.text.medium12.copyWith(
               color: primary ? c.primary : c.textTertiary,
               fontWeight: FontWeight.w600,
             ),
@@ -214,7 +214,7 @@ class _StepRow extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               '$index',
-              style: AppTypography.caption.copyWith(
+              style: context.text.medium12.copyWith(
                 color: c.onPrimarySoft,
                 fontWeight: FontWeight.w700,
               ),
@@ -224,7 +224,7 @@ class _StepRow extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: AppTypography.bodyMd.copyWith(color: c.textSecondary, height: 1.45),
+              style: context.text.regular14.copyWith(color: c.textSecondary, height: 1.45),
             ),
           ),
         ],
@@ -250,7 +250,7 @@ class _TipRow extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: AppTypography.bodyMd.copyWith(color: c.textSecondary, height: 1.45),
+              style: context.text.regular14.copyWith(color: c.textSecondary, height: 1.45),
             ),
           ),
         ],
@@ -272,12 +272,12 @@ class _HistoryView extends StatelessWidget {
       future: getIt<SessionDao>().completedSetsForExercise(exerciseId),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return _box(c, 'Loading…');
+          return _box(context, c, 'Loading…');
         }
         final sets = [...?snapshot.data]
           ..sort((a, b) => (b.completedAt ?? 0).compareTo(a.completedAt ?? 0));
         if (sets.isEmpty) {
-          return _box(c,
+          return _box(context, c,
               'No history yet. Complete a workout with this exercise to track your progress here.');
         }
         return Column(
@@ -301,12 +301,12 @@ class _HistoryView extends StatelessWidget {
                             ? DateFormat.MMMd().format(
                                 DateTime.fromMillisecondsSinceEpoch(s.completedAt!))
                             : '—',
-                        style: AppTypography.caption.copyWith(color: c.textTertiary),
+                        style: context.text.medium12.copyWith(color: c.textTertiary),
                       ),
                     ),
                     Expanded(
                       child: Text(_fmtSet(s),
-                          style: AppTypography.bodyMd.copyWith(color: c.textPrimary)),
+                          style: context.text.regular14.copyWith(color: c.textPrimary)),
                     ),
                   ],
                 ),
@@ -324,11 +324,11 @@ class _HistoryView extends StatelessWidget {
     return '$weight × ${r ?? '—'}';
   }
 
-  Widget _box(AppColors c, String text) => Container(
+  Widget _box(BuildContext context, AppColors c, String text) => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration:
             BoxDecoration(color: c.surfaceSunken, borderRadius: AppRadii.rMd),
-        child: Text(text, style: AppTypography.bodySm.copyWith(color: c.textTertiary)),
+        child: Text(text, style: context.text.regular13.copyWith(color: c.textTertiary)),
       );
 }

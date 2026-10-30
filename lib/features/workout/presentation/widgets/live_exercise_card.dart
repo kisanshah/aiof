@@ -39,8 +39,13 @@ class LiveExerciseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return AppCard(
+    return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border.all(color: c.border),
+        borderRadius: AppRadii.rLg,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -69,10 +74,10 @@ class LiveExerciseCard extends StatelessWidget {
                     Text(exercise.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.titleMd.copyWith(color: c.textPrimary)),
+                        style: context.text.semibold16.copyWith(color: c.textPrimary)),
                     Text(
                       '${exercise.primaryMuscle.label}  ·  ${exercise.completedSets}/${exercise.sets.length} sets',
-                      style: AppTypography.caption.copyWith(color: c.textSecondary),
+                      style: context.text.medium12.copyWith(color: c.textSecondary),
                     ),
                   ],
                 ),
@@ -142,7 +147,7 @@ class LiveExerciseCard extends StatelessWidget {
               ListTile(
                 leading: Icon(HugeIcons.strokeRoundedRepeat, color: c.textPrimary),
                 title: Text('Replace exercise',
-                    style: AppTypography.titleMd.copyWith(color: c.textPrimary)),
+                    style: context.text.semibold16.copyWith(color: c.textPrimary)),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   onReplace();
@@ -151,7 +156,7 @@ class LiveExerciseCard extends StatelessWidget {
               ListTile(
                 leading: Icon(HugeIcons.strokeRoundedDelete02, color: c.danger),
                 title: Text('Remove exercise',
-                    style: AppTypography.titleMd.copyWith(color: c.danger)),
+                    style: context.text.semibold16.copyWith(color: c.danger)),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   onRemove();
@@ -174,7 +179,7 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(text,
         textAlign: TextAlign.center,
-        style: AppTypography.overline.copyWith(color: context.colors.textTertiary));
+        style: context.text.overline.copyWith(color: context.colors.textTertiary));
   }
 }
 
@@ -201,7 +206,7 @@ class _AddSetButton extends StatelessWidget {
               Icon(HugeIcons.strokeRoundedAdd01, size: 16, color: c.onPrimarySoft),
               const SizedBox(width: 6),
               Text('Add set',
-                  style: AppTypography.label.copyWith(color: c.onPrimarySoft)),
+                  style: context.text.semibold13.copyWith(color: c.onPrimarySoft)),
             ],
           ),
         ),

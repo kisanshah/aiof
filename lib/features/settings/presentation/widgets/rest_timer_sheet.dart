@@ -43,7 +43,10 @@ class _RestTimerSheetState extends State<_RestTimerSheet> {
     return AppSheet(
       title: 'Default rest timer',
       subtitle: 'New sets start with this rest period',
-      footer: AppButton(label: 'Save', onPressed: _save),
+      footer: SizedBox(
+        width: double.infinity,
+        child: FilledButton(onPressed: _save, child: const Text('Save')),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -57,25 +60,41 @@ class _RestTimerSheetState extends State<_RestTimerSheet> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AppIconButton(
-                  icon: Icons.remove_rounded,
-                  background: c.surface,
+                IconButton(
+                  icon: const Icon(Icons.remove_rounded),
+                  iconSize: 20,
                   onPressed: () => _nudge(-15),
+                  style: IconButton.styleFrom(
+                    backgroundColor: c.surface,
+                    foregroundColor: c.textSecondary,
+                    minimumSize: const Size(40, 40),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: AppRadii.rSm,
+                    ),
+                  ),
                 ),
                 SizedBox(
                   width: 140,
                   child: Text(
                     Formatters.duration(Duration(seconds: _seconds)),
                     textAlign: TextAlign.center,
-                    style: AppTypography.numericXl.copyWith(
+                    style: context.text.numericXl.copyWith(
                       color: c.textPrimary,
                     ),
                   ),
                 ),
-                AppIconButton(
-                  icon: Icons.add_rounded,
-                  background: c.surface,
+                IconButton(
+                  icon: const Icon(Icons.add_rounded),
+                  iconSize: 20,
                   onPressed: () => _nudge(15),
+                  style: IconButton.styleFrom(
+                    backgroundColor: c.surface,
+                    foregroundColor: c.textSecondary,
+                    minimumSize: const Size(40, 40),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: AppRadii.rSm,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -86,10 +105,10 @@ class _RestTimerSheetState extends State<_RestTimerSheet> {
             runSpacing: AppSpacing.sm,
             children: [
               for (final preset in _presets)
-                AppChip(
-                  label: Formatters.duration(Duration(seconds: preset)),
+                ChoiceChip(
                   selected: _seconds == preset,
-                  onTap: () => setState(() => _seconds = preset),
+                  onSelected: (_) => setState(() => _seconds = preset),
+                  label: Text(Formatters.duration(Duration(seconds: preset))),
                 ),
             ],
           ),

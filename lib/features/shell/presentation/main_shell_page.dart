@@ -3,12 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/router/app_router.dart';
-import '../../../core/settings/settings.dart';
 import '../../../core/theme/theme.dart';
 import '../../workout/domain/active_models.dart';
 import '../../workout/presentation/cubit/active_workout_cubit.dart';
 import '../../workout/presentation/widgets/workout_mini_player.dart';
-import 'start_workout_sheet.dart';
 import 'widgets/app_bottom_nav.dart';
 
 /// Root shell hosting the bottom-nav tabs, the floating workout mini-player,
@@ -74,17 +72,13 @@ class _MainShellPageState extends State<MainShellPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<SettingsCubit, AppSettings>(
-      buildWhen: (prev, curr) => prev.dietEnabled != curr.dietEnabled,
-      builder: (settingsContext, settings) {
-        final routes = _buildRoutes(settings.dietEnabled);
-        return AutoTabsRouter(
-          routes: routes,
-          transitionBuilder: (context, child, animation) =>
-              FadeTransition(opacity: animation, child: child),
-          builder: (context, child) {
-            final tabsRouter = AutoTabsRouter.of(context);
-            return BlocConsumer<ActiveWorkoutCubit, ActiveWorkoutState>(
+    return AutoTabsRouter(
+      routes: _buildRoutes(false),
+      transitionBuilder: (context, child, animation) =>
+          FadeTransition(opacity: animation, child: child),
+      builder: (context, child) {
+        final tabsRouter = AutoTabsRouter.of(context);
+        return BlocConsumer<ActiveWorkoutCubit, ActiveWorkoutState>(
           listenWhen: (prev, curr) =>
               curr.staleSession != null &&
               prev.staleSession?.id != curr.staleSession?.id,
@@ -98,39 +92,26 @@ class _MainShellPageState extends State<MainShellPage> {
               bottomNavigationBar: AppBottomNav(
                 currentIndex: tabsRouter.activeIndex,
                 onTap: tabsRouter.setActiveIndex,
-                onStart: () {
-                  if (state.hasActive) {
-                    context.router.push(const LiveWorkoutRoute());
-                  } else {
-                    showStartWorkoutSheet(context);
-                  }
-                },
                 miniPlayer: state.hasActive
                     ? WorkoutMiniPlayer(
                         onTap: () =>
                             context.router.push(const LiveWorkoutRoute()),
                       )
                     : null,
-                dietEnabled: settings.dietEnabled,
               ),
             );
           },
         );
-            },
-          );
       },
     );
   }
 
   List<PageRouteInfo> _buildRoutes(bool dietEnabled) {
-    final routes = [
+    return [
       const RoutinesRoute(),
       const ExercisesRoute(),
       const ProgressRoute(),
+      const SettingsRoute(),
     ];
-    if (dietEnabled) {
-      routes.insert(2, const DietRoute());
-    }
-    return routes;
   }
 }

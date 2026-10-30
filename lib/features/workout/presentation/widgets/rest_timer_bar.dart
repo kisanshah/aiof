@@ -39,11 +39,11 @@ class RestTimerBar extends StatelessWidget {
               Row(
                 children: [
                   Text('REST',
-                      style: AppTypography.overline.copyWith(color: c.onPrimarySoft)),
+                      style: context.text.overline.copyWith(color: c.onPrimarySoft)),
                   const SizedBox(width: AppSpacing.sm),
                   Text(
                     Formatters.duration(rest.remaining),
-                    style: AppTypography.numericMd.copyWith(color: c.onPrimarySoft),
+                    style: context.text.numericMd.copyWith(color: c.onPrimarySoft),
                   ),
                   const Spacer(),
                   _PillButton(label: '+15s', onTap: onAdd, color: c.onPrimarySoft),
@@ -86,7 +86,7 @@ class _PillButton extends StatelessWidget {
           borderRadius: AppRadii.rPill,
         ),
         child: Text(label,
-            style: AppTypography.label.copyWith(color: color, fontWeight: FontWeight.w700)),
+            style: context.text.semibold13.copyWith(color: color, fontWeight: FontWeight.w700)),
       ),
     );
   }

@@ -101,7 +101,7 @@ class _OptionRow<T> extends StatelessWidget {
                     children: [
                       Text(
                         option.label,
-                        style: AppTypography.titleMd.copyWith(
+                        style: context.text.semibold16.copyWith(
                           color: selected ? c.onPrimarySoft : c.textPrimary,
                         ),
                       ),
@@ -109,7 +109,7 @@ class _OptionRow<T> extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           option.description!,
-                          style: AppTypography.bodySm
+                          style: context.text.regular13
                               .copyWith(color: c.textSecondary),
                         ),
                       ],

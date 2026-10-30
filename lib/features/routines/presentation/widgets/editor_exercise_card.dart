@@ -35,8 +35,13 @@ class EditorExerciseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return AppCard(
+    return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border.all(color: c.border),
+        borderRadius: AppRadii.rLg,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -69,11 +74,11 @@ class EditorExerciseCard extends StatelessWidget {
                       exercise.exercise.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.titleMd.copyWith(color: c.textPrimary),
+                      style: context.text.semibold16.copyWith(color: c.textPrimary),
                     ),
                     Text(
                       exercise.exercise.primaryMuscle.label,
-                      style: AppTypography.caption.copyWith(color: c.textSecondary),
+                      style: context.text.medium12.copyWith(color: c.textSecondary),
                     ),
                   ],
                 ),
@@ -135,7 +140,7 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: AppTypography.overline.copyWith(color: context.colors.textTertiary),
+      style: context.text.overline.copyWith(color: context.colors.textTertiary),
     );
   }
 }
@@ -163,7 +168,7 @@ class _AddSetButton extends StatelessWidget {
               Icon(HugeIcons.strokeRoundedAdd01, size: 16, color: c.onPrimarySoft),
               const SizedBox(width: 6),
               Text('Add set',
-                  style: AppTypography.label.copyWith(color: c.onPrimarySoft)),
+                  style: context.text.semibold13.copyWith(color: c.onPrimarySoft)),
             ],
           ),
         ),

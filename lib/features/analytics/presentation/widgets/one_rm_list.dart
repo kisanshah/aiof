@@ -15,7 +15,7 @@ class OneRmList extends StatelessWidget {
     final c = context.colors;
     if (oneRms.isEmpty) {
       return Text('Log a few weighted sets to estimate your 1RM.',
-          style: AppTypography.bodyMd.copyWith(color: c.textTertiary));
+          style: context.text.regular14.copyWith(color: c.textTertiary));
     }
     final shown = oneRms.take(limit).toList();
     return Column(
@@ -32,9 +32,9 @@ class OneRmList extends StatelessWidget {
                       Text(e.exerciseName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.titleMd.copyWith(color: c.textPrimary)),
+                          style: context.text.semibold16.copyWith(color: c.textPrimary)),
                       Text('best: ${e.weight.toStringAsFixed(0)} kg × ${e.reps}',
-                          style: AppTypography.caption.copyWith(color: c.textTertiary)),
+                          style: context.text.medium12.copyWith(color: c.textTertiary)),
                     ],
                   ),
                 ),
@@ -43,9 +43,9 @@ class OneRmList extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text('${e.oneRm.toStringAsFixed(0)} kg',
-                        style: AppTypography.numericMd.copyWith(color: c.primary)),
+                        style: context.text.numericMd.copyWith(color: c.primary)),
                     Text('est. 1RM',
-                        style: AppTypography.caption.copyWith(color: c.textTertiary)),
+                        style: context.text.medium12.copyWith(color: c.textTertiary)),
                   ],
                 ),
               ],

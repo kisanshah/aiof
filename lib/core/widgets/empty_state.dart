@@ -42,14 +42,14 @@ class EmptyState extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: AppTypography.headingMd.copyWith(color: c.textPrimary),
+              style: context.text.bold18.copyWith(color: c.textPrimary),
             ),
             if (message != null) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
                 message!,
                 textAlign: TextAlign.center,
-                style: AppTypography.bodyMd.copyWith(color: c.textSecondary),
+                style: context.text.regular14.copyWith(color: c.textSecondary),
               ),
             ],
             if (action != null) ...[

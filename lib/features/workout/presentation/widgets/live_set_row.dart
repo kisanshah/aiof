@@ -111,7 +111,7 @@ class _LiveSetRowState extends State<LiveSetRow> {
               alignment: Alignment.center,
               child: Text(
                 type.badge ?? '${widget.position}',
-                style: AppTypography.numericMd.copyWith(
+                style: context.text.numericMd.copyWith(
                   color: isWorking ? c.textSecondary : type.color(c),
                   fontWeight: FontWeight.w800,
                 ),
@@ -180,7 +180,7 @@ class _GhostField extends StatelessWidget {
       onChanged: onChanged,
       keyboardType: TextInputType.numberWithOptions(decimal: decimal),
       textAlign: TextAlign.center,
-      style: AppTypography.numericMd.copyWith(color: c.textPrimary),
+      style: context.text.numericMd.copyWith(color: c.textPrimary),
       inputFormatters: [
         FilteringTextInputFormatter.allow(
           decimal ? RegExp(r'[0-9.]') : RegExp(r'[0-9]'),
@@ -188,7 +188,7 @@ class _GhostField extends StatelessWidget {
       ],
       decoration: InputDecoration(
         hintText: ghost.isEmpty ? '—' : ghost,
-        hintStyle: AppTypography.numericMd.copyWith(color: c.textTertiary),
+        hintStyle: context.text.numericMd.copyWith(color: c.textTertiary),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(vertical: 10),
         filled: true,

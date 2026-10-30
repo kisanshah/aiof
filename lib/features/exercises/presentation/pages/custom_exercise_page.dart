@@ -64,87 +64,117 @@ class _CustomExercisePageState extends State<CustomExercisePage> {
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.screen),
                 children: [
-                  AppTextField(
+                  TextField(
                     controller: _nameController,
-                    label: 'Name',
-                    hint: 'e.g. Landmine Press',
                     textCapitalization: TextCapitalization.words,
                     onChanged: (_) => setState(() {}),
+                    decoration: const InputDecoration(
+                      labelText: 'Name',
+                      hintText: 'e.g. Landmine Press',
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   Text('Target muscle',
-                      style: AppTypography.label.copyWith(color: c.textSecondary)),
+                      style: context.text.semibold13.copyWith(color: c.textSecondary)),
                   const SizedBox(height: AppSpacing.sm),
-                  AppCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.md,
-                    ),
+                  Material(
                     color: c.surfaceSunken,
-                    onTap: () async {
-                      final picked = await showMuscleSheet(context, _muscle);
-                      if (picked != null) setState(() => _muscle = picked);
-                    },
-                    child: Row(
-                      children: [
-                        Icon(
-                          _muscle == null
-                              ? HugeIcons.strokeRoundedTarget02
-                              : _muscle!.category.icon,
-                          size: 20,
-                          color: _muscle == null ? c.textTertiary : c.primary,
+                    borderRadius: AppRadii.rLg,
+                    child: InkWell(
+                      onTap: () async {
+                        final picked = await showMuscleSheet(context, _muscle);
+                        if (picked != null) setState(() => _muscle = picked);
+                      },
+                      borderRadius: AppRadii.rLg,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.md,
                         ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Text(
-                            _muscle == null
-                                ? 'Select a muscle'
-                                : '${_muscle!.label}  ·  ${_muscle!.category.label}',
-                            style: AppTypography.bodyLg.copyWith(
-                              color: _muscle == null ? c.textTertiary : c.textPrimary,
+                        decoration: BoxDecoration(
+                          borderRadius: AppRadii.rLg,
+                          border: Border.all(color: c.border),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              _muscle == null
+                                  ? HugeIcons.strokeRoundedTarget02
+                                  : _muscle!.category.icon,
+                              size: 20,
+                              color:
+                                  _muscle == null ? c.textTertiary : c.primary,
                             ),
-                          ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Text(
+                                _muscle == null
+                                    ? 'Select a muscle'
+                                    : '${_muscle!.label}  ·  ${_muscle!.category.label}',
+                                style: context.text.regular16.copyWith(
+                                  color: _muscle == null
+                                      ? c.textTertiary
+                                      : c.textPrimary,
+                                ),
+                              ),
+                            ),
+                            Icon(HugeIcons.strokeRoundedArrowDown01,
+                                size: 18, color: c.textTertiary),
+                          ],
                         ),
-                        Icon(HugeIcons.strokeRoundedArrowDown01,
-                            size: 18, color: c.textTertiary),
-                      ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   Text('Equipment',
-                      style: AppTypography.label.copyWith(color: c.textSecondary)),
+                      style: context.text.semibold13.copyWith(color: c.textSecondary)),
                   const SizedBox(height: AppSpacing.md),
                   Wrap(
                     spacing: AppSpacing.sm,
                     runSpacing: AppSpacing.sm,
                     children: [
                       for (final eq in Equipment.values)
-                        AppChip(
-                          label: eq.label,
-                          icon: eq.icon,
+                        ChoiceChip(
+                          label: Text(eq.label),
+                          avatar: Icon(eq.icon, size: 16),
                           selected: _equipment == eq,
-                          onTap: () => setState(() => _equipment = eq),
+                          onSelected: (_) =>
+                              setState(() => _equipment = eq),
                         ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  AppTextField(
+                  TextField(
                     controller: _notesController,
-                    label: 'Form notes (optional)',
-                    hint: 'Cues to remember…',
                     maxLines: 4,
                     minLines: 3,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(
+                      labelText: 'Form notes (optional)',
+                      hintText: 'Cues to remember…',
+                    ),
                   ),
                 ],
               ),
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.screen),
-              child: AppButton(
-                label: 'Create exercise',
-                icon: HugeIcons.strokeRoundedAdd01,
-                loading: _saving,
-                onPressed: _valid ? _save : null,
+              child: SizedBox(
+                width: double.infinity,
+                child: _saving
+                    ? const FilledButton(
+                        onPressed: null,
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : FilledButton.icon(
+                        onPressed: _valid ? _save : null,
+                        icon: const Icon(HugeIcons.strokeRoundedAdd01),
+                        label: const Text('Create exercise'),
+                      ),
               ),
             ),
           ],
@@ -186,7 +216,7 @@ Future<Muscle?> showMuscleSheet(BuildContext context, Muscle? selected) {
                       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                       child: Text(
                         entry.key.label.toUpperCase(),
-                        style: AppTypography.overline.copyWith(color: c.textTertiary),
+                        style: context.text.overline.copyWith(color: c.textTertiary),
                       ),
                     ),
                     Wrap(
@@ -194,10 +224,10 @@ Future<Muscle?> showMuscleSheet(BuildContext context, Muscle? selected) {
                       runSpacing: AppSpacing.sm,
                       children: [
                         for (final m in entry.value)
-                          AppChip(
-                            label: m.label,
+                          ChoiceChip(
+                            label: Text(m.label),
                             selected: m == selected,
-                            onTap: () => Navigator.of(context).pop(m),
+                            onSelected: (_) => Navigator.of(context).pop(m),
                           ),
                       ],
                     ),

@@ -78,11 +78,10 @@ class _RoutinesPageState extends State<RoutinesPage> {
                 icon: HugeIcons.strokeRoundedNoteEdit,
                 title: 'No routines yet',
                 message: 'Build a reusable workout plan you can start any day.',
-                action: AppButton(
-                  label: 'Create your first routine',
-                  icon: HugeIcons.strokeRoundedAdd01,
-                  expand: false,
+                action: FilledButton.icon(
                   onPressed: () => _openEditor(),
+                  icon: const Icon(HugeIcons.strokeRoundedAdd01),
+                  label: const Text('Create your first routine'),
                 ),
               );
             }

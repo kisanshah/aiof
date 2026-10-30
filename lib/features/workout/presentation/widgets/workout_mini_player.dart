@@ -53,7 +53,7 @@ class WorkoutMiniPlayer extends StatelessWidget {
                           state.session?.title ?? 'Workout',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.label.copyWith(
+                          style: context.text.semibold13.copyWith(
                             color: c.onPrimary,
                             fontWeight: FontWeight.w700,
                           ),
@@ -61,7 +61,7 @@ class WorkoutMiniPlayer extends StatelessWidget {
                       ),
                       WorkoutClock(
                         listenable: cubit.elapsed,
-                        style: AppTypography.caption.copyWith(
+                        style: context.text.medium12.copyWith(
                           color: c.onPrimary.withValues(alpha: 0.85),
                         ),
                       ),
@@ -69,7 +69,7 @@ class WorkoutMiniPlayer extends StatelessWidget {
                   ),
                 ),
                 Text('Resume',
-                    style: AppTypography.label.copyWith(color: c.onPrimary)),
+                    style: context.text.semibold13.copyWith(color: c.onPrimary)),
                 const SizedBox(width: 4),
                 Icon(HugeIcons.strokeRoundedArrowUp01, color: c.onPrimary, size: 18),
               ],

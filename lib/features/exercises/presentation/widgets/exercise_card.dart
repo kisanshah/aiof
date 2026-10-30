@@ -63,7 +63,7 @@ class ExerciseCard extends StatelessWidget {
                             exercise.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.titleMd.copyWith(color: c.textPrimary),
+                            style: context.text.semibold16.copyWith(color: c.textPrimary),
                           ),
                         ),
                         if (exercise.isCustom) ...[
@@ -83,16 +83,16 @@ class ExerciseCard extends StatelessWidget {
                             exercise.primaryMuscle.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.caption.copyWith(color: c.textSecondary),
+                            style: context.text.medium12.copyWith(color: c.textSecondary),
                           ),
                         ),
                         Text('  ·  ',
-                            style: AppTypography.caption.copyWith(color: c.textTertiary)),
+                            style: context.text.medium12.copyWith(color: c.textTertiary)),
                         Icon(exercise.equipment.icon, size: 13, color: c.textTertiary),
                         const SizedBox(width: 4),
                         Text(
                           exercise.equipment.label,
-                          style: AppTypography.caption.copyWith(color: c.textSecondary),
+                          style: context.text.medium12.copyWith(color: c.textSecondary),
                         ),
                       ],
                     ),
@@ -123,7 +123,7 @@ class _CustomBadge extends StatelessWidget {
       decoration: BoxDecoration(color: soft, borderRadius: AppRadii.rSm),
       child: Text(
         'CUSTOM',
-        style: AppTypography.overline.copyWith(color: color, fontSize: 9),
+        style: context.text.overline.copyWith(color: color, fontSize: 9),
       ),
     );
   }

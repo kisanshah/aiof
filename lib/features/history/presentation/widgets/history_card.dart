@@ -32,12 +32,22 @@ class HistoryCard extends StatelessWidget {
     final units = context.units;
     final discarded = entry.status == SessionStatus.discarded;
 
-    return AppCard(
-      onTap: onTap,
-      onLongPress: onDelete,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return Material(
+      color: c.surface,
+      borderRadius: AppRadii.rLg,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onDelete,
+        borderRadius: AppRadii.rLg,
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            borderRadius: AppRadii.rLg,
+            border: Border.all(color: c.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -50,12 +60,12 @@ class HistoryCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style:
-                          AppTypography.headingMd.copyWith(color: c.textPrimary),
+                          context.text.bold18.copyWith(color: c.textPrimary),
                     ),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
                       _timestamp.format(entry.startedAt),
-                      style: AppTypography.bodySm
+                      style: context.text.regular13
                           .copyWith(color: c.textSecondary),
                     ),
                   ],
@@ -121,7 +131,9 @@ class HistoryCard extends StatelessWidget {
               ],
             ),
           ],
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

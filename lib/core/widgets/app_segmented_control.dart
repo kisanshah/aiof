@@ -52,7 +52,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                 alignment: Alignment.center,
                 child: Text(
                   seg.label,
-                  style: AppTypography.label.copyWith(
+                  style: context.text.semibold13.copyWith(
                     color: selected ? c.onPrimary : c.textSecondary,
                     fontWeight: FontWeight.w700,
                   ),

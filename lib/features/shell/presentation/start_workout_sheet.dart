@@ -87,16 +87,27 @@ Future<void> _pickRoutine(BuildContext context) async {
                 separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
                 itemBuilder: (context, i) {
                   final t = templates[i];
-                  return AppCard(
-                    onTap: () async {
-                      Navigator.of(sheetContext).pop();
-                      await getIt<ActiveWorkoutCubit>().startFromTemplate(t.id);
-                      if (context.mounted) {
-                        context.router.push(const LiveWorkoutRoute());
-                      }
-                    },
-                    child: Row(
-                      children: [
+                  return Material(
+                    color: c.surface,
+                    borderRadius: AppRadii.rLg,
+                    child: InkWell(
+                      onTap: () async {
+                        Navigator.of(sheetContext).pop();
+                        await getIt<ActiveWorkoutCubit>()
+                            .startFromTemplate(t.id);
+                        if (context.mounted) {
+                          context.router.push(const LiveWorkoutRoute());
+                        }
+                      },
+                      borderRadius: AppRadii.rLg,
+                      child: Container(
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        decoration: BoxDecoration(
+                          borderRadius: AppRadii.rLg,
+                          border: Border.all(color: c.border),
+                        ),
+                        child: Row(
+                          children: [
                         Container(
                           width: 42,
                           height: 42,
@@ -110,12 +121,14 @@ Future<void> _pickRoutine(BuildContext context) async {
                           child: Text(t.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.titleMd
+                              style: context.text.semibold16
                                   .copyWith(color: c.textPrimary)),
                         ),
-                        Icon(HugeIcons.strokeRoundedPlay,
-                            color: c.primary, size: 22),
-                      ],
+                            Icon(HugeIcons.strokeRoundedPlay,
+                                color: c.primary, size: 22),
+                          ],
+                        ),
+                      ),
                     ),
                   );
                 },
@@ -155,9 +168,9 @@ class _StartOption extends StatelessWidget {
             BoxDecoration(color: c.primarySoft, borderRadius: AppRadii.rMd),
         child: Icon(icon, color: c.primary, size: 22),
       ),
-      title: Text(title, style: AppTypography.titleMd.copyWith(color: c.textPrimary)),
+      title: Text(title, style: context.text.semibold16.copyWith(color: c.textPrimary)),
       subtitle: Text(subtitle,
-          style: AppTypography.bodySm.copyWith(color: c.textSecondary)),
+          style: context.text.regular13.copyWith(color: c.textSecondary)),
       trailing: Icon(HugeIcons.strokeRoundedArrowRight01, size: 18, color: c.textTertiary),
     );
   }

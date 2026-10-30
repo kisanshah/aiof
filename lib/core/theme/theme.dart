@@ -3,6 +3,6 @@ export 'app_elevation.dart';
 export 'app_motion.dart';
 export 'app_radii.dart';
 export 'app_spacing.dart';
+export 'app_text_styles.dart';
 export 'app_theme.dart';
-export 'app_typography.dart';
 export 'context_ext.dart';

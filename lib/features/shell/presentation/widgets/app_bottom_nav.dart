@@ -3,24 +3,19 @@ import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/theme/theme.dart';
 
-/// The app's custom bottom navigation: three tabs balanced around a prominent
-/// center Start button. [miniPlayer] reserves the slot above the bar for the
-/// Phase-3 floating workout mini-player.
+/// The app's custom bottom navigation with four tabs. [miniPlayer] reserves
+/// the slot above the bar for the floating workout mini-player.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
-    required this.onStart,
     this.miniPlayer,
-    this.dietEnabled = false,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
-  final VoidCallback onStart;
   final Widget? miniPlayer;
-  final bool dietEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -63,22 +58,20 @@ class AppBottomNav extends StatelessWidget {
                       onTap: () => onTap(1),
                     ),
                   ),
-                  _StartButton(onTap: onStart),
-                  if (dietEnabled)
-                    Expanded(
-                      child: _NavItem(
-                        icon: HugeIcons.strokeRoundedApple01,
-                        label: 'Diet',
-                        selected: currentIndex == 2,
-                        onTap: () => onTap(2),
-                      ),
-                    ),
                   Expanded(
                     child: _NavItem(
                       icon: HugeIcons.strokeRoundedChartLineData01,
                       label: 'Progress',
-                      selected: currentIndex == (dietEnabled ? 3 : 2),
-                      onTap: () => onTap(dietEnabled ? 3 : 2),
+                      selected: currentIndex == 2,
+                      onTap: () => onTap(2),
+                    ),
+                  ),
+                  Expanded(
+                    child: _NavItem(
+                      icon: HugeIcons.strokeRoundedSettings01,
+                      label: 'Account',
+                      selected: currentIndex == 3,
+                      onTap: () => onTap(3),
                     ),
                   ),
                 ],
@@ -132,71 +125,6 @@ class _NavItem extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StartButton extends StatefulWidget {
-  const _StartButton({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  State<_StartButton> createState() => _StartButtonState();
-}
-
-class _StartButtonState extends State<_StartButton>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 200),
-      vsync: this,
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      child: GestureDetector(
-        onTapDown: (_) => _controller.forward(),
-        onTapUp: (_) => _controller.reverse(),
-        onTapCancel: () => _controller.reverse(),
-        onTap: widget.onTap,
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 1, end: 0.92).animate(_controller),
-          child: Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              color: c.primary,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: c.primary.withValues(alpha: 0.3),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: Icon(
-              HugeIcons.strokeRoundedPlay,
-              color: c.onPrimary,
-              size: 28,
-            ),
           ),
         ),
       ),

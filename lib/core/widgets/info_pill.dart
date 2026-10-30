@@ -39,7 +39,7 @@ class InfoPill extends StatelessWidget {
           ],
           Text(
             label,
-            style: AppTypography.caption.copyWith(
+            style: context.text.medium12.copyWith(
               color: fg,
               fontWeight: FontWeight.w600,
             ),

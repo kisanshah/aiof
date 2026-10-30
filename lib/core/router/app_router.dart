@@ -28,8 +28,8 @@ class AppRouter extends RootStackRouter {
           children: [
             AutoRoute(page: RoutinesRoute.page, path: 'routines', initial: true),
             AutoRoute(page: ExercisesRoute.page, path: 'exercises'),
-            AutoRoute(page: DietRoute.page, path: 'diet'),
             AutoRoute(page: ProgressRoute.page, path: 'progress'),
+            AutoRoute(page: SettingsRoute.page, path: 'account'),
           ],
         ),
         AutoRoute(page: TemplateEditorRoute.page, path: '/template-editor'),

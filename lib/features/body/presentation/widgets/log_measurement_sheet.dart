@@ -134,22 +134,24 @@ class _LogMeasurementSheetState extends State<_LogMeasurementSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppTextField(
+                    TextField(
                       controller: _value,
-                      label: 'Measurement',
-                      hint: '0',
                       autofocus: widget.existing == null,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
                       textCapitalization: TextCapitalization.none,
                       onChanged: (_) => setState(() {}),
-                      suffix: Padding(
-                        padding: const EdgeInsets.only(right: AppSpacing.md),
-                        child: Text(
-                          widget.type.unitSuffix(units),
-                          style: AppTypography.label
-                              .copyWith(color: c.textTertiary),
+                      decoration: InputDecoration(
+                        labelText: 'Measurement',
+                        hintText: '0',
+                        suffixIcon: Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.md),
+                          child: Text(
+                            widget.type.unitSuffix(units),
+                            style: context.text.semibold13
+                                .copyWith(color: c.textTertiary),
+                          ),
                         ),
                       ),
                     ),
@@ -157,24 +159,30 @@ class _LogMeasurementSheetState extends State<_LogMeasurementSheet> {
                     Text(
                       'Date',
                       style:
-                          AppTypography.label.copyWith(color: c.textSecondary),
+                          context.text.semibold13.copyWith(color: c.textSecondary),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     _DayPickerRow(day: _day, onTap: _pickDay),
                     const SizedBox(height: AppSpacing.lg),
-                    AppTextField(
+                    TextField(
                       controller: _note,
-                      label: 'Note (optional)',
-                      hint: 'e.g. morning, fasted',
-                      prefixIcon: HugeIcons.strokeRoundedNote,
                       maxLines: 2,
                       minLines: 1,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: const InputDecoration(
+                        labelText: 'Note (optional)',
+                        hintText: 'e.g. morning, fasted',
+                        prefixIcon: Icon(HugeIcons.strokeRoundedNote),
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
-                    AppButton(
-                      label: 'Save',
-                      icon: HugeIcons.strokeRoundedTick02,
-                      onPressed: _entered == null ? null : _save,
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: _entered == null ? null : _save,
+                        icon: const Icon(HugeIcons.strokeRoundedTick02),
+                        label: const Text('Save'),
+                      ),
                     ),
                   ],
                 ),
@@ -228,7 +236,7 @@ class _DayPickerRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   DateFormat.yMMMEd().format(day),
-                  style: AppTypography.bodyLg.copyWith(color: c.textPrimary),
+                  style: context.text.regular16.copyWith(color: c.textPrimary),
                 ),
               ),
               if (isToday)

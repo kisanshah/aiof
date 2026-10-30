@@ -35,7 +35,7 @@ Future<SetType?> showSetTypeSheet(BuildContext context, SetType current) {
                   alignment: Alignment.center,
                   child: Text(
                     type.badge ?? '#',
-                    style: AppTypography.label.copyWith(
+                    style: context.text.semibold13.copyWith(
                       color: type.color(c),
                       fontWeight: FontWeight.w800,
                     ),
@@ -43,7 +43,7 @@ Future<SetType?> showSetTypeSheet(BuildContext context, SetType current) {
                 ),
                 title: Text(
                   type.label,
-                  style: AppTypography.titleMd.copyWith(color: c.textPrimary),
+                  style: context.text.semibold16.copyWith(color: c.textPrimary),
                 ),
                 trailing: type == current
                     ? Icon(HugeIcons.strokeRoundedTick02, color: c.primary, size: 20)

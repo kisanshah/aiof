@@ -98,14 +98,12 @@ class _ExercisesPageState extends State<ExercisesPage> {
                             ? 'Try adjusting your search or filters.'
                             : 'Your catalog is empty.',
                         action: state.hasFilters
-                            ? AppButton(
-                                label: 'Clear filters',
-                                variant: AppButtonVariant.secondary,
-                                expand: false,
+                            ? ElevatedButton(
                                 onPressed: () {
                                   _search.clear();
                                   _cubit.clearFilters();
                                 },
+                                child: const Text('Clear filters'),
                               )
                             : null,
                       );
@@ -126,7 +124,7 @@ class _ExercisesPageState extends State<ExercisesPage> {
                             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                             child: Text(
                               '${items.length} exercise${items.length == 1 ? '' : 's'}',
-                              style: AppTypography.label.copyWith(color: c.textTertiary),
+                              style: context.text.semibold13.copyWith(color: c.textTertiary),
                             ),
                           );
                         }

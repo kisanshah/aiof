@@ -78,13 +78,19 @@ class _DetailBody extends StatelessWidget {
       ),
       physics: const BouncingScrollPhysics(),
       children: [
-        AppCard(
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: AppRadii.rLg,
+            border: Border.all(color: c.border),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 _day.format(entry.startedAt),
-                style: AppTypography.titleMd.copyWith(color: c.textPrimary),
+                style: context.text.semibold16.copyWith(color: c.textPrimary),
               ),
               const SizedBox(height: AppSpacing.xs),
               Row(
@@ -97,13 +103,13 @@ class _DetailBody extends StatelessWidget {
                         ? _clock.format(entry.startedAt)
                         : '${_clock.format(entry.startedAt)} – ${_clock.format(end)}',
                     style:
-                        AppTypography.bodySm.copyWith(color: c.textSecondary),
+                        context.text.regular13.copyWith(color: c.textSecondary),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Text(
                     '· ${Formatters.compactDuration(entry.duration)}',
                     style:
-                        AppTypography.bodySm.copyWith(color: c.textSecondary),
+                        context.text.regular13.copyWith(color: c.textSecondary),
                   ),
                   if (entry.status == SessionStatus.discarded) ...[
                     const Spacer(),
@@ -196,13 +202,13 @@ class _PersonalRecordBanner extends StatelessWidget {
                   names.length == 1
                       ? 'Personal record'
                       : '${names.length} personal records',
-                  style: AppTypography.label.copyWith(color: c.textPrimary),
+                  style: context.text.semibold13.copyWith(color: c.textPrimary),
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
                   names.join(' · '),
                   style:
-                      AppTypography.bodySm.copyWith(color: c.textSecondary),
+                      context.text.regular13.copyWith(color: c.textSecondary),
                 ),
               ],
             ),
@@ -224,8 +230,13 @@ class _ExerciseCard extends StatelessWidget {
     final units = context.units;
     final best = exercise.bestSet;
 
-    return AppCard(
+    return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: AppRadii.rLg,
+        border: Border.all(color: c.border),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -254,11 +265,11 @@ class _ExerciseCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style:
-                          AppTypography.titleMd.copyWith(color: c.textPrimary),
+                          context.text.semibold16.copyWith(color: c.textPrimary),
                     ),
                     Text(
                       '${exercise.primaryMuscle.label}  ·  ${exercise.equipment.label}',
-                      style: AppTypography.caption
+                      style: context.text.medium12
                           .copyWith(color: c.textSecondary),
                     ),
                   ],
@@ -281,13 +292,13 @@ class _ExerciseCard extends StatelessWidget {
             children: [
               Text(
                 '${exercise.completedSetCount}/${exercise.sets.length} sets',
-                style: AppTypography.caption.copyWith(color: c.textTertiary),
+                style: context.text.medium12.copyWith(color: c.textTertiary),
               ),
               if (best != null) ...[
                 const SizedBox(width: AppSpacing.sm),
                 Text(
                   '· Best ${Formatters.weightWithUnit(units, best.weightKg)} × ${best.reps ?? 0}',
-                  style: AppTypography.caption.copyWith(color: c.textTertiary),
+                  style: context.text.medium12.copyWith(color: c.textTertiary),
                 ),
               ],
               const Spacer(),
@@ -297,7 +308,7 @@ class _ExerciseCard extends StatelessWidget {
                   exercise.volumeKg,
                   decimals: 0,
                 ),
-                style: AppTypography.caption.copyWith(color: c.textSecondary),
+                style: context.text.medium12.copyWith(color: c.textSecondary),
               ),
             ],
           ),
@@ -346,7 +357,7 @@ class _SetRow extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               type.badge ?? '$position',
-              style: AppTypography.numericMd.copyWith(
+              style: context.text.numericMd.copyWith(
                 color: isWorking ? c.textSecondary : type.color(c),
                 fontWeight: FontWeight.w800,
               ),
@@ -356,7 +367,7 @@ class _SetRow extends StatelessWidget {
           Expanded(
             child: Text(
               '${Formatters.weightWithUnit(units, set.weightKg)}  ×  ${set.reps ?? 0}',
-              style: AppTypography.numericMd.copyWith(
+              style: context.text.numericMd.copyWith(
                 color: done ? c.textPrimary : c.textTertiary,
               ),
             ),
@@ -364,12 +375,12 @@ class _SetRow extends StatelessWidget {
           if (done)
             Text(
               Formatters.weightWithUnit(units, set.volumeKg, decimals: 0),
-              style: AppTypography.caption.copyWith(color: c.textTertiary),
+              style: context.text.medium12.copyWith(color: c.textTertiary),
             )
           else
             Text(
               'Skipped',
-              style: AppTypography.caption.copyWith(color: c.textTertiary),
+              style: context.text.medium12.copyWith(color: c.textTertiary),
             ),
         ],
       ),

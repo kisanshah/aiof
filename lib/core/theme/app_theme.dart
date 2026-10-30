@@ -5,20 +5,25 @@ import 'app_colors.dart';
 import 'app_motion.dart';
 import 'app_radii.dart';
 import 'app_spacing.dart';
-import 'app_typography.dart';
+import 'app_text_styles.dart';
 
 /// Builds the light and dark [ThemeData] from the shared [AppColors] tokens.
 ///
 /// Every Material component that can appear in the app is themed here, so a
 /// screen can drop in a stock `AlertDialog`, `Switch` or `TabBar` and get the
-/// app's language for free. Nothing below reads a literal colour — the palette
-/// is the only source of truth, which is what keeps light/dark at parity.
+/// app's language for free. Nothing below reads a literal colour or type size —
+/// [AppColors] and [AppTextStyles] are the only sources of truth, which is what
+/// keeps light/dark and typography at parity.
 abstract final class AppTheme {
   static ThemeData get light => _build(AppColors.lightColors, Brightness.light);
   static ThemeData get dark => _build(AppColors.darkColors, Brightness.dark);
 
+  /// The type scale for a palette, coloured with its primary text color.
+  static AppTextStyles _type(AppColors c) => AppTextStyles(color: c.textPrimary);
+
   static ThemeData _build(AppColors c, Brightness brightness) {
     final isDark = brightness == Brightness.dark;
+    final t = _type(c);
 
     final colorScheme =
         ColorScheme.fromSeed(seedColor: c.primary, brightness: brightness)
@@ -52,7 +57,7 @@ abstract final class AppTheme {
       inversePrimary: c.primarySoft,
     );
 
-    final textTheme = AppTypography.textTheme(c.textPrimary);
+    final textTheme = t.toTextTheme();
     final overlayStyle =
         isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
 
@@ -64,7 +69,7 @@ abstract final class AppTheme {
       canvasColor: c.background,
       textTheme: textTheme,
       primaryTextTheme: textTheme,
-      extensions: <ThemeExtension<dynamic>>[c],
+      extensions: <ThemeExtension<dynamic>>[c, t],
       splashFactory: InkRipple.splashFactory,
       splashColor: c.primary.withValues(alpha: 0.08),
       highlightColor: c.primary.withValues(alpha: 0.05),
@@ -135,7 +140,7 @@ abstract final class AppTheme {
       menuButtonTheme: MenuButtonThemeData(style: _menuButtonStyle(c)),
       menuBarTheme: MenuBarThemeData(style: _menuStyle(c)),
       dropdownMenuTheme: DropdownMenuThemeData(
-        textStyle: AppTypography.bodyMd.copyWith(color: c.textPrimary),
+        textStyle: t.regular14.copyWith(color: c.textPrimary),
         menuStyle: _menuStyle(c),
         inputDecorationTheme: _inputDecoration(c),
       ),
@@ -178,8 +183,8 @@ abstract final class AppTheme {
         elevation: 0,
         side: BorderSide(color: c.border),
         shape: const RoundedRectangleBorder(borderRadius: AppRadii.rXl),
-        headerTextStyle: AppTypography.bodyLg.copyWith(color: c.textPrimary),
-        headerHintStyle: AppTypography.bodyLg.copyWith(color: c.textTertiary),
+        headerTextStyle: t.regular16.copyWith(color: c.textPrimary),
+        headerHintStyle: t.regular16.copyWith(color: c.textTertiary),
       ),
 
       // ------------------------------------------------------------ toggles
@@ -200,7 +205,7 @@ abstract final class AppTheme {
       badgeTheme: BadgeThemeData(
         backgroundColor: c.primary,
         textColor: c.onPrimary,
-        textStyle: AppTypography.overline.copyWith(
+        textStyle: t.overline.copyWith(
           color: c.onPrimary,
           letterSpacing: 0,
         ),
@@ -215,8 +220,7 @@ abstract final class AppTheme {
         backgroundColor: c.primarySoft,
         surfaceTintColor: Colors.transparent,
         dividerColor: c.border,
-        contentTextStyle:
-            AppTypography.bodyMd.copyWith(color: c.onPrimarySoft),
+        contentTextStyle: t.regular14.copyWith(color: c.onPrimarySoft),
         elevation: 0,
         padding: const EdgeInsets.all(AppSpacing.lg),
         leadingPadding: const EdgeInsets.only(right: AppSpacing.md),
@@ -229,7 +233,7 @@ abstract final class AppTheme {
           vertical: AppSpacing.sm,
         ),
         margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        textStyle: AppTypography.caption.copyWith(color: c.background),
+        textStyle: t.medium12.copyWith(color: c.background),
         decoration: BoxDecoration(
           color: c.textPrimary,
           borderRadius: AppRadii.rSm,
@@ -243,11 +247,10 @@ abstract final class AppTheme {
         tileColor: Colors.transparent,
         selectedColor: c.primary,
         selectedTileColor: c.primarySoft,
-        titleTextStyle: AppTypography.titleMd.copyWith(color: c.textPrimary),
-        subtitleTextStyle:
-            AppTypography.bodySm.copyWith(color: c.textSecondary),
+        titleTextStyle: t.semibold16.copyWith(color: c.textPrimary),
+        subtitleTextStyle: t.regular13.copyWith(color: c.textSecondary),
         leadingAndTrailingTextStyle:
-            AppTypography.label.copyWith(color: c.textSecondary),
+            t.semibold13.copyWith(color: c.textSecondary),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.xs,
@@ -286,6 +289,7 @@ abstract final class AppTheme {
   // ===========================================================================
 
   static AppBarTheme _appBar(AppColors c, SystemUiOverlayStyle overlay) {
+    final t = _type(c);
     return AppBarTheme(
       backgroundColor: c.background,
       surfaceTintColor: Colors.transparent,
@@ -296,8 +300,8 @@ abstract final class AppTheme {
       toolbarHeight: 56,
       titleSpacing: AppSpacing.screen,
       foregroundColor: c.textPrimary,
-      titleTextStyle: AppTypography.headingLg.copyWith(color: c.textPrimary),
-      toolbarTextStyle: AppTypography.bodyMd.copyWith(color: c.textPrimary),
+      titleTextStyle: t.bold22.copyWith(color: c.textPrimary),
+      toolbarTextStyle: t.regular14.copyWith(color: c.textPrimary),
       iconTheme: IconThemeData(color: c.textPrimary, size: 22),
       actionsIconTheme: IconThemeData(color: c.textSecondary, size: 22),
       systemOverlayStyle: overlay.copyWith(
@@ -309,6 +313,7 @@ abstract final class AppTheme {
   }
 
   static BottomNavigationBarThemeData _bottomNav(AppColors c) {
+    final t = _type(c);
     return BottomNavigationBarThemeData(
       backgroundColor: c.surface,
       elevation: 0,
@@ -317,17 +322,18 @@ abstract final class AppTheme {
       unselectedItemColor: c.textTertiary,
       selectedIconTheme: IconThemeData(color: c.primary, size: 23),
       unselectedIconTheme: IconThemeData(color: c.textTertiary, size: 23),
-      selectedLabelStyle: AppTypography.caption.copyWith(
+      selectedLabelStyle: t.medium12.copyWith(
         fontSize: 10.5,
         fontWeight: FontWeight.w700,
       ),
-      unselectedLabelStyle: AppTypography.caption.copyWith(fontSize: 10.5),
+      unselectedLabelStyle: t.medium12.copyWith(fontSize: 10.5),
       showSelectedLabels: true,
       showUnselectedLabels: true,
     );
   }
 
   static NavigationBarThemeData _navigationBar(AppColors c) {
+    final t = _type(c);
     return NavigationBarThemeData(
       backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
@@ -348,7 +354,7 @@ abstract final class AppTheme {
         ),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => AppTypography.caption.copyWith(
+        (states) => t.medium12.copyWith(
           fontSize: 10.5,
           fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w700
@@ -362,6 +368,7 @@ abstract final class AppTheme {
   }
 
   static NavigationRailThemeData _navigationRail(AppColors c) {
+    final t = _type(c);
     return NavigationRailThemeData(
       backgroundColor: c.surface,
       elevation: 0,
@@ -369,18 +376,18 @@ abstract final class AppTheme {
       indicatorColor: c.primarySoft,
       selectedIconTheme: IconThemeData(color: c.primary, size: 23),
       unselectedIconTheme: IconThemeData(color: c.textTertiary, size: 23),
-      selectedLabelTextStyle: AppTypography.caption.copyWith(color: c.primary),
-      unselectedLabelTextStyle:
-          AppTypography.caption.copyWith(color: c.textTertiary),
+      selectedLabelTextStyle: t.medium12.copyWith(color: c.primary),
+      unselectedLabelTextStyle: t.medium12.copyWith(color: c.textTertiary),
     );
   }
 
   static TabBarThemeData _tabBar(AppColors c) {
+    final t = _type(c);
     return TabBarThemeData(
       labelColor: c.primary,
       unselectedLabelColor: c.textTertiary,
-      labelStyle: AppTypography.label.copyWith(fontWeight: FontWeight.w700),
-      unselectedLabelStyle: AppTypography.label,
+      labelStyle: t.semibold13.copyWith(fontWeight: FontWeight.w700),
+      unselectedLabelStyle: t.semibold13,
       indicatorColor: c.primary,
       indicatorSize: TabBarIndicatorSize.label,
       dividerColor: c.border,
@@ -399,9 +406,9 @@ abstract final class AppTheme {
   static const EdgeInsets _buttonPadding =
       EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md);
 
-  static TextStyle get _buttonLabel => AppTypography.titleMd.copyWith(
-        fontSize: 15.5,
-        fontWeight: FontWeight.w700,
+  static TextStyle _buttonLabel(AppColors c) => _type(c).custom(
+        size: 15.5,
+        weight: 700,
         letterSpacing: 0.1,
       );
 
@@ -409,7 +416,7 @@ abstract final class AppTheme {
     return ButtonStyle(
       minimumSize: const WidgetStatePropertyAll(_buttonMinSize),
       padding: const WidgetStatePropertyAll(_buttonPadding),
-      textStyle: WidgetStatePropertyAll(_buttonLabel),
+      textStyle: WidgetStatePropertyAll(_buttonLabel(c)),
       shape: const WidgetStatePropertyAll(
         RoundedRectangleBorder(borderRadius: AppRadii.rMd),
       ),
@@ -523,6 +530,7 @@ abstract final class AppTheme {
 
   /// Segmented controls read as a sunken track with a raised selected pill.
   static ButtonStyle _segmentedStyle(AppColors c) {
+    final t = _type(c);
     return ButtonStyle(
       backgroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
@@ -534,7 +542,7 @@ abstract final class AppTheme {
             ? c.textPrimary
             : c.textSecondary,
       ),
-      textStyle: WidgetStatePropertyAll(AppTypography.label),
+      textStyle: WidgetStatePropertyAll(t.semibold13),
       side: const WidgetStatePropertyAll(BorderSide.none),
       shape: const WidgetStatePropertyAll(
         RoundedRectangleBorder(borderRadius: AppRadii.rSm),
@@ -550,6 +558,7 @@ abstract final class AppTheme {
   }
 
   static ToggleButtonsThemeData _toggleButtons(AppColors c) {
+    final t = _type(c);
     return ToggleButtonsThemeData(
       borderRadius: AppRadii.rMd,
       borderColor: c.border,
@@ -561,12 +570,13 @@ abstract final class AppTheme {
       fillColor: c.primary,
       splashColor: c.primary.withValues(alpha: 0.12),
       highlightColor: c.primary.withValues(alpha: 0.06),
-      textStyle: AppTypography.label,
+      textStyle: t.semibold13,
       constraints: const BoxConstraints(minHeight: 40, minWidth: 64),
     );
   }
 
   static FloatingActionButtonThemeData _fab(AppColors c) {
+    final t = _type(c);
     return FloatingActionButtonThemeData(
       backgroundColor: c.primary,
       foregroundColor: c.onPrimary,
@@ -582,7 +592,7 @@ abstract final class AppTheme {
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.rLg),
       extendedPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       extendedIconLabelSpacing: AppSpacing.sm,
-      extendedTextStyle: AppTypography.titleMd.copyWith(
+      extendedTextStyle: t.semibold16.copyWith(
         fontWeight: FontWeight.w700,
         color: c.onPrimary,
       ),
@@ -615,6 +625,7 @@ abstract final class AppTheme {
   }
 
   static DialogThemeData _dialog(AppColors c) {
+    final t = _type(c);
     return DialogThemeData(
       backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
@@ -633,8 +644,8 @@ abstract final class AppTheme {
         AppSpacing.md,
         AppSpacing.md,
       ),
-      titleTextStyle: AppTypography.headingMd.copyWith(color: c.textPrimary),
-      contentTextStyle: AppTypography.bodyMd.copyWith(color: c.textSecondary),
+      titleTextStyle: t.bold18.copyWith(color: c.textPrimary),
+      contentTextStyle: t.regular14.copyWith(color: c.textSecondary),
       shape: RoundedRectangleBorder(
         borderRadius: AppRadii.rXl,
         side: BorderSide(color: c.border),
@@ -643,6 +654,7 @@ abstract final class AppTheme {
   }
 
   static PopupMenuThemeData _popupMenu(AppColors c) {
+    final t = _type(c);
     return PopupMenuThemeData(
       color: c.surfaceElevated,
       surfaceTintColor: Colors.transparent,
@@ -650,9 +662,9 @@ abstract final class AppTheme {
       elevation: 8,
       iconColor: c.textSecondary,
       iconSize: 20,
-      textStyle: AppTypography.bodyMd.copyWith(color: c.textPrimary),
+      textStyle: t.regular14.copyWith(color: c.textPrimary),
       labelTextStyle:
-          WidgetStatePropertyAll(AppTypography.bodyMd.copyWith(color: c.textPrimary)),
+          WidgetStatePropertyAll(t.regular14.copyWith(color: c.textPrimary)),
       position: PopupMenuPosition.under,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadii.rLg,
@@ -680,12 +692,13 @@ abstract final class AppTheme {
   }
 
   static ButtonStyle _menuButtonStyle(AppColors c) {
+    final t = _type(c);
     return ButtonStyle(
       backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
       foregroundColor: WidgetStatePropertyAll(c.textPrimary),
       iconColor: WidgetStatePropertyAll(c.textSecondary),
       overlayColor: WidgetStatePropertyAll(c.primary.withValues(alpha: 0.08)),
-      textStyle: WidgetStatePropertyAll(AppTypography.bodyMd),
+      textStyle: WidgetStatePropertyAll(t.regular14),
       padding: const WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       ),
@@ -701,6 +714,7 @@ abstract final class AppTheme {
   // ===========================================================================
 
   static InputDecorationTheme _inputDecoration(AppColors c) {
+    final t = _type(c);
     OutlineInputBorder border(Color color, [double width = 1]) {
       return OutlineInputBorder(
         borderRadius: AppRadii.rMd,
@@ -716,14 +730,14 @@ abstract final class AppTheme {
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
       ),
-      hintStyle: AppTypography.bodyMd.copyWith(color: c.textTertiary),
-      labelStyle: AppTypography.bodyMd.copyWith(color: c.textSecondary),
-      floatingLabelStyle: AppTypography.label.copyWith(color: c.primary),
-      helperStyle: AppTypography.caption.copyWith(color: c.textTertiary),
-      errorStyle: AppTypography.caption.copyWith(color: c.danger),
-      counterStyle: AppTypography.caption.copyWith(color: c.textTertiary),
-      prefixStyle: AppTypography.bodyMd.copyWith(color: c.textSecondary),
-      suffixStyle: AppTypography.bodyMd.copyWith(color: c.textSecondary),
+      hintStyle: t.regular14.copyWith(color: c.textTertiary),
+      labelStyle: t.regular14.copyWith(color: c.textSecondary),
+      floatingLabelStyle: t.semibold13.copyWith(color: c.primary),
+      helperStyle: t.medium12.copyWith(color: c.textTertiary),
+      errorStyle: t.medium12.copyWith(color: c.danger),
+      counterStyle: t.medium12.copyWith(color: c.textTertiary),
+      prefixStyle: t.regular14.copyWith(color: c.textSecondary),
+      suffixStyle: t.regular14.copyWith(color: c.textSecondary),
       prefixIconColor: c.textTertiary,
       suffixIconColor: c.textTertiary,
       iconColor: c.textTertiary,
@@ -740,6 +754,7 @@ abstract final class AppTheme {
   }
 
   static SearchBarThemeData _searchBar(AppColors c) {
+    final t = _type(c);
     return SearchBarThemeData(
       backgroundColor: WidgetStatePropertyAll(c.surfaceSunken),
       surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -754,10 +769,10 @@ abstract final class AppTheme {
         EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       ),
       textStyle: WidgetStatePropertyAll(
-        AppTypography.bodyMd.copyWith(color: c.textPrimary),
+        t.regular14.copyWith(color: c.textPrimary),
       ),
       hintStyle: WidgetStatePropertyAll(
-        AppTypography.bodyMd.copyWith(color: c.textTertiary),
+        t.regular14.copyWith(color: c.textTertiary),
       ),
       constraints: const BoxConstraints(minHeight: 46),
     );
@@ -829,6 +844,7 @@ abstract final class AppTheme {
   }
 
   static SliderThemeData _slider(AppColors c) {
+    final t = _type(c);
     return SliderThemeData(
       activeTrackColor: c.primary,
       inactiveTrackColor: c.surfaceSunken,
@@ -842,12 +858,12 @@ abstract final class AppTheme {
       thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
       overlayShape: const RoundSliderOverlayShape(overlayRadius: 20),
       showValueIndicator: ShowValueIndicator.onlyForDiscrete,
-      valueIndicatorTextStyle:
-          AppTypography.caption.copyWith(color: c.background),
+      valueIndicatorTextStyle: t.medium12.copyWith(color: c.background),
     );
   }
 
   static ChipThemeData _chip(AppColors c) {
+    final t = _type(c);
     return ChipThemeData(
       backgroundColor: c.surface,
       selectedColor: c.primary,
@@ -860,8 +876,8 @@ abstract final class AppTheme {
       showCheckmark: false,
       elevation: 0,
       pressElevation: 0,
-      labelStyle: AppTypography.label.copyWith(color: c.textSecondary),
-      secondaryLabelStyle: AppTypography.label.copyWith(color: c.onPrimary),
+      labelStyle: t.semibold13.copyWith(color: c.textSecondary),
+      secondaryLabelStyle: t.semibold13.copyWith(color: c.onPrimary),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm,
@@ -882,12 +898,13 @@ abstract final class AppTheme {
   // ===========================================================================
 
   static SnackBarThemeData _snackBar(AppColors c) {
+    final t = _type(c);
     return SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: c.textPrimary,
       actionTextColor: c.primarySoft,
       disabledActionTextColor: c.textTertiary,
-      contentTextStyle: AppTypography.bodyMd.copyWith(color: c.background),
+      contentTextStyle: t.regular14.copyWith(color: c.background),
       closeIconColor: c.background,
       elevation: 6,
       insetPadding: const EdgeInsets.all(AppSpacing.lg),
@@ -900,6 +917,7 @@ abstract final class AppTheme {
   // ===========================================================================
 
   static DatePickerThemeData _datePicker(AppColors c) {
+    final t = _type(c);
     return DatePickerThemeData(
       backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
@@ -907,12 +925,11 @@ abstract final class AppTheme {
       elevation: 0,
       headerBackgroundColor: c.surface,
       headerForegroundColor: c.textPrimary,
-      headerHeadlineStyle:
-          AppTypography.headingLg.copyWith(color: c.textPrimary),
-      headerHelpStyle: AppTypography.label.copyWith(color: c.textSecondary),
-      weekdayStyle: AppTypography.caption.copyWith(color: c.textTertiary),
-      dayStyle: AppTypography.bodyMd,
-      yearStyle: AppTypography.bodyMd,
+      headerHeadlineStyle: t.bold22.copyWith(color: c.textPrimary),
+      headerHelpStyle: t.semibold13.copyWith(color: c.textSecondary),
+      weekdayStyle: t.medium12.copyWith(color: c.textTertiary),
+      dayStyle: t.regular14,
+      yearStyle: t.regular14,
       dividerColor: c.border,
       rangeSelectionBackgroundColor: c.primarySoft,
       todayBorder: BorderSide(color: c.primary, width: 1.4),
@@ -954,17 +971,18 @@ abstract final class AppTheme {
   }
 
   static TimePickerThemeData _timePicker(AppColors c) {
+    final t = _type(c);
     return TimePickerThemeData(
       backgroundColor: c.surface,
       elevation: 0,
       padding: const EdgeInsets.all(AppSpacing.xl),
-      helpTextStyle: AppTypography.label.copyWith(color: c.textSecondary),
+      helpTextStyle: t.semibold13.copyWith(color: c.textSecondary),
       dialBackgroundColor: c.surfaceSunken,
       dialHandColor: c.primary,
       dialTextColor: c.textPrimary,
       hourMinuteColor: c.surfaceSunken,
       hourMinuteTextColor: c.textPrimary,
-      hourMinuteTextStyle: AppTypography.numericXl.copyWith(fontSize: 36),
+      hourMinuteTextStyle: t.numericXl.copyWith(fontSize: 36),
       hourMinuteShape: const RoundedRectangleBorder(
         borderRadius: AppRadii.rMd,
       ),

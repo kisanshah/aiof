@@ -258,7 +258,7 @@ class SvgBodyView extends StatelessWidget {
         ),
         if (caption != null) ...[
           const SizedBox(height: AppSpacing.sm),
-          Text(caption!, style: AppTypography.overline.copyWith(color: c.textTertiary)),
+          Text(caption!, style: context.text.overline.copyWith(color: c.textTertiary)),
         ],
       ],
     );

@@ -61,7 +61,7 @@ class _MuscleHeatmapState extends State<MuscleHeatmap> {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text('No sets logged for these muscles yet.',
-                        style: AppTypography.bodyMd.copyWith(color: c.textTertiary)),
+                        style: context.text.regular14.copyWith(color: c.textTertiary)),
                   ),
                 )
               else
@@ -87,11 +87,11 @@ class _MuscleHeatmapState extends State<MuscleHeatmap> {
                               const SizedBox(width: AppSpacing.md),
                               Expanded(
                                 child: Text(contrib.exerciseName,
-                                    style: AppTypography.bodyMd
+                                    style: context.text.regular14
                                         .copyWith(color: c.textPrimary)),
                               ),
                               Text('${_fmtSets(contrib.sets)} sets',
-                                  style: AppTypography.label
+                                  style: context.text.semibold13
                                       .copyWith(color: c.textSecondary)),
                             ],
                           ),
@@ -161,7 +161,7 @@ class _HeatLegend extends StatelessWidget {
               decoration: BoxDecoration(color: color, borderRadius: AppRadii.rSm),
             ),
             const SizedBox(width: 5),
-            Text(label, style: AppTypography.caption.copyWith(color: c.textTertiary)),
+            Text(label, style: context.text.medium12.copyWith(color: c.textTertiary)),
           ],
         );
     return Wrap(

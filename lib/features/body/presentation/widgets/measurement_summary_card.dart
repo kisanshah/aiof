@@ -29,19 +29,27 @@ class MeasurementSummaryCard extends StatelessWidget {
     final type = series.type;
     final latest = series.latest;
 
-    return AppCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      color: selected ? c.primarySoft : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
+    return Material(
+      color: selected ? c.primarySoft : c.surface,
+      borderRadius: AppRadii.rLg,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadii.rLg,
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            borderRadius: AppRadii.rLg,
+            border: Border.all(color: c.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
           Text(
             type.label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.caption.copyWith(color: c.textSecondary),
+            style: context.text.medium12.copyWith(color: c.textSecondary),
           ),
           const SizedBox(height: AppSpacing.sm),
           FittedBox(
@@ -58,19 +66,21 @@ class MeasurementSummaryCard extends StatelessWidget {
                       : Formatters.decimal(
                           type.toDisplay(units, latest.valueMetric),
                         ),
-                  style: AppTypography.numericLg.copyWith(color: c.textPrimary),
+                  style: context.text.numericLg.copyWith(color: c.textPrimary),
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
                   type.unitSuffix(units),
-                  style: AppTypography.label.copyWith(color: c.textTertiary),
+                  style: context.text.semibold13.copyWith(color: c.textTertiary),
                 ),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
           _DeltaChip(type: type, deltaMetric: series.delta, units: units),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

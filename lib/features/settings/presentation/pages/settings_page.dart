@@ -71,10 +71,20 @@ class _ProfileCard extends StatelessWidget {
       if (settings.gender != null) settings.gender!.label,
     ];
 
-    return AppCard(
-      onTap: () => showProfileSheet(context),
-      child: Row(
-        children: [
+    return Material(
+      color: c.surface,
+      borderRadius: AppRadii.rLg,
+      child: InkWell(
+        onTap: () => showProfileSheet(context),
+        borderRadius: AppRadii.rLg,
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            borderRadius: AppRadii.rLg,
+            border: Border.all(color: c.border),
+          ),
+          child: Row(
+            children: [
           Container(
             width: 52,
             height: 52,
@@ -97,12 +107,12 @@ class _ProfileCard extends StatelessWidget {
                   settings.displayName?.isNotEmpty == true
                       ? settings.displayName!
                       : 'Set up your profile',
-                  style: AppTypography.headingMd.copyWith(color: c.textPrimary),
+                  style: context.text.bold18.copyWith(color: c.textPrimary),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   details.isEmpty ? 'Height, age and sex' : details.join(' · '),
-                  style: AppTypography.bodySm.copyWith(color: c.textSecondary),
+                  style: context.text.regular13.copyWith(color: c.textSecondary),
                 ),
               ],
             ),
@@ -112,7 +122,9 @@ class _ProfileCard extends StatelessWidget {
             size: 18,
             color: c.textTertiary,
           ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

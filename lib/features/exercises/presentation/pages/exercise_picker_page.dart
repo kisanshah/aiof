@@ -133,11 +133,15 @@ class _ExercisePickerPageState extends State<ExercisePickerPage> {
                   color: c.surface,
                   border: Border(top: BorderSide(color: c.border)),
                 ),
-                child: AppButton(
-                  label: 'Add ${_selected.length} '
-                      'exercise${_selected.length == 1 ? '' : 's'}',
-                  icon: HugeIcons.strokeRoundedAdd01,
-                  onPressed: () => context.router.maybePop(_selected.toList()),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () =>
+                        context.router.maybePop(_selected.toList()),
+                    icon: const Icon(HugeIcons.strokeRoundedAdd01),
+                    label: Text('Add ${_selected.length} '
+                        'exercise${_selected.length == 1 ? '' : 's'}'),
+                  ),
                 ),
               ),
       ),

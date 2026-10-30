@@ -200,12 +200,12 @@ class _SummaryTile extends StatelessWidget {
             const SizedBox(height: 6),
             FittedBox(
               child: Text(value,
-                  style: AppTypography.numericLg.copyWith(color: c.textPrimary)),
+                  style: context.text.numericLg.copyWith(color: c.textPrimary)),
             ),
             const SizedBox(height: 2),
             Text(label,
                 textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(color: c.textTertiary)),
+                style: context.text.medium12.copyWith(color: c.textTertiary)),
           ],
         ),
       ),
@@ -221,10 +221,16 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child: AppCard(
+      child: Container(
         padding: const EdgeInsets.all(AppSpacing.lg),
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: AppRadii.rLg,
+          border: Border.all(color: c.border),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -256,7 +262,7 @@ class _EmptyHint extends StatelessWidget {
           Expanded(
             child: Text(
               'Complete a workout to start filling in your stats.',
-              style: AppTypography.bodySm.copyWith(color: c.onPrimarySoft),
+              style: context.text.regular13.copyWith(color: c.onPrimarySoft),
             ),
           ),
         ],
