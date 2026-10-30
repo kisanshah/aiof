@@ -17,6 +17,11 @@ class Exercises extends Table {
   BoolColumn get isCustom => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
 
+  /// How this exercise is measured — fixed by the exercise itself (weight+reps
+  /// for weighted lifts, reps-only for bodyweight, timed for holds like planks).
+  TextColumn get tracking =>
+      textEnum<TrackingType>().withDefault(const Constant('weightReps'))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

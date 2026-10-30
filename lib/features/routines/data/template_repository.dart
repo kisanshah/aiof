@@ -52,7 +52,8 @@ class TemplateRepository {
         TemplateExerciseDraft(
           id: te.id,
           exercise: master,
-          tracking: te.tracking,
+          // Tracking follows the catalog exercise (auto, not per-routine).
+          tracking: master.tracking,
           notes: te.notes,
           sets: sets
               .map((s) => TemplateSetDraft(

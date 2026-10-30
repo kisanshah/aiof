@@ -6,6 +6,7 @@ import 'package:hugeicons/hugeicons.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/settings/settings.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/utils/duration_input.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/active_models.dart';
 
@@ -54,8 +55,11 @@ class _LiveSetRowState extends State<LiveSetRow> {
   late final TextEditingController _weight = TextEditingController();
   late final TextEditingController _reps =
       TextEditingController(text: widget.set.actualReps?.toString() ?? '');
-  late final TextEditingController _seconds =
-      TextEditingController(text: widget.set.actualSeconds?.toString() ?? '');
+  late final TextEditingController _seconds = TextEditingController(
+    text: widget.set.actualSeconds == null
+        ? ''
+        : formatMmSs(widget.set.actualSeconds!),
+  );
   late bool _wasCompleted = widget.set.isCompleted;
 
   @override
@@ -77,7 +81,7 @@ class _LiveSetRowState extends State<LiveSetRow> {
         _reps.text = widget.set.actualReps.toString();
       }
       if (_seconds.text.isEmpty && widget.set.actualSeconds != null) {
-        _seconds.text = widget.set.actualSeconds.toString();
+        _seconds.text = formatMmSs(widget.set.actualSeconds!);
       }
     }
     _wasCompleted = widget.set.isCompleted;
@@ -123,10 +127,11 @@ class _LiveSetRowState extends State<LiveSetRow> {
       if (tracking.isTimed)
         _GhostField(
           controller: _seconds,
-          ghost: set.targetSeconds?.toString() ?? '',
+          ghost: set.targetSeconds == null ? '' : formatMmSs(set.targetSeconds!),
           decimal: false,
           done: done,
-          onChanged: (v) => widget.onSeconds(int.tryParse(v)),
+          formatters: const [MmSsInputFormatter()],
+          onChanged: (v) => widget.onSeconds(parseMmSs(v)),
         ),
     ];
 
@@ -182,6 +187,9 @@ class _LiveSetRowState extends State<LiveSetRow> {
           const SizedBox(width: AppSpacing.sm),
           _CompleteButton(
             done: done,
+            // Empty sets can't be completed — the plan or a typed value is
+            // required first.
+            enabled: done || set.isLoggable(tracking),
             onTap: widget.onToggleComplete,
             onLongPress: widget.onDelete,
           ),
@@ -198,6 +206,7 @@ class _GhostField extends StatelessWidget {
     required this.decimal,
     required this.done,
     required this.onChanged,
+    this.formatters,
   });
 
   final TextEditingController controller;
@@ -205,6 +214,7 @@ class _GhostField extends StatelessWidget {
   final bool decimal;
   final bool done;
   final ValueChanged<String> onChanged;
+  final List<TextInputFormatter>? formatters;
 
   @override
   Widget build(BuildContext context) {
@@ -215,11 +225,12 @@ class _GhostField extends StatelessWidget {
       keyboardType: TextInputType.numberWithOptions(decimal: decimal),
       textAlign: TextAlign.center,
       style: context.text.numericMd.copyWith(color: c.textPrimary),
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(
-          decimal ? RegExp(r'[0-9.]') : RegExp(r'[0-9]'),
-        ),
-      ],
+      inputFormatters: formatters ??
+          [
+            FilteringTextInputFormatter.allow(
+              decimal ? RegExp(r'[0-9.]') : RegExp(r'[0-9]'),
+            ),
+          ],
       decoration: InputDecoration(
         hintText: ghost.isEmpty ? '—' : ghost,
         hintStyle: context.text.numericMd.copyWith(color: c.textTertiary),
@@ -247,11 +258,13 @@ class _GhostField extends StatelessWidget {
 class _CompleteButton extends StatelessWidget {
   const _CompleteButton({
     required this.done,
+    required this.enabled,
     required this.onTap,
     required this.onLongPress,
   });
 
   final bool done;
+  final bool enabled;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
@@ -259,21 +272,35 @@ class _CompleteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return GestureDetector(
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
       onLongPress: onLongPress,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: done ? c.success : c.surfaceSunken,
+          color: done
+              ? c.success
+              : enabled
+                  ? c.surfaceSunken
+                  : c.surfaceSunken.withValues(alpha: 0.5),
           borderRadius: AppRadii.rSm,
-          border: Border.all(color: done ? c.success : c.borderStrong),
+          border: Border.all(
+            color: done
+                ? c.success
+                : enabled
+                    ? c.borderStrong
+                    : c.border,
+          ),
         ),
         child: Icon(
           HugeIcons.strokeRoundedTick02,
           size: 20,
-          color: done ? Colors.white : c.textTertiary,
+          color: done
+              ? Colors.white
+              : enabled
+                  ? c.textTertiary
+                  : c.textTertiary.withValues(alpha: 0.4),
         ),
       ),
     );

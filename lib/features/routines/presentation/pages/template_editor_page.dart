@@ -184,8 +184,6 @@ class _TemplateEditorPageState extends State<TemplateEditorPage> {
                                       _cubit.removeExercise(draft.exercises[i].id),
                                   onAddSet: () =>
                                       _cubit.addSet(draft.exercises[i].id),
-                                  onTracking: (type) => _cubit
-                                      .setTracking(draft.exercises[i].id, type),
                                   onSetType: (setId, type) => _cubit
                                       .updateSetType(draft.exercises[i].id, setId, type),
                                   onReps: (setId, reps) => _cubit

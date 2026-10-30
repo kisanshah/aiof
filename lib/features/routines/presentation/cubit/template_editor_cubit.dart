@@ -51,24 +51,12 @@ class TemplateEditorCubit extends Cubit<TemplateEditorState> {
         TemplateExerciseDraft(
           id: _repository.newId(),
           exercise: exercise,
-          tracking: TrackingType.defaultFor(exercise.equipment),
+          // Tracking mode is a property of the exercise itself (catalog).
+          tracking: exercise.tracking,
           // Start with a single set; "Add set" duplicates it.
           sets: [TemplateSetDraft(id: _repository.newId())],
         ),
       );
-    }
-    _touch();
-  }
-
-  /// Switches how an exercise is measured, clearing values that no longer apply.
-  void setTracking(String exerciseDraftId, TrackingType type) {
-    final exercise = _findExercise(exerciseDraftId);
-    if (exercise == null || exercise.tracking == type) return;
-    exercise.tracking = type;
-    for (final s in exercise.sets) {
-      if (!type.hasWeight) s.targetWeight = null;
-      if (!type.hasReps) s.targetReps = null;
-      if (!type.isTimed) s.targetSeconds = null;
     }
     _touch();
   }

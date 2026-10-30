@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../enums/enums.dart';
 import '../app_database.dart';
 import '../daos/exercise_dao.dart';
 import '../daos/food_dao.dart';
@@ -45,6 +46,12 @@ class DatabaseSeeder {
       createdAt: 0,
       prepInstructions: Value(s.prep),
       isCustom: const Value(false),
+      tracking: Value(
+        s.tracking ??
+            (s.equipment == Equipment.bodyweight
+                ? TrackingType.repsOnly
+                : TrackingType.weightReps),
+      ),
     );
   }
 

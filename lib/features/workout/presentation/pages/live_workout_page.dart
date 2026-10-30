@@ -251,7 +251,8 @@ class _ActionBar extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.md),
                 FilledButton.icon(
-                  onPressed: onComplete,
+                  onPressed:
+                      current.isLoggable(exercise.tracking) ? onComplete : null,
                   icon: const Icon(HugeIcons.strokeRoundedTick02, size: 20),
                   label: const Text('Complete'),
                 ),

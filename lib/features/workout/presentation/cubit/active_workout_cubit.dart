@@ -182,12 +182,16 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
 
   // ── Set edits ───────────────────────────────────────────────────────────
   void toggleSetComplete(String exerciseId, String setId) {
-    final set = _findSet(exerciseId, setId);
+    final exercise = _findExercise(exerciseId);
+    if (exercise == null) return;
+    final set = _setIn(exercise, setId);
     if (set == null) return;
     if (set.isCompleted) {
       set.isCompleted = false;
       set.completedAt = null;
     } else {
+      // Validation: don't complete a set with no inputs for its tracking mode.
+      if (!set.isLoggable(exercise.tracking)) return;
       _markComplete(set);
     }
     _touch();
@@ -196,8 +200,11 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   /// Completes the current set (the first incomplete one) and lets the pointer
   /// advance to the next — driven by the bottom-bar "Complete set" button.
   void completeCurrentSet() {
-    final set = state.session?.currentSet;
-    if (set == null) return;
+    final session = state.session;
+    final exercise = session?.currentExercise;
+    final set = session?.currentSet;
+    if (exercise == null || set == null) return;
+    if (!set.isLoggable(exercise.tracking)) return;
     _markComplete(set);
     _touch();
   }
@@ -250,9 +257,11 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
       ActiveSet(
         id: _uuid.v4(),
         setType: last?.setType ?? SetType.working,
-        targetReps: last?.targetReps,
-        targetWeight: last?.targetWeight,
-        targetSeconds: last?.targetSeconds,
+        // Carry the previous set's values forward as the new target (ghost),
+        // preferring what was actually logged over the original plan.
+        targetReps: last?.effectiveReps,
+        targetWeight: last?.effectiveWeight,
+        targetSeconds: last?.effectiveSeconds,
       ),
     );
     _touch();
@@ -276,7 +285,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
           primaryMuscle: e.primaryMuscle,
           secondaryMuscles: e.secondaryMuscles,
           equipment: e.equipment,
-          tracking: TrackingType.defaultFor(e.equipment),
+          tracking: e.tracking,
           sets: [ActiveSet(id: _uuid.v4())],
         ),
       );
@@ -307,7 +316,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     exercise.primaryMuscle = replacement.primaryMuscle;
     exercise.secondaryMuscles = replacement.secondaryMuscles;
     exercise.equipment = replacement.equipment;
-    exercise.tracking = TrackingType.defaultFor(replacement.equipment);
+    exercise.tracking = replacement.tracking;
     _touch();
   }
 
@@ -361,6 +370,10 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   ActiveSet? _findSet(String exerciseId, String setId) {
     final exercise = _findExercise(exerciseId);
     if (exercise == null) return null;
+    return _setIn(exercise, setId);
+  }
+
+  ActiveSet? _setIn(ActiveExercise exercise, String setId) {
     for (final s in exercise.sets) {
       if (s.id == setId) return s;
     }

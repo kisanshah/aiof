@@ -25,6 +25,7 @@ class _CustomExercisePageState extends State<CustomExercisePage> {
 
   Muscle? _muscle;
   Equipment _equipment = Equipment.barbell;
+  TrackingType _tracking = TrackingType.weightReps;
   bool _saving = false;
 
   bool get _valid => _nameController.text.trim().isNotEmpty && _muscle != null;
@@ -43,6 +44,7 @@ class _CustomExercisePageState extends State<CustomExercisePage> {
       name: _nameController.text,
       primaryMuscle: _muscle!,
       equipment: _equipment,
+      tracking: _tracking,
       notes: _notesController.text,
     );
     if (!mounted) return;
@@ -140,6 +142,23 @@ class _CustomExercisePageState extends State<CustomExercisePage> {
                           selected: _equipment == eq,
                           onSelected: (_) =>
                               setState(() => _equipment = eq),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text('Tracking',
+                      style: context.text.semibold13
+                          .copyWith(color: c.textSecondary)),
+                  const SizedBox(height: AppSpacing.md),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      for (final t in TrackingType.values)
+                        ChoiceChip(
+                          label: Text(t.label),
+                          selected: _tracking == t,
+                          onSelected: (_) => setState(() => _tracking = t),
                         ),
                     ],
                   ),

@@ -13,6 +13,7 @@ class SeedExercise {
     required this.prep,
     required this.steps,
     required this.tips,
+    this.tracking,
   });
 
   final String name;
@@ -23,6 +24,11 @@ class SeedExercise {
   final String prep;
   final List<String> steps;
   final List<String> tips;
+
+  /// How the exercise is measured. When null the seeder infers it from the
+  /// equipment (bodyweight → reps-only, otherwise weight+reps); set it
+  /// explicitly for holds that are timed (e.g. Plank).
+  final TrackingType? tracking;
 }
 
 /// Curated ~55-exercise starter library spanning every muscle group and
@@ -833,6 +839,7 @@ const List<SeedExercise> kSeedExercises = [
     primary: Muscle.abs,
     category: MuscleCategory.core,
     equipment: Equipment.bodyweight,
+    tracking: TrackingType.timed,
     secondary: [Muscle.obliques],
     prep: 'Rest on your forearms and toes with elbows under the shoulders, body in a straight line.',
     steps: [

@@ -18,7 +18,6 @@ class EditorExerciseCard extends StatefulWidget {
     required this.exercise,
     required this.onRemove,
     required this.onAddSet,
-    required this.onTracking,
     required this.onSetType,
     required this.onReps,
     required this.onWeight,
@@ -30,7 +29,6 @@ class EditorExerciseCard extends StatefulWidget {
   final TemplateExerciseDraft exercise;
   final VoidCallback onRemove;
   final VoidCallback onAddSet;
-  final ValueChanged<TrackingType> onTracking;
   final void Function(String setId, SetType type) onSetType;
   final void Function(String setId, int? reps) onReps;
   final void Function(String setId, double? weight) onWeight;
@@ -131,17 +129,6 @@ class _EditorExerciseCardState extends State<EditorExerciseCard> {
           ),
           if (_expanded) ...[
             const SizedBox(height: AppSpacing.md),
-            AppSegmentedControl<TrackingType>(
-              value: tracking,
-              onChanged: widget.onTracking,
-              segments: const [
-                AppSegment(
-                    value: TrackingType.weightReps, label: 'Weight & reps'),
-                AppSegment(value: TrackingType.repsOnly, label: 'Reps'),
-                AppSegment(value: TrackingType.timed, label: 'Time'),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
             _ColumnLabels(tracking: tracking),
             const SizedBox(height: AppSpacing.sm),
             for (var i = 0; i < exercise.sets.length; i++)
@@ -179,7 +166,7 @@ class _ColumnLabels extends StatelessWidget {
     final valueLabels = <String>[
       if (tracking.hasWeight) context.units.weightUnit.toUpperCase(),
       if (tracking.hasReps) 'REPS',
-      if (tracking.isTimed) 'TIME (S)',
+      if (tracking.isTimed) 'TIME',
     ];
     return Row(
       children: [

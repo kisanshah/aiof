@@ -53,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -84,6 +84,24 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(templateSets, templateSets.targetSeconds);
             await m.addColumn(sessionSets, sessionSets.targetSeconds);
             await m.addColumn(sessionSets, sessionSets.actualSeconds);
+          }
+          if (from < 8) {
+            // Catalog-level tracking mode. Guarded because an earlier dev build
+            // of v7 may or may not have already added this column.
+            try {
+              await m.addColumn(exercises, exercises.tracking);
+            } catch (_) {
+              // Column already present — nothing to do.
+            }
+            // Backfill sensible modes for rows seeded before the column existed,
+            // mirroring the seeder (bodyweight → reps-only, Plank → timed).
+            await customStatement(
+              "UPDATE exercises SET tracking = 'repsOnly' "
+              "WHERE equipment = 'bodyweight' AND tracking = 'weightReps'",
+            );
+            await customStatement(
+              "UPDATE exercises SET tracking = 'timed' WHERE name = 'Plank'",
+            );
           }
         },
         beforeOpen: (details) async {

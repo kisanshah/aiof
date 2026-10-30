@@ -34,6 +34,15 @@ class ActiveSet {
 
   double get volume =>
       isCompleted ? (effectiveWeight ?? 0) * (effectiveReps ?? 0) : 0;
+
+  /// Whether the set has the inputs its [tracking] mode requires, so it can be
+  /// marked complete. A planned target counts (it commits on completion).
+  bool isLoggable(TrackingType tracking) {
+    if (tracking.isTimed) return (effectiveSeconds ?? 0) > 0;
+    if (tracking.hasWeight && effectiveWeight == null) return false;
+    if (tracking.hasReps && effectiveReps == null) return false;
+    return true;
+  }
 }
 
 /// A frozen exercise inside a live session (identity snapshotted at start).

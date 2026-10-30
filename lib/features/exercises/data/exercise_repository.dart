@@ -25,6 +25,7 @@ class ExerciseRepository {
     required Muscle primaryMuscle,
     List<Muscle> secondaryMuscles = const [],
     required Equipment equipment,
+    TrackingType tracking = TrackingType.weightReps,
     String notes = '',
   }) async {
     final id = _uuid.v4();
@@ -41,6 +42,7 @@ class ExerciseRepository {
         createdAt: DateTime.now().millisecondsSinceEpoch,
         prepInstructions: const Value(''),
         isCustom: const Value(true),
+        tracking: Value(tracking),
       ),
     );
     final rows = await _dao.getByIds([id]);

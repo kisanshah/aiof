@@ -78,6 +78,13 @@ class $ExercisesTable extends Exercises
       'created_at', aliasedName, false,
       type: DriftSqlType.int, requiredDuringInsert: true);
   @override
+  late final GeneratedColumnWithTypeConverter<TrackingType, String> tracking =
+      GeneratedColumn<String>('tracking', aliasedName, false,
+              type: DriftSqlType.string,
+              requiredDuringInsert: false,
+              defaultValue: const Constant('weightReps'))
+          .withConverter<TrackingType>($ExercisesTable.$convertertracking);
+  @override
   List<GeneratedColumn> get $columns => [
         id,
         name,
@@ -89,7 +96,8 @@ class $ExercisesTable extends Exercises
         executionSteps,
         formTips,
         isCustom,
-        createdAt
+        createdAt,
+        tracking
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -165,6 +173,9 @@ class $ExercisesTable extends Exercises
           .read(DriftSqlType.bool, data['${effectivePrefix}is_custom'])!,
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+      tracking: $ExercisesTable.$convertertracking.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}tracking'])!),
     );
   }
 
@@ -185,6 +196,8 @@ class $ExercisesTable extends Exercises
       const StringListConverter();
   static TypeConverter<List<String>, String> $converterformTips =
       const StringListConverter();
+  static JsonTypeConverter2<TrackingType, String, String> $convertertracking =
+      const EnumNameConverter<TrackingType>(TrackingType.values);
 }
 
 class Exercise extends DataClass implements Insertable<Exercise> {
@@ -199,6 +212,10 @@ class Exercise extends DataClass implements Insertable<Exercise> {
   final List<String> formTips;
   final bool isCustom;
   final int createdAt;
+
+  /// How this exercise is measured — fixed by the exercise itself (weight+reps
+  /// for weighted lifts, reps-only for bodyweight, timed for holds like planks).
+  final TrackingType tracking;
   const Exercise(
       {required this.id,
       required this.name,
@@ -210,7 +227,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       required this.executionSteps,
       required this.formTips,
       required this.isCustom,
-      required this.createdAt});
+      required this.createdAt,
+      required this.tracking});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -243,6 +261,10 @@ class Exercise extends DataClass implements Insertable<Exercise> {
     }
     map['is_custom'] = Variable<bool>(isCustom);
     map['created_at'] = Variable<int>(createdAt);
+    {
+      map['tracking'] =
+          Variable<String>($ExercisesTable.$convertertracking.toSql(tracking));
+    }
     return map;
   }
 
@@ -259,6 +281,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       formTips: Value(formTips),
       isCustom: Value(isCustom),
       createdAt: Value(createdAt),
+      tracking: Value(tracking),
     );
   }
 
@@ -281,6 +304,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       formTips: serializer.fromJson<List<String>>(json['formTips']),
       isCustom: serializer.fromJson<bool>(json['isCustom']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      tracking: $ExercisesTable.$convertertracking
+          .fromJson(serializer.fromJson<String>(json['tracking'])),
     );
   }
   @override
@@ -301,6 +326,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       'formTips': serializer.toJson<List<String>>(formTips),
       'isCustom': serializer.toJson<bool>(isCustom),
       'createdAt': serializer.toJson<int>(createdAt),
+      'tracking': serializer
+          .toJson<String>($ExercisesTable.$convertertracking.toJson(tracking)),
     };
   }
 
@@ -315,7 +342,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           List<String>? executionSteps,
           List<String>? formTips,
           bool? isCustom,
-          int? createdAt}) =>
+          int? createdAt,
+          TrackingType? tracking}) =>
       Exercise(
         id: id ?? this.id,
         name: name ?? this.name,
@@ -328,6 +356,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
         formTips: formTips ?? this.formTips,
         isCustom: isCustom ?? this.isCustom,
         createdAt: createdAt ?? this.createdAt,
+        tracking: tracking ?? this.tracking,
       );
   Exercise copyWithCompanion(ExercisesCompanion data) {
     return Exercise(
@@ -350,6 +379,7 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       formTips: data.formTips.present ? data.formTips.value : this.formTips,
       isCustom: data.isCustom.present ? data.isCustom.value : this.isCustom,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      tracking: data.tracking.present ? data.tracking.value : this.tracking,
     );
   }
 
@@ -366,7 +396,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           ..write('executionSteps: $executionSteps, ')
           ..write('formTips: $formTips, ')
           ..write('isCustom: $isCustom, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('tracking: $tracking')
           ..write(')'))
         .toString();
   }
@@ -383,7 +414,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
       executionSteps,
       formTips,
       isCustom,
-      createdAt);
+      createdAt,
+      tracking);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -398,7 +430,8 @@ class Exercise extends DataClass implements Insertable<Exercise> {
           other.executionSteps == this.executionSteps &&
           other.formTips == this.formTips &&
           other.isCustom == this.isCustom &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.tracking == this.tracking);
 }
 
 class ExercisesCompanion extends UpdateCompanion<Exercise> {
@@ -413,6 +446,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
   final Value<List<String>> formTips;
   final Value<bool> isCustom;
   final Value<int> createdAt;
+  final Value<TrackingType> tracking;
   final Value<int> rowid;
   const ExercisesCompanion({
     this.id = const Value.absent(),
@@ -426,6 +460,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     this.formTips = const Value.absent(),
     this.isCustom = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.tracking = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExercisesCompanion.insert({
@@ -440,6 +475,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     required List<String> formTips,
     this.isCustom = const Value.absent(),
     required int createdAt,
+    this.tracking = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         name = Value(name),
@@ -462,6 +498,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Expression<String>? formTips,
     Expression<bool>? isCustom,
     Expression<int>? createdAt,
+    Expression<String>? tracking,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -476,6 +513,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       if (formTips != null) 'form_tips': formTips,
       if (isCustom != null) 'is_custom': isCustom,
       if (createdAt != null) 'created_at': createdAt,
+      if (tracking != null) 'tracking': tracking,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -492,6 +530,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       Value<List<String>>? formTips,
       Value<bool>? isCustom,
       Value<int>? createdAt,
+      Value<TrackingType>? tracking,
       Value<int>? rowid}) {
     return ExercisesCompanion(
       id: id ?? this.id,
@@ -505,6 +544,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       formTips: formTips ?? this.formTips,
       isCustom: isCustom ?? this.isCustom,
       createdAt: createdAt ?? this.createdAt,
+      tracking: tracking ?? this.tracking,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -552,6 +592,10 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
+    if (tracking.present) {
+      map['tracking'] = Variable<String>(
+          $ExercisesTable.$convertertracking.toSql(tracking.value));
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -572,6 +616,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
           ..write('formTips: $formTips, ')
           ..write('isCustom: $isCustom, ')
           ..write('createdAt: $createdAt, ')
+          ..write('tracking: $tracking, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6534,6 +6579,7 @@ typedef $$ExercisesTableCreateCompanionBuilder = ExercisesCompanion Function({
   required List<String> formTips,
   Value<bool> isCustom,
   required int createdAt,
+  Value<TrackingType> tracking,
   Value<int> rowid,
 });
 typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
@@ -6548,6 +6594,7 @@ typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
   Value<List<String>> formTips,
   Value<bool> isCustom,
   Value<int> createdAt,
+  Value<TrackingType> tracking,
   Value<int> rowid,
 });
 
@@ -6628,6 +6675,11 @@ class $$ExercisesTableFilterComposer
   ColumnFilters<int> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
 
+  ColumnWithTypeConverterFilters<TrackingType, TrackingType, String>
+      get tracking => $composableBuilder(
+          column: $table.tracking,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
   Expression<bool> templateExercisesRefs(
       Expression<bool> Function($$TemplateExercisesTableFilterComposer f) f) {
     final $$TemplateExercisesTableFilterComposer composer = $composerBuilder(
@@ -6695,6 +6747,9 @@ class $$ExercisesTableOrderingComposer
 
   ColumnOrderings<int> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tracking => $composableBuilder(
+      column: $table.tracking, builder: (column) => ColumnOrderings(column));
 }
 
 class $$ExercisesTableAnnotationComposer
@@ -6741,6 +6796,9 @@ class $$ExercisesTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TrackingType, String> get tracking =>
+      $composableBuilder(column: $table.tracking, builder: (column) => column);
 
   Expression<T> templateExercisesRefs<T extends Object>(
       Expression<T> Function($$TemplateExercisesTableAnnotationComposer a) f) {
@@ -6799,6 +6857,7 @@ class $$ExercisesTableTableManager extends RootTableManager<
             Value<List<String>> formTips = const Value.absent(),
             Value<bool> isCustom = const Value.absent(),
             Value<int> createdAt = const Value.absent(),
+            Value<TrackingType> tracking = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               ExercisesCompanion(
@@ -6813,6 +6872,7 @@ class $$ExercisesTableTableManager extends RootTableManager<
             formTips: formTips,
             isCustom: isCustom,
             createdAt: createdAt,
+            tracking: tracking,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -6827,6 +6887,7 @@ class $$ExercisesTableTableManager extends RootTableManager<
             required List<String> formTips,
             Value<bool> isCustom = const Value.absent(),
             required int createdAt,
+            Value<TrackingType> tracking = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               ExercisesCompanion.insert(
@@ -6841,6 +6902,7 @@ class $$ExercisesTableTableManager extends RootTableManager<
             formTips: formTips,
             isCustom: isCustom,
             createdAt: createdAt,
+            tracking: tracking,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

@@ -1,5 +1,3 @@
-import 'equipment.dart';
-
 /// How an exercise's sets are measured inside a routine or a live session.
 ///
 /// This is distinct from [SetType] (which classifies a set as warmup/working/…)
@@ -27,12 +25,4 @@ enum TrackingType {
   bool get hasReps =>
       this == TrackingType.weightReps || this == TrackingType.repsOnly;
   bool get isTimed => this == TrackingType.timed;
-
-  /// A sensible starting mode when an exercise is first added to a routine:
-  /// bodyweight movements track reps only, everything else weight + reps.
-  /// (Timed is always an explicit choice — nothing is timed by default.)
-  static TrackingType defaultFor(Equipment equipment) =>
-      equipment == Equipment.bodyweight
-          ? TrackingType.repsOnly
-          : TrackingType.weightReps;
 }

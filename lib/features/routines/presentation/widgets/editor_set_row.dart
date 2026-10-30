@@ -6,6 +6,7 @@ import 'package:hugeicons/hugeicons.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/settings/settings.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/utils/duration_input.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/template_models.dart';
 
@@ -48,8 +49,11 @@ class _EditorSetRowState extends State<EditorSetRow> {
   late final TextEditingController _weight = TextEditingController();
   late final TextEditingController _reps =
       TextEditingController(text: widget.set.targetReps?.toString() ?? '');
-  late final TextEditingController _seconds =
-      TextEditingController(text: widget.set.targetSeconds?.toString() ?? '');
+  late final TextEditingController _seconds = TextEditingController(
+    text: widget.set.targetSeconds == null
+        ? ''
+        : formatMmSs(widget.set.targetSeconds!),
+  );
 
   @override
   void initState() {
@@ -100,8 +104,9 @@ class _EditorSetRowState extends State<EditorSetRow> {
           child: _NumField(
             controller: _seconds,
             decimal: false,
-            hint: 'sec',
-            onChanged: (v) => widget.onSeconds(int.tryParse(v)),
+            hint: '00:00',
+            formatters: const [MmSsInputFormatter()],
+            onChanged: (v) => widget.onSeconds(parseMmSs(v)),
           ),
         ),
     ];
@@ -153,12 +158,14 @@ class _NumField extends StatelessWidget {
     required this.onChanged,
     required this.decimal,
     this.hint = '—',
+    this.formatters,
   });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final bool decimal;
   final String hint;
+  final List<TextInputFormatter>? formatters;
 
   @override
   Widget build(BuildContext context) {
@@ -169,11 +176,12 @@ class _NumField extends StatelessWidget {
       keyboardType: TextInputType.numberWithOptions(decimal: decimal),
       textAlign: TextAlign.center,
       style: context.text.numericMd.copyWith(color: c.textPrimary),
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(
-          decimal ? RegExp(r'[0-9.]') : RegExp(r'[0-9]'),
-        ),
-      ],
+      inputFormatters: formatters ??
+          [
+            FilteringTextInputFormatter.allow(
+              decimal ? RegExp(r'[0-9.]') : RegExp(r'[0-9]'),
+            ),
+          ],
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: context.text.numericMd.copyWith(color: c.textTertiary),

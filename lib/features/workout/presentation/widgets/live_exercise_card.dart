@@ -212,7 +212,7 @@ class _ColumnLabels extends StatelessWidget {
     final valueLabels = <String>[
       if (tracking.hasWeight) context.units.weightUnit.toUpperCase(),
       if (tracking.hasReps) 'REPS',
-      if (tracking.isTimed) 'TIME (S)',
+      if (tracking.isTimed) 'TIME',
     ];
     return Row(
       children: [
