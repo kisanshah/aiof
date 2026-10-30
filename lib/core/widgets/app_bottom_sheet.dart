@@ -23,7 +23,10 @@ Future<T?> showAppBottomSheet<T>(
     isDismissible: isDismissible,
     enableDrag: enableDrag,
     useRootNavigator: useRootNavigator,
-    useSafeArea: true,
+    // Insets are handled inside the sheets themselves (AppSheet and the raw
+    // sheets each wrap a bottom SafeArea / add the view inset) so the surface
+    // fills to the screen edge while the action clears the home indicator.
+    useSafeArea: false,
     builder: builder,
   );
 }
@@ -152,6 +155,9 @@ class AppSheet extends StatelessWidget {
     final c = context.colors;
     final media = MediaQuery.of(context);
     final keyboard = media.viewInsets.bottom;
+    // The home-indicator inset, so the pinned footer (or the trailing gap on a
+    // footer-less sheet) clears it while the sheet surface fills to the edge.
+    final bottomInset = media.viewPadding.bottom;
     // Shrink against the keyboard as well as lifting above it, so the pinned
     // footer stays reachable instead of being pushed past the top of the sheet.
     final maxHeight = (media.size.height - keyboard) * maxHeightFactor;
@@ -179,11 +185,11 @@ class AppSheet extends StatelessWidget {
             ),
             if (footer != null)
               Container(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   AppSpacing.xl,
                   AppSpacing.md,
                   AppSpacing.xl,
-                  AppSpacing.lg,
+                  AppSpacing.lg + bottomInset,
                 ),
                 decoration: BoxDecoration(
                   color: c.surface,
@@ -192,7 +198,7 @@ class AppSheet extends StatelessWidget {
                 child: footer!,
               )
             else
-              const SizedBox(height: AppSpacing.xl),
+              SizedBox(height: AppSpacing.xl + bottomInset),
           ],
         ),
       ),

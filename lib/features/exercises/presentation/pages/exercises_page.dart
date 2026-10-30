@@ -77,7 +77,7 @@ class _ExercisesPageState extends State<ExercisesPage> {
                     BlocBuilder<ExerciseCatalogCubit, ExerciseCatalogState>(
                       buildWhen: (a, b) =>
                           a.category != b.category || a.equipment != b.equipment,
-                      builder: (context, state) => _FilterButton(
+                      builder: (context, state) => ExerciseFilterButton(
                         count: state.activeFilterCount,
                         onTap: () => showExerciseFilterSheet(context, _cubit),
                       ),
@@ -117,7 +117,7 @@ class _ExercisesPageState extends State<ExercisesPage> {
                         AppSpacing.screen,
                         0,
                         AppSpacing.screen,
-                        AppSpacing.huge,
+                        100,
                       ),
                       physics: const BouncingScrollPhysics(),
                       itemCount: items.length + 1,
@@ -155,65 +155,3 @@ class _ExercisesPageState extends State<ExercisesPage> {
   }
 }
 
-/// A square filter button that mirrors the search field's height and shows a
-/// badge with the number of active filters. Turns ink when any filter is on.
-class _FilterButton extends StatelessWidget {
-  const _FilterButton({required this.count, required this.onTap});
-
-  final int count;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final active = count > 0;
-    return Material(
-      color: c.surfaceSunken,
-      borderRadius: AppRadii.rMd,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          width: 50,
-          height: 50,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              Icon(
-                HugeIcons.strokeRoundedFilterHorizontal,
-                size: 22,
-                color: active ? c.textPrimary : c.textSecondary,
-              ),
-              if (active)
-                Positioned(
-                  top: 7,
-                  right: 7,
-                  child: Container(
-                    constraints: const BoxConstraints(minWidth: 15),
-                    height: 15,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      color: c.primary,
-                      borderRadius: AppRadii.rPill,
-                      border: Border.all(color: c.surfaceSunken, width: 1.5),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      '$count',
-                      style: context.text.custom(
-                        size: 9.5,
-                        weight: 700,
-                        color: c.onPrimary,
-                        height: 1,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

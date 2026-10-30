@@ -12,6 +12,7 @@ class TemplateCard extends StatelessWidget {
     required this.template,
     required this.exerciseCount,
     required this.onTap,
+    required this.onStart,
     required this.onDuplicate,
     required this.onDelete,
   });
@@ -19,6 +20,7 @@ class TemplateCard extends StatelessWidget {
   final RoutineTemplate template;
   final int exerciseCount;
   final VoidCallback onTap;
+  final VoidCallback onStart;
   final VoidCallback onDuplicate;
   final VoidCallback onDelete;
 
@@ -37,54 +39,54 @@ class TemplateCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Container(
+          onLongPress: () => _showActions(context),
+          child: Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: const BoxDecoration(
-              borderRadius: AppRadii.rXl,
-            ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      template.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.text.bold18.copyWith(color: c.textPrimary),
-                    ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        template.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style:
+                            context.text.bold16.copyWith(color: c.textPrimary),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        '$exerciseCount exercise${exerciseCount == 1 ? '' : 's'}',
+                        style: context.text.regular13
+                            .copyWith(color: c.textSecondary),
+                      ),
+                      if (days.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        _DayStrip(selected: days),
+                      ],
+                    ],
                   ),
-                  GestureDetector(
-                    onTap: () => _showActions(context),
-                    behavior: HitTestBehavior.opaque,
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Material(
+                  color: c.primary,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: onStart,
                     child: Padding(
-                      padding: const EdgeInsets.only(left: AppSpacing.sm),
-                      child: Icon(HugeIcons.strokeRoundedMoreVertical,
-                          size: 20, color: c.textTertiary),
+                      padding: const EdgeInsets.all(11),
+                      child: Icon(HugeIcons.strokeRoundedPlay,
+                          size: 20, color: c.onPrimary),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Icon(HugeIcons.strokeRoundedDumbbell01,
-                      size: 15, color: c.textTertiary),
-                  const SizedBox(width: 5),
-                  Text(
-                    '$exerciseCount exercise${exerciseCount == 1 ? '' : 's'}',
-                    style: context.text.regular13.copyWith(color: c.textSecondary),
-                  ),
-                  const Spacer(),
-                  if (days.isNotEmpty) _DayStrip(selected: days),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

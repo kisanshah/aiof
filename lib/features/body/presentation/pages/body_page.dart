@@ -14,9 +14,9 @@ import '../../domain/body_models.dart';
 import '../cubit/body_cubit.dart';
 import '../widgets/log_measurement_sheet.dart';
 import '../widgets/measurement_chart.dart';
-import '../widgets/measurement_summary_card.dart';
 
-/// The Body tab — bodyweight and circumference tracking with a trend chart.
+/// The weight tracker — bodyweight history with a trend chart. (Named BodyPage
+/// for the existing route; only bodyweight is surfaced.)
 @RoutePage()
 class BodyPage extends StatefulWidget {
   const BodyPage({super.key});
@@ -78,17 +78,17 @@ class _BodyPageState extends State<BodyPage> {
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Body')),
-        floatingActionButton: BlocBuilder<BodyCubit, BodyState>(
-          builder: (fabContext, state) => FloatingActionButton.extended(
+        appBar: AppBar(title: const Text('Weight')),
+        floatingActionButton: Builder(
+          builder: (context) => FloatingActionButton.extended(
             onPressed: () => showLogMeasurementSheet(
-              fabContext,
-              type: state.selectedType,
+              context,
+              type: MeasurementType.bodyweight,
             ),
             backgroundColor: c.primary,
             foregroundColor: c.onPrimary,
             icon: const Icon(HugeIcons.strokeRoundedAdd01),
-            label: Text('Log ${state.selectedType.label.toLowerCase()}'),
+            label: const Text('Log weight'),
           ),
         ),
         body: BlocBuilder<BodyCubit, BodyState>(
@@ -98,7 +98,7 @@ class _BodyPageState extends State<BodyPage> {
             }
 
             final units = context.units;
-            final selected = state.selected;
+            final selected = state.seriesFor(MeasurementType.bodyweight);
             final entries = selected.points.reversed.toList();
 
             return RefreshIndicator(
@@ -115,34 +115,8 @@ class _BodyPageState extends State<BodyPage> {
                   parent: BouncingScrollPhysics(),
                 ),
                 children: [
-                  for (var i = 0; i < MeasurementType.primary.length; i += 2)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                      child: IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: _summaryCard(
-                                state,
-                                MeasurementType.primary[i],
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.md),
-                            if (i + 1 < MeasurementType.primary.length)
-                              Expanded(
-                                child: _summaryCard(
-                                  state,
-                                  MeasurementType.primary[i + 1],
-                                ),
-                              )
-                            else
-                              const Expanded(child: SizedBox()),
-                          ],
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: AppSpacing.xs),
+                  _WeightHero(series: selected, units: units),
+                  const SizedBox(height: AppSpacing.lg),
                   AppSegmentedControl<BodyRange>(
                     value: state.range,
                     onChanged: _cubit.setRange,
@@ -152,23 +126,18 @@ class _BodyPageState extends State<BodyPage> {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  _TypePicker(
-                    selected: state.selectedType,
-                    onSelected: _cubit.selectType,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
                       color: c.surface,
-                      borderRadius: AppRadii.rLg,
-                      border: Border.all(color: c.border),
+                      borderRadius: AppRadii.rXl,
+                      boxShadow: AppElevation.level1(c, dark: context.isDark),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SectionHeader(
-                          title: selected.type.label,
+                          title: 'Trend',
                           subtitle: _trendSubtitle(selected, units),
                         ),
                         const SizedBox(height: AppSpacing.lg),
@@ -177,9 +146,8 @@ class _BodyPageState extends State<BodyPage> {
                             compact: true,
                             icon: HugeIcons.strokeRoundedBodyWeight,
                             title: 'Nothing logged yet',
-                            message: 'Add a '
-                                '${selected.type.label.toLowerCase()} entry to '
-                                'start the trend.',
+                            message:
+                                'Add a weight entry to start the trend.',
                           )
                         else
                           MeasurementChart(
@@ -187,7 +155,7 @@ class _BodyPageState extends State<BodyPage> {
                               for (final point in selected.points)
                                 ChartSample(
                                   day: point.day,
-                                  value: selected.type
+                                  value: MeasurementType.bodyweight
                                       .toDisplay(units, point.valueMetric),
                                 ),
                             ],
@@ -231,14 +199,6 @@ class _BodyPageState extends State<BodyPage> {
     );
   }
 
-  Widget _summaryCard(BodyState state, MeasurementType type) {
-    return MeasurementSummaryCard(
-      series: state.seriesFor(type),
-      selected: state.selectedType == type,
-      onTap: () => _cubit.selectType(type),
-    );
-  }
-
   /// Headline for the chart card — the recent movement matters more than the
   /// raw window, so this reports the 30-day change regardless of range.
   String _trendSubtitle(MeasurementSeries series, UnitSystem units) {
@@ -251,30 +211,104 @@ class _BodyPageState extends State<BodyPage> {
   }
 }
 
-/// Horizontal picker across every tracked measurement, not just the primaries.
-class _TypePicker extends StatelessWidget {
-  const _TypePicker({required this.selected, required this.onSelected});
+/// The current-weight hero: big latest value with its 30-day movement.
+class _WeightHero extends StatelessWidget {
+  const _WeightHero({required this.series, required this.units});
 
-  final MeasurementType selected;
-  final ValueChanged<MeasurementType> onSelected;
+  final MeasurementSeries series;
+  final UnitSystem units;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 38,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        itemCount: MeasurementType.values.length,
-        separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
-        itemBuilder: (context, index) {
-          final type = MeasurementType.values[index];
-          return ChoiceChip(
-            selected: type == selected,
-            onSelected: (_) => onSelected(type),
-            label: Text(type.label),
-          );
-        },
+    final c = context.colors;
+    final latest = series.latest;
+    final value = latest == null
+        ? null
+        : MeasurementType.bodyweight.toDisplay(units, latest.valueMetric);
+    final delta = series.deltaOverLast30Days;
+    final deltaShown = delta == null
+        ? null
+        : MeasurementType.bodyweight.toDisplay(units, delta);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: AppRadii.rXl,
+        boxShadow: AppElevation.level1(c, dark: context.isDark),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('CURRENT WEIGHT',
+              style: context.text.overline.copyWith(color: c.textTertiary)),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                value == null ? '—' : Formatters.decimal(value),
+                style: context.text.numericXl.copyWith(color: c.textPrimary),
+              ),
+              if (value != null) ...[
+                const SizedBox(width: 6),
+                Text(units.weightUnit,
+                    style:
+                        context.text.semibold16.copyWith(color: c.textSecondary)),
+              ],
+            ],
+          ),
+          if (deltaShown != null && deltaShown.abs() >= 0.05) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _DeltaChip(deltaShown: deltaShown, units: units),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The 30-day movement chip. For bodyweight, down is tinted success-green.
+class _DeltaChip extends StatelessWidget {
+  const _DeltaChip({required this.deltaShown, required this.units});
+
+  final double deltaShown;
+  final UnitSystem units;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final down = deltaShown < 0;
+    // Weight has no inherently "good" direction, so stay neutral — the arrow
+    // conveys direction without judging it.
+    final tint = c.textSecondary;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: c.surfaceSunken,
+        borderRadius: AppRadii.rPill,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            down
+                ? HugeIcons.strokeRoundedArrowDown01
+                : HugeIcons.strokeRoundedArrowUp01,
+            size: 15,
+            color: tint,
+          ),
+          const SizedBox(width: 5),
+          Text(
+            '${Formatters.signedDelta(deltaShown)} ${units.weightUnit} · 30 days',
+            style: context.text.semibold13.copyWith(color: tint),
+          ),
+        ],
       ),
     );
   }

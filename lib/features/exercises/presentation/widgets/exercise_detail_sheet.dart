@@ -43,11 +43,11 @@ class _ExerciseDetailSheet extends StatelessWidget {
             Expanded(
               child: ListView(
                 controller: scrollController,
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   AppSpacing.xl,
                   0,
                   AppSpacing.xl,
-                  AppSpacing.xxxl,
+                  AppSpacing.xxxl + MediaQuery.viewPaddingOf(context).bottom,
                 ),
                 children: [
                   Wrap(

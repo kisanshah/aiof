@@ -25,11 +25,11 @@ class SettingsPage extends StatelessWidget {
       body: BlocBuilder<SettingsCubit, AppSettings>(
         builder: (context, settings) {
           return ListView(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               AppSpacing.screen,
               AppSpacing.sm,
               AppSpacing.screen,
-              AppSpacing.huge,
+              120 + MediaQuery.viewPaddingOf(context).bottom,
             ),
             physics: const BouncingScrollPhysics(),
             children: [
@@ -327,8 +327,8 @@ class _DataGroup extends StatelessWidget {
           onTap: () => context.router.push(const HistoryRoute()),
         ),
         AppListTile(
-          title: 'Body measurements',
-          subtitle: 'Bodyweight and circumference tracking',
+          title: 'Weight',
+          subtitle: 'Track your bodyweight over time',
           icon: HugeIcons.strokeRoundedWeightScale01,
           onTap: () => context.router.push(const BodyRoute()),
         ),

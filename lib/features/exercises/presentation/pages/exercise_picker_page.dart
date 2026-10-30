@@ -7,8 +7,8 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../cubit/exercise_catalog_cubit.dart';
-import '../widgets/catalog_filter_bar.dart';
 import '../widgets/exercise_card.dart';
+import '../widgets/exercise_filter_sheet.dart';
 
 /// Full-screen multi-select exercise picker. Pops with the list of selected
 /// exercise ids. Reused by the routine builder to add exercises to a template.
@@ -62,23 +62,27 @@ class _ExercisePickerPageState extends State<ExercisePickerPage> {
                   AppSpacing.screen,
                   AppSpacing.md,
                 ),
-                child: AppSearchField(
-                  controller: _search,
-                  hint: 'Search exercises',
-                  onChanged: _cubit.search,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: AppSearchField(
+                        controller: _search,
+                        hint: 'Search exercises',
+                        onChanged: _cubit.search,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    BlocBuilder<ExerciseCatalogCubit, ExerciseCatalogState>(
+                      buildWhen: (a, b) =>
+                          a.category != b.category || a.equipment != b.equipment,
+                      builder: (context, state) => ExerciseFilterButton(
+                        count: state.activeFilterCount,
+                        onTap: () => showExerciseFilterSheet(context, _cubit),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              BlocBuilder<ExerciseCatalogCubit, ExerciseCatalogState>(
-                buildWhen: (a, b) =>
-                    a.category != b.category || a.equipment != b.equipment,
-                builder: (context, state) => CatalogFilterBar(
-                  category: state.category,
-                  equipment: state.equipment,
-                  onCategory: _cubit.toggleCategory,
-                  onEquipment: _cubit.toggleEquipment,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
               Expanded(
                 child: BlocBuilder<ExerciseCatalogCubit, ExerciseCatalogState>(
                   builder: (context, state) {

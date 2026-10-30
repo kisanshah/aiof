@@ -48,14 +48,6 @@ class _ProgressPageState extends State<ProgressPage> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Progress'),
-          actions: [
-            IconButton(
-              onPressed: () => context.router.push(const SettingsRoute()),
-              icon: const Icon(Icons.settings_outlined),
-              tooltip: 'Settings',
-            ),
-            const SizedBox(width: AppSpacing.sm),
-          ],
         ),
         body: BlocBuilder<AnalyticsCubit, AnalyticsState>(
           builder: (context, state) {
@@ -65,7 +57,7 @@ class _ProgressPageState extends State<ProgressPage> {
               onRefresh: () => _cubit.load(),
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.huge),
+                    AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, 100),
                 physics: const AlwaysScrollableScrollPhysics(
                     parent: BouncingScrollPhysics()),
                 children: [
@@ -135,8 +127,8 @@ class _ExploreGroup extends StatelessWidget {
           onTap: () => context.router.push(const HistoryRoute()),
         ),
         AppListTile(
-          title: 'Body measurements',
-          subtitle: 'Bodyweight and circumference trends',
+          title: 'Weight',
+          subtitle: 'Track your bodyweight over time',
           icon: HugeIcons.strokeRoundedWeightScale01,
           onTap: () => context.router.push(const BodyRoute()),
         ),

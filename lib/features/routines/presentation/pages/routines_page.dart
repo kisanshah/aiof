@@ -7,6 +7,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../workout/presentation/cubit/active_workout_cubit.dart';
 import '../cubit/template_list_cubit.dart';
 import '../widgets/template_card.dart';
 
@@ -30,6 +31,11 @@ class _RoutinesPageState extends State<RoutinesPage> {
 
   void _openEditor([String? templateId]) {
     context.router.push(TemplateEditorRoute(templateId: templateId));
+  }
+
+  Future<void> _start(String templateId) async {
+    await getIt<ActiveWorkoutCubit>().startFromTemplate(templateId);
+    if (mounted) context.router.push(const LiveWorkoutRoute());
   }
 
   Future<void> _confirmDelete(String id, String title) async {
@@ -101,6 +107,7 @@ class _RoutinesPageState extends State<RoutinesPage> {
                   template: template,
                   exerciseCount: state.countFor(template.id),
                   onTap: () => _openEditor(template.id),
+                  onStart: () => _start(template.id),
                   onDuplicate: () => _cubit.duplicate(template.id),
                   onDelete: () => _confirmDelete(template.id, template.title),
                 );
