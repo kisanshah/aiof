@@ -54,12 +54,14 @@ class WorkoutRepository {
           primaryMuscle: master.primaryMuscle,
           secondaryMuscles: master.secondaryMuscles,
           equipment: master.equipment,
+          tracking: te.tracking,
           sets: sets
               .map((s) => ActiveSet(
                     id: _uuid.v4(),
                     setType: s.setType,
                     targetReps: s.targetReps,
                     targetWeight: s.targetWeight,
+                    targetSeconds: s.targetSeconds,
                   ))
               .toList(),
         ),
@@ -97,14 +99,17 @@ class WorkoutRepository {
           primaryMuscle: e.primaryMuscle,
           secondaryMuscles: e.secondaryMuscles,
           equipment: e.equipment,
+          tracking: e.tracking,
           sets: sets
               .map((s) => ActiveSet(
                     id: s.id,
                     setType: s.setType,
                     targetReps: s.targetReps,
                     targetWeight: s.targetWeight,
+                    targetSeconds: s.targetSeconds,
                     actualReps: s.actualReps,
                     actualWeight: s.actualWeight,
+                    actualSeconds: s.actualSeconds,
                     isCompleted: s.isCompleted,
                     completedAt: s.completedAt,
                   ))
@@ -147,6 +152,7 @@ class WorkoutRepository {
           equipment: e.equipment,
           orderIndex: i,
           sourceExerciseId: Value(e.sourceExerciseId),
+          tracking: Value(e.tracking),
         ),
       );
       for (var j = 0; j < e.sets.length; j++) {
@@ -159,8 +165,10 @@ class WorkoutRepository {
             setType: st.setType,
             targetReps: Value(st.targetReps),
             targetWeight: Value(st.targetWeight),
+            targetSeconds: Value(st.targetSeconds),
             actualReps: Value(st.actualReps),
             actualWeight: Value(st.actualWeight),
+            actualSeconds: Value(st.actualSeconds),
             isCompleted: Value(st.isCompleted),
             completedAt: Value(st.completedAt),
           ),
@@ -205,6 +213,7 @@ class WorkoutRepository {
           templateSets[i].id,
           reps: aset.effectiveReps,
           weight: aset.effectiveWeight,
+          seconds: aset.effectiveSeconds,
         );
       }
     }

@@ -1,20 +1,22 @@
-import 'package:aiof/core/settings/settings_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/enums/enums.dart';
+import '../../../../core/settings/settings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/active_models.dart';
 import 'live_set_row.dart';
 
-/// A live exercise block: header (drag handle, identity, overflow menu),
-/// column labels, the logger set rows, and an "add set" affordance.
-class LiveExerciseCard extends StatelessWidget {
+/// A live exercise block: collapsible header (drag handle, identity, overflow
+/// menu), adaptive column labels, the logger set rows, and an "add set"
+/// affordance. The set matching [currentSetId] is highlighted as next-up.
+class LiveExerciseCard extends StatefulWidget {
   const LiveExerciseCard({
     super.key,
     required this.index,
     required this.exercise,
+    required this.currentSetId,
     required this.onRemove,
     required this.onReplace,
     required this.onAddSet,
@@ -22,11 +24,13 @@ class LiveExerciseCard extends StatelessWidget {
     required this.onToggleComplete,
     required this.onWeight,
     required this.onReps,
+    required this.onSeconds,
     required this.onDeleteSet,
   });
 
   final int index;
   final ActiveExercise exercise;
+  final String? currentSetId;
   final VoidCallback onRemove;
   final VoidCallback onReplace;
   final VoidCallback onAddSet;
@@ -34,16 +38,33 @@ class LiveExerciseCard extends StatelessWidget {
   final void Function(String setId) onToggleComplete;
   final void Function(String setId, double? weight) onWeight;
   final void Function(String setId, int? reps) onReps;
+  final void Function(String setId, int? seconds) onSeconds;
   final void Function(String setId) onDeleteSet;
+
+  @override
+  State<LiveExerciseCard> createState() => _LiveExerciseCardState();
+}
+
+class _LiveExerciseCardState extends State<LiveExerciseCard> {
+  bool _expanded = true;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final exercise = widget.exercise;
+    final tracking = exercise.tracking;
+    // Draw attention to the card holding the next-up set.
+    final holdsCurrent =
+        widget.currentSetId != null &&
+        exercise.sets.any((s) => s.id == widget.currentSetId);
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: c.surface,
-        border: Border.all(color: c.border),
+        border: Border.all(
+          color: holdsCurrent ? c.primary.withValues(alpha: 0.4) : c.border,
+        ),
         borderRadius: AppRadii.rLg,
       ),
       child: Column(
@@ -52,7 +73,7 @@ class LiveExerciseCard extends StatelessWidget {
           Row(
             children: [
               ReorderableDragStartListener(
-                index: index,
+                index: widget.index,
                 child: Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
                   child: Icon(HugeIcons.strokeRoundedDragDropVertical,
@@ -64,23 +85,41 @@ class LiveExerciseCard extends StatelessWidget {
                 height: 38,
                 decoration: BoxDecoration(
                     color: c.surfaceSunken, borderRadius: AppRadii.rSm),
-                child: Icon(exercise.category.icon, size: 20, color: c.textSecondary),
+                child:
+                    Icon(exercise.category.icon, size: 20, color: c.textSecondary),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(exercise.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.text.semibold16.copyWith(color: c.textPrimary)),
-                    Text(
-                      '${exercise.primaryMuscle.label}  ·  ${exercise.completedSets}/${exercise.sets.length} sets',
-                      style: context.text.medium12.copyWith(color: c.textSecondary),
-                    ),
-                  ],
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _expanded = !_expanded),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(exercise.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.text.semibold16
+                              .copyWith(color: c.textPrimary)),
+                      Text(
+                        '${exercise.primaryMuscle.label}  ·  '
+                        '${exercise.completedSets}/${exercise.sets.length} sets',
+                        style: context.text.medium12
+                            .copyWith(color: c.textSecondary),
+                      ),
+                    ],
+                  ),
                 ),
+              ),
+              IconButton(
+                onPressed: () => setState(() => _expanded = !_expanded),
+                icon: AnimatedRotation(
+                  turns: _expanded ? 0.5 : 0,
+                  duration: AppMotion.fast,
+                  child: Icon(HugeIcons.strokeRoundedArrowDown01,
+                      size: 20, color: c.textTertiary),
+                ),
+                splashRadius: 20,
               ),
               GestureDetector(
                 onTap: () => _showMenu(context),
@@ -93,40 +132,32 @@ class LiveExerciseCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              const SizedBox(width: 38, child: _Label('SET')),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Center(
-                  child: _Label(context.units.weightUnit.toUpperCase()),
-                ),
+          if (_expanded) ...[
+            const SizedBox(height: AppSpacing.md),
+            _ColumnLabels(tracking: tracking),
+            const SizedBox(height: AppSpacing.sm),
+            for (var i = 0; i < exercise.sets.length; i++)
+              LiveSetRow(
+                key: ValueKey(exercise.sets[i].id),
+                position: i + 1,
+                set: exercise.sets[i],
+                tracking: tracking,
+                isCurrent: exercise.sets[i].id == widget.currentSetId,
+                onTypeTap: () async {
+                  final picked =
+                      await showSetTypeSheet(context, exercise.sets[i].setType);
+                  if (picked != null) widget.onSetType(exercise.sets[i].id, picked);
+                },
+                onToggleComplete: () =>
+                    widget.onToggleComplete(exercise.sets[i].id),
+                onWeight: (v) => widget.onWeight(exercise.sets[i].id, v),
+                onReps: (v) => widget.onReps(exercise.sets[i].id, v),
+                onSeconds: (v) => widget.onSeconds(exercise.sets[i].id, v),
+                onDelete: () => widget.onDeleteSet(exercise.sets[i].id),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              const Expanded(child: Center(child: _Label('REPS'))),
-              const SizedBox(width: AppSpacing.sm),
-              const SizedBox(width: 40, child: Center(child: _Label('✓'))),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          for (var i = 0; i < exercise.sets.length; i++)
-            LiveSetRow(
-              key: ValueKey(exercise.sets[i].id),
-              position: i + 1,
-              set: exercise.sets[i],
-              onTypeTap: () async {
-                final picked =
-                    await showSetTypeSheet(context, exercise.sets[i].setType);
-                if (picked != null) onSetType(exercise.sets[i].id, picked);
-              },
-              onToggleComplete: () => onToggleComplete(exercise.sets[i].id),
-              onWeight: (v) => onWeight(exercise.sets[i].id, v),
-              onReps: (v) => onReps(exercise.sets[i].id, v),
-              onDelete: () => onDeleteSet(exercise.sets[i].id),
-            ),
-          const SizedBox(height: AppSpacing.xs),
-          _AddSetButton(onTap: onAddSet),
+            const SizedBox(height: AppSpacing.xs),
+            _AddSetButton(onTap: widget.onAddSet),
+          ],
         ],
       ),
     );
@@ -150,7 +181,7 @@ class LiveExerciseCard extends StatelessWidget {
                     style: context.text.semibold16.copyWith(color: c.textPrimary)),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
-                  onReplace();
+                  widget.onReplace();
                 },
               ),
               ListTile(
@@ -159,7 +190,7 @@ class LiveExerciseCard extends StatelessWidget {
                     style: context.text.semibold16.copyWith(color: c.danger)),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
-                  onRemove();
+                  widget.onRemove();
                 },
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -167,6 +198,33 @@ class LiveExerciseCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Column headers matching the set row's fields for the active tracking mode.
+class _ColumnLabels extends StatelessWidget {
+  const _ColumnLabels({required this.tracking});
+  final TrackingType tracking;
+
+  @override
+  Widget build(BuildContext context) {
+    final valueLabels = <String>[
+      if (tracking.hasWeight) context.units.weightUnit.toUpperCase(),
+      if (tracking.hasReps) 'REPS',
+      if (tracking.isTimed) 'TIME (S)',
+    ];
+    return Row(
+      children: [
+        const SizedBox(width: 38, child: _Label('SET')),
+        const SizedBox(width: AppSpacing.sm),
+        for (var i = 0; i < valueLabels.length; i++) ...[
+          if (i > 0) const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Center(child: _Label(valueLabels[i]))),
+        ],
+        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: 40, child: Center(child: _Label('✓'))),
+      ],
     );
   }
 }

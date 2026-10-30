@@ -10,4 +10,5 @@ export 'muscle.dart';
 export 'muscle_category.dart';
 export 'session_status.dart';
 export 'set_type.dart';
+export 'tracking_type.dart';
 export 'unit_system.dart';

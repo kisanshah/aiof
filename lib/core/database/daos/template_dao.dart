@@ -75,11 +75,17 @@ class TemplateDao extends DatabaseAccessor<AppDatabase>
   }
 
   /// Overwrites a planned set's targets (used by Sync to Plan).
-  Future<void> updateSetTargets(String setId, {int? reps, double? weight}) {
+  Future<void> updateSetTargets(
+    String setId, {
+    int? reps,
+    double? weight,
+    int? seconds,
+  }) {
     return (update(templateSets)..where((t) => t.id.equals(setId))).write(
       TemplateSetsCompanion(
         targetReps: Value(reps),
         targetWeight: Value(weight),
+        targetSeconds: Value(seconds),
       ),
     );
   }

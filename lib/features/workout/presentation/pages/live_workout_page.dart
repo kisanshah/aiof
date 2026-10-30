@@ -5,8 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/enums/enums.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/settings/settings.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../exercises/data/exercise_repository.dart';
 import '../../domain/active_models.dart';
@@ -138,6 +141,7 @@ class LiveWorkoutPage extends StatelessWidget {
                               child: LiveExerciseCard(
                                 index: i,
                                 exercise: session.exercises[i],
+                                currentSetId: session.currentSet?.id,
                                 onRemove: () =>
                                     cubit.removeExercise(session.exercises[i].id),
                                 onReplace: () =>
@@ -152,6 +156,8 @@ class LiveWorkoutPage extends StatelessWidget {
                                     session.exercises[i].id, setId, w),
                                 onReps: (setId, r) => cubit.setActualReps(
                                     session.exercises[i].id, setId, r),
+                                onSeconds: (setId, s) => cubit.setActualSeconds(
+                                    session.exercises[i].id, setId, s),
                                 onDeleteSet: (setId) =>
                                     cubit.removeSet(session.exercises[i].id, setId),
                               ),
@@ -169,29 +175,116 @@ class LiveWorkoutPage extends StatelessWidget {
           if (session == null || session.exercises.isEmpty) {
             return const SizedBox.shrink();
           }
-          return Container(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.screen,
-              AppSpacing.md,
-              AppSpacing.screen,
-              AppSpacing.md + MediaQuery.of(context).padding.bottom,
-            ),
-            decoration: BoxDecoration(
-              color: c.surface,
-              border: Border(top: BorderSide(color: c.border)),
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: () => _finish(context),
-                icon: const Icon(HugeIcons.strokeRoundedTick02),
-                label: const Text('Finish workout'),
-              ),
-            ),
+          return _ActionBar(
+            session: session,
+            onComplete: cubit.completeCurrentSet,
+            onFinish: () => _finish(context),
           );
         },
       ),
     );
+  }
+}
+
+/// The bottom action bar: while sets remain it shows the next-up set and a
+/// "Complete set" button that marks it done and advances the pointer; once
+/// everything is done it becomes "Finish workout".
+class _ActionBar extends StatelessWidget {
+  const _ActionBar({
+    required this.session,
+    required this.onComplete,
+    required this.onFinish,
+  });
+
+  final ActiveSession session;
+  final VoidCallback onComplete;
+  final VoidCallback onFinish;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final current = session.currentSet;
+    final exercise = session.currentExercise;
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.md,
+        AppSpacing.screen,
+        AppSpacing.md + MediaQuery.of(context).padding.bottom,
+      ),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.border)),
+      ),
+      child: current == null || exercise == null
+          ? SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: onFinish,
+                icon: const Icon(HugeIcons.strokeRoundedTick02),
+                label: const Text('Finish workout'),
+              ),
+            )
+          : Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'NEXT SET',
+                        style: context.text.overline
+                            .copyWith(color: c.textTertiary),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        _summary(context, exercise, current),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.semibold16
+                            .copyWith(color: c.textPrimary),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                FilledButton.icon(
+                  onPressed: onComplete,
+                  icon: const Icon(HugeIcons.strokeRoundedTick02, size: 20),
+                  label: const Text('Complete'),
+                ),
+              ],
+            ),
+    );
+  }
+
+  /// "{Exercise} · Set n/m · {target}" for the current set.
+  String _summary(
+    BuildContext context,
+    ActiveExercise exercise,
+    ActiveSet set,
+  ) {
+    final units = context.units;
+    final position = exercise.sets.indexWhere((s) => s.id == set.id) + 1;
+    final total = exercise.sets.length;
+
+    final String target;
+    switch (exercise.tracking) {
+      case TrackingType.weightReps:
+        final w = set.targetWeight;
+        final r = set.targetReps;
+        final weight =
+            w == null ? '—' : Formatters.weightWithUnit(units, w);
+        target = '$weight × ${r ?? '—'}';
+      case TrackingType.repsOnly:
+        target = '${set.targetReps ?? '—'} reps';
+      case TrackingType.timed:
+        final s = set.targetSeconds;
+        target = s == null ? '—' : Formatters.duration(Duration(seconds: s));
+    }
+    return '${exercise.name} · Set $position/$total · $target';
   }
 }
 

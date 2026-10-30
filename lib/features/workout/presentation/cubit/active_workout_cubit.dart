@@ -188,15 +188,30 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
       set.isCompleted = false;
       set.completedAt = null;
     } else {
-      // Ghost-text commit: adopt the planned values when nothing was typed.
-      set.actualWeight ??= set.targetWeight;
-      set.actualReps ??= set.targetReps;
-      set.isCompleted = true;
-      set.completedAt = DateTime.now().millisecondsSinceEpoch;
-      if (hapticsEnabled) HapticFeedback.mediumImpact();
-      if (autoStartRest) startRest();
+      _markComplete(set);
     }
     _touch();
+  }
+
+  /// Completes the current set (the first incomplete one) and lets the pointer
+  /// advance to the next — driven by the bottom-bar "Complete set" button.
+  void completeCurrentSet() {
+    final set = state.session?.currentSet;
+    if (set == null) return;
+    _markComplete(set);
+    _touch();
+  }
+
+  /// Ghost-text commit: adopt the planned values when nothing was typed, then
+  /// mark done, fire haptics and auto-start rest.
+  void _markComplete(ActiveSet set) {
+    set.actualWeight ??= set.targetWeight;
+    set.actualReps ??= set.targetReps;
+    set.actualSeconds ??= set.targetSeconds;
+    set.isCompleted = true;
+    set.completedAt = DateTime.now().millisecondsSinceEpoch;
+    if (hapticsEnabled) HapticFeedback.mediumImpact();
+    if (autoStartRest) startRest();
   }
 
   void setActualWeight(String exerciseId, String setId, double? weight) {
@@ -210,6 +225,13 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     final set = _findSet(exerciseId, setId);
     if (set == null) return;
     set.actualReps = reps;
+    _schedulePersist();
+  }
+
+  void setActualSeconds(String exerciseId, String setId, int? seconds) {
+    final set = _findSet(exerciseId, setId);
+    if (set == null) return;
+    set.actualSeconds = seconds;
     _schedulePersist();
   }
 
@@ -230,6 +252,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
         setType: last?.setType ?? SetType.working,
         targetReps: last?.targetReps,
         targetWeight: last?.targetWeight,
+        targetSeconds: last?.targetSeconds,
       ),
     );
     _touch();
@@ -253,6 +276,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
           primaryMuscle: e.primaryMuscle,
           secondaryMuscles: e.secondaryMuscles,
           equipment: e.equipment,
+          tracking: TrackingType.defaultFor(e.equipment),
           sets: [ActiveSet(id: _uuid.v4())],
         ),
       );
@@ -283,6 +307,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     exercise.primaryMuscle = replacement.primaryMuscle;
     exercise.secondaryMuscles = replacement.secondaryMuscles;
     exercise.equipment = replacement.equipment;
+    exercise.tracking = TrackingType.defaultFor(replacement.equipment);
     _touch();
   }
 

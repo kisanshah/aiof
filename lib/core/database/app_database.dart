@@ -53,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -76,6 +76,14 @@ class AppDatabase extends _$AppDatabase {
           if (from < 6) {
             await m.createTable(userSettings);
             await m.createTable(bodyMeasurements);
+          }
+          if (from < 7) {
+            // Per-exercise tracking mode + timed-set duration targets.
+            await m.addColumn(templateExercises, templateExercises.tracking);
+            await m.addColumn(sessionExercises, sessionExercises.tracking);
+            await m.addColumn(templateSets, templateSets.targetSeconds);
+            await m.addColumn(sessionSets, sessionSets.targetSeconds);
+            await m.addColumn(sessionSets, sessionSets.actualSeconds);
           }
         },
         beforeOpen: (details) async {

@@ -8,12 +8,16 @@ class TemplateSetDraft {
     this.setType = SetType.working,
     this.targetReps,
     this.targetWeight,
+    this.targetSeconds,
   });
 
   final String id;
   SetType setType;
   int? targetReps;
   double? targetWeight;
+
+  /// Target duration in seconds, for timed exercises.
+  int? targetSeconds;
 }
 
 /// A mutable exercise slot inside the routine builder, carrying its master
@@ -22,12 +26,16 @@ class TemplateExerciseDraft {
   TemplateExerciseDraft({
     required this.id,
     required this.exercise,
+    this.tracking = TrackingType.weightReps,
     this.notes,
     List<TemplateSetDraft>? sets,
   }) : sets = sets ?? [];
 
   final String id;
   final Exercise exercise;
+
+  /// How this exercise's sets are measured.
+  TrackingType tracking;
   String? notes;
   List<TemplateSetDraft> sets;
 }

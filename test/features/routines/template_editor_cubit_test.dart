@@ -32,7 +32,7 @@ void main() {
     final all = await db.exerciseDao.watchAll().first;
     cubit.addExercises([all.firstWhere((e) => e.name == 'Barbell Bench Press')]);
     expect(cubit.state.canSave, true);
-    expect(cubit.state.draft!.exercises.single.sets.length, 3); // sensible default
+    expect(cubit.state.draft!.exercises.single.sets.length, 1); // one set by default
 
     expect(await cubit.save(), true);
     expect((await repo.watchTemplates().first).length, 1);

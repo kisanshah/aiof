@@ -10,24 +10,31 @@ import '../../../../core/utils/formatters.dart';
 import '../../domain/template_models.dart';
 
 /// One planned-set row in the routine builder: a tappable set-type badge and
-/// compact target weight / reps inputs. Owns its own text controllers so
-/// typing is never interrupted by parent rebuilds.
+/// compact target inputs that adapt to the exercise's [tracking] mode. Owns its
+/// own text controllers so typing is never interrupted by parent rebuilds.
+///
+/// The parent keys this row by set id + tracking, so switching the tracking mode
+/// rebuilds it fresh (clearing stale field text).
 class EditorSetRow extends StatefulWidget {
   const EditorSetRow({
     super.key,
     required this.position,
     required this.set,
+    required this.tracking,
     required this.onTypeTap,
     required this.onReps,
     required this.onWeight,
+    required this.onSeconds,
     required this.onDelete,
   });
 
   final int position;
   final TemplateSetDraft set;
+  final TrackingType tracking;
   final VoidCallback onTypeTap;
   final ValueChanged<int?> onReps;
   final ValueChanged<double?> onWeight;
+  final ValueChanged<int?> onSeconds;
   final VoidCallback onDelete;
 
   @override
@@ -41,6 +48,8 @@ class _EditorSetRowState extends State<EditorSetRow> {
   late final TextEditingController _weight = TextEditingController();
   late final TextEditingController _reps =
       TextEditingController(text: widget.set.targetReps?.toString() ?? '');
+  late final TextEditingController _seconds =
+      TextEditingController(text: widget.set.targetSeconds?.toString() ?? '');
 
   @override
   void initState() {
@@ -53,6 +62,7 @@ class _EditorSetRowState extends State<EditorSetRow> {
   void dispose() {
     _weight.dispose();
     _reps.dispose();
+    _seconds.dispose();
     super.dispose();
   }
 
@@ -61,6 +71,40 @@ class _EditorSetRowState extends State<EditorSetRow> {
     final c = context.colors;
     final type = widget.set.setType;
     final isWorking = type.badge == null;
+    final tracking = widget.tracking;
+
+    final fields = <Widget>[
+      if (tracking.hasWeight)
+        Expanded(
+          child: _NumField(
+            controller: _weight,
+            decimal: true,
+            onChanged: (v) {
+              final typed = double.tryParse(v);
+              widget.onWeight(
+                typed == null ? null : _units.toStorageWeight(typed),
+              );
+            },
+          ),
+        ),
+      if (tracking.hasReps)
+        Expanded(
+          child: _NumField(
+            controller: _reps,
+            decimal: false,
+            onChanged: (v) => widget.onReps(int.tryParse(v)),
+          ),
+        ),
+      if (tracking.isTimed)
+        Expanded(
+          child: _NumField(
+            controller: _seconds,
+            decimal: false,
+            hint: 'sec',
+            onChanged: (v) => widget.onSeconds(int.tryParse(v)),
+          ),
+        ),
+    ];
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -88,26 +132,10 @@ class _EditorSetRowState extends State<EditorSetRow> {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: _NumField(
-              controller: _weight,
-              decimal: true,
-              onChanged: (v) {
-                final typed = double.tryParse(v);
-                widget.onWeight(
-                  typed == null ? null : _units.toStorageWeight(typed),
-                );
-              },
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: _NumField(
-              controller: _reps,
-              decimal: false,
-              onChanged: (v) => widget.onReps(int.tryParse(v)),
-            ),
-          ),
+          for (var i = 0; i < fields.length; i++) ...[
+            if (i > 0) const SizedBox(width: AppSpacing.sm),
+            fields[i],
+          ],
           IconButton(
             onPressed: widget.onDelete,
             icon: Icon(HugeIcons.strokeRoundedDelete02, size: 18, color: c.textTertiary),
@@ -124,11 +152,13 @@ class _NumField extends StatelessWidget {
     required this.controller,
     required this.onChanged,
     required this.decimal,
+    this.hint = '—',
   });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final bool decimal;
+  final String hint;
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +175,7 @@ class _NumField extends StatelessWidget {
         ),
       ],
       decoration: InputDecoration(
-        hintText: '—',
+        hintText: hint,
         hintStyle: context.text.numericMd.copyWith(color: c.textTertiary),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(vertical: 11),

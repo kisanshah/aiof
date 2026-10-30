@@ -44,11 +44,15 @@ class TemplateExercises extends Table {
   IntColumn get orderIndex => integer()();
   TextColumn get notes => text().nullable()();
 
+  /// How this exercise's sets are measured (weight+reps / reps-only / timed).
+  TextColumn get tracking =>
+      textEnum<TrackingType>().withDefault(const Constant('weightReps'))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
 
-/// A planned set (target reps/weight/type) inside a template exercise.
+/// A planned set (target reps/weight/time/type) inside a template exercise.
 class TemplateSets extends Table {
   TextColumn get id => text()();
   TextColumn get templateExerciseId =>
@@ -57,6 +61,9 @@ class TemplateSets extends Table {
   TextColumn get setType => textEnum<SetType>()();
   IntColumn get targetReps => integer().nullable()();
   RealColumn get targetWeight => real().nullable()();
+
+  /// Target duration in seconds, for timed exercises.
+  IntColumn get targetSeconds => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -94,6 +101,10 @@ class SessionExercises extends Table {
   TextColumn get equipment => textEnum<Equipment>()();
   IntColumn get orderIndex => integer()();
 
+  /// How this exercise's sets are measured (weight+reps / reps-only / timed).
+  TextColumn get tracking =>
+      textEnum<TrackingType>().withDefault(const Constant('weightReps'))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -108,8 +119,10 @@ class SessionSets extends Table {
   TextColumn get setType => textEnum<SetType>()();
   IntColumn get targetReps => integer().nullable()();
   RealColumn get targetWeight => real().nullable()();
+  IntColumn get targetSeconds => integer().nullable()();
   IntColumn get actualReps => integer().nullable()();
   RealColumn get actualWeight => real().nullable()();
+  IntColumn get actualSeconds => integer().nullable()();
   BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
   IntColumn get completedAt => integer().nullable()();
 

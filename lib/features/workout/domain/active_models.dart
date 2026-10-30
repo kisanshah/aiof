@@ -8,8 +8,10 @@ class ActiveSet {
     this.setType = SetType.working,
     this.targetReps,
     this.targetWeight,
+    this.targetSeconds,
     this.actualReps,
     this.actualWeight,
+    this.actualSeconds,
     this.isCompleted = false,
     this.completedAt,
   });
@@ -18,14 +20,17 @@ class ActiveSet {
   SetType setType;
   int? targetReps;
   double? targetWeight;
+  int? targetSeconds;
   int? actualReps;
   double? actualWeight;
+  int? actualSeconds;
   bool isCompleted;
   int? completedAt;
 
   /// Effective values used when committing (typed actuals win over the plan).
   int? get effectiveReps => actualReps ?? targetReps;
   double? get effectiveWeight => actualWeight ?? targetWeight;
+  int? get effectiveSeconds => actualSeconds ?? targetSeconds;
 
   double get volume =>
       isCompleted ? (effectiveWeight ?? 0) * (effectiveReps ?? 0) : 0;
@@ -40,6 +45,7 @@ class ActiveExercise {
     required this.primaryMuscle,
     this.secondaryMuscles = const [],
     required this.equipment,
+    this.tracking = TrackingType.weightReps,
     List<ActiveSet>? sets,
   }) : sets = sets ?? [];
 
@@ -49,6 +55,9 @@ class ActiveExercise {
   Muscle primaryMuscle;
   List<Muscle> secondaryMuscles;
   Equipment equipment;
+
+  /// How this exercise's sets are measured.
+  TrackingType tracking;
   List<ActiveSet> sets;
 
   MuscleCategory get category => primaryMuscle.category;
@@ -82,6 +91,31 @@ class ActiveSession {
       exercises.fold(0, (sum, e) => sum + e.completedSets);
 
   int get totalSetCount => exercises.fold(0, (sum, e) => sum + e.sets.length);
+
+  /// The first not-yet-completed set across all exercises, in order — the one
+  /// the live screen points at and the bottom bar acts on. Null when every set
+  /// is done (or there are none).
+  ActiveSet? get currentSet {
+    for (final e in exercises) {
+      for (final s in e.sets) {
+        if (!s.isCompleted) return s;
+      }
+    }
+    return null;
+  }
+
+  /// The exercise owning [currentSet].
+  ActiveExercise? get currentExercise {
+    for (final e in exercises) {
+      for (final s in e.sets) {
+        if (!s.isCompleted) return e;
+      }
+    }
+    return null;
+  }
+
+  bool get allSetsDone =>
+      totalSetCount > 0 && completedSetCount == totalSetCount;
 
   double get totalVolume => exercises.fold(
         0.0,

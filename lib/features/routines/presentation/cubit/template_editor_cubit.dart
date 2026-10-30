@@ -51,12 +51,24 @@ class TemplateEditorCubit extends Cubit<TemplateEditorState> {
         TemplateExerciseDraft(
           id: _repository.newId(),
           exercise: exercise,
-          sets: List.generate(
-            3,
-            (_) => TemplateSetDraft(id: _repository.newId()),
-          ),
+          tracking: TrackingType.defaultFor(exercise.equipment),
+          // Start with a single set; "Add set" duplicates it.
+          sets: [TemplateSetDraft(id: _repository.newId())],
         ),
       );
+    }
+    _touch();
+  }
+
+  /// Switches how an exercise is measured, clearing values that no longer apply.
+  void setTracking(String exerciseDraftId, TrackingType type) {
+    final exercise = _findExercise(exerciseDraftId);
+    if (exercise == null || exercise.tracking == type) return;
+    exercise.tracking = type;
+    for (final s in exercise.sets) {
+      if (!type.hasWeight) s.targetWeight = null;
+      if (!type.hasReps) s.targetReps = null;
+      if (!type.isTimed) s.targetSeconds = null;
     }
     _touch();
   }
@@ -84,6 +96,7 @@ class TemplateEditorCubit extends Cubit<TemplateEditorState> {
         setType: last?.setType ?? SetType.working,
         targetReps: last?.targetReps,
         targetWeight: last?.targetWeight,
+        targetSeconds: last?.targetSeconds,
       ),
     );
     _touch();
@@ -109,6 +122,10 @@ class TemplateEditorCubit extends Cubit<TemplateEditorState> {
 
   void updateSetWeight(String exerciseDraftId, String setId, double? weight) {
     _findSet(exerciseDraftId, setId)?.targetWeight = weight;
+  }
+
+  void updateSetSeconds(String exerciseDraftId, String setId, int? seconds) {
+    _findSet(exerciseDraftId, setId)?.targetSeconds = seconds;
   }
 
   Future<bool> save() async {

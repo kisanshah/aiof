@@ -52,6 +52,7 @@ class TemplateRepository {
         TemplateExerciseDraft(
           id: te.id,
           exercise: master,
+          tracking: te.tracking,
           notes: te.notes,
           sets: sets
               .map((s) => TemplateSetDraft(
@@ -59,6 +60,7 @@ class TemplateRepository {
                     setType: s.setType,
                     targetReps: s.targetReps,
                     targetWeight: s.targetWeight,
+                    targetSeconds: s.targetSeconds,
                   ))
               .toList(),
         ),
@@ -100,6 +102,7 @@ class TemplateRepository {
           exerciseId: ex.exercise.id,
           orderIndex: i,
           notes: Value(ex.notes),
+          tracking: Value(ex.tracking),
         ),
       );
       for (var j = 0; j < ex.sets.length; j++) {
@@ -112,6 +115,7 @@ class TemplateRepository {
             setType: s.setType,
             targetReps: Value(s.targetReps),
             targetWeight: Value(s.targetWeight),
+            targetSeconds: Value(s.targetSeconds),
           ),
         );
       }
@@ -150,6 +154,7 @@ class TemplateRepository {
           .map((e) => TemplateExerciseDraft(
                 id: _uuid.v4(),
                 exercise: e.exercise,
+                tracking: e.tracking,
                 notes: e.notes,
                 sets: e.sets
                     .map((s) => TemplateSetDraft(
@@ -157,6 +162,7 @@ class TemplateRepository {
                           setType: s.setType,
                           targetReps: s.targetReps,
                           targetWeight: s.targetWeight,
+                          targetSeconds: s.targetSeconds,
                         ))
                     .toList(),
               ))

@@ -1,3 +1,4 @@
+import 'package:aiof/core/enums/enums.dart';
 import 'package:aiof/features/workout/domain/active_models.dart';
 import 'package:aiof/features/workout/presentation/widgets/live_set_row.dart';
 import 'package:flutter/material.dart';
@@ -14,10 +15,13 @@ void main() {
     await tester.pumpWidget(testHarness(LiveSetRow(
       position: 1,
       set: set,
+      tracking: TrackingType.weightReps,
+      isCurrent: false,
       onTypeTap: () {},
       onToggleComplete: () => toggled = true,
       onWeight: (_) {},
       onReps: (_) {},
+      onSeconds: (_) {},
       onDelete: () {},
     )));
 
@@ -38,10 +42,13 @@ void main() {
     await tester.pumpWidget(testHarness(LiveSetRow(
       position: 1,
       set: set,
+      tracking: TrackingType.weightReps,
+      isCurrent: false,
       onTypeTap: () {},
       onToggleComplete: () {},
       onWeight: (v) => reported = v,
       onReps: (_) {},
+      onSeconds: (_) {},
       onDelete: () {},
     )));
 

@@ -1005,8 +1005,16 @@ class $TemplateExercisesTable extends TemplateExercises
       'notes', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
   @override
+  late final GeneratedColumnWithTypeConverter<TrackingType, String> tracking =
+      GeneratedColumn<String>('tracking', aliasedName, false,
+              type: DriftSqlType.string,
+              requiredDuringInsert: false,
+              defaultValue: const Constant('weightReps'))
+          .withConverter<TrackingType>(
+              $TemplateExercisesTable.$convertertracking);
+  @override
   List<GeneratedColumn> get $columns =>
-      [id, templateId, exerciseId, orderIndex, notes];
+      [id, templateId, exerciseId, orderIndex, notes, tracking];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1069,6 +1077,9 @@ class $TemplateExercisesTable extends TemplateExercises
           .read(DriftSqlType.int, data['${effectivePrefix}order_index'])!,
       notes: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      tracking: $TemplateExercisesTable.$convertertracking.fromSql(
+          attachedDatabase.typeMapping
+              .read(DriftSqlType.string, data['${effectivePrefix}tracking'])!),
     );
   }
 
@@ -1076,6 +1087,9 @@ class $TemplateExercisesTable extends TemplateExercises
   $TemplateExercisesTable createAlias(String alias) {
     return $TemplateExercisesTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<TrackingType, String, String> $convertertracking =
+      const EnumNameConverter<TrackingType>(TrackingType.values);
 }
 
 class TemplateExercise extends DataClass
@@ -1085,12 +1099,16 @@ class TemplateExercise extends DataClass
   final String exerciseId;
   final int orderIndex;
   final String? notes;
+
+  /// How this exercise's sets are measured (weight+reps / reps-only / timed).
+  final TrackingType tracking;
   const TemplateExercise(
       {required this.id,
       required this.templateId,
       required this.exerciseId,
       required this.orderIndex,
-      this.notes});
+      this.notes,
+      required this.tracking});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1100,6 +1118,10 @@ class TemplateExercise extends DataClass
     map['order_index'] = Variable<int>(orderIndex);
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
+    }
+    {
+      map['tracking'] = Variable<String>(
+          $TemplateExercisesTable.$convertertracking.toSql(tracking));
     }
     return map;
   }
@@ -1112,6 +1134,7 @@ class TemplateExercise extends DataClass
       orderIndex: Value(orderIndex),
       notes:
           notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      tracking: Value(tracking),
     );
   }
 
@@ -1124,6 +1147,8 @@ class TemplateExercise extends DataClass
       exerciseId: serializer.fromJson<String>(json['exerciseId']),
       orderIndex: serializer.fromJson<int>(json['orderIndex']),
       notes: serializer.fromJson<String?>(json['notes']),
+      tracking: $TemplateExercisesTable.$convertertracking
+          .fromJson(serializer.fromJson<String>(json['tracking'])),
     );
   }
   @override
@@ -1135,6 +1160,8 @@ class TemplateExercise extends DataClass
       'exerciseId': serializer.toJson<String>(exerciseId),
       'orderIndex': serializer.toJson<int>(orderIndex),
       'notes': serializer.toJson<String?>(notes),
+      'tracking': serializer.toJson<String>(
+          $TemplateExercisesTable.$convertertracking.toJson(tracking)),
     };
   }
 
@@ -1143,13 +1170,15 @@ class TemplateExercise extends DataClass
           String? templateId,
           String? exerciseId,
           int? orderIndex,
-          Value<String?> notes = const Value.absent()}) =>
+          Value<String?> notes = const Value.absent(),
+          TrackingType? tracking}) =>
       TemplateExercise(
         id: id ?? this.id,
         templateId: templateId ?? this.templateId,
         exerciseId: exerciseId ?? this.exerciseId,
         orderIndex: orderIndex ?? this.orderIndex,
         notes: notes.present ? notes.value : this.notes,
+        tracking: tracking ?? this.tracking,
       );
   TemplateExercise copyWithCompanion(TemplateExercisesCompanion data) {
     return TemplateExercise(
@@ -1161,6 +1190,7 @@ class TemplateExercise extends DataClass
       orderIndex:
           data.orderIndex.present ? data.orderIndex.value : this.orderIndex,
       notes: data.notes.present ? data.notes.value : this.notes,
+      tracking: data.tracking.present ? data.tracking.value : this.tracking,
     );
   }
 
@@ -1171,14 +1201,15 @@ class TemplateExercise extends DataClass
           ..write('templateId: $templateId, ')
           ..write('exerciseId: $exerciseId, ')
           ..write('orderIndex: $orderIndex, ')
-          ..write('notes: $notes')
+          ..write('notes: $notes, ')
+          ..write('tracking: $tracking')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, templateId, exerciseId, orderIndex, notes);
+      Object.hash(id, templateId, exerciseId, orderIndex, notes, tracking);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1187,7 +1218,8 @@ class TemplateExercise extends DataClass
           other.templateId == this.templateId &&
           other.exerciseId == this.exerciseId &&
           other.orderIndex == this.orderIndex &&
-          other.notes == this.notes);
+          other.notes == this.notes &&
+          other.tracking == this.tracking);
 }
 
 class TemplateExercisesCompanion extends UpdateCompanion<TemplateExercise> {
@@ -1196,6 +1228,7 @@ class TemplateExercisesCompanion extends UpdateCompanion<TemplateExercise> {
   final Value<String> exerciseId;
   final Value<int> orderIndex;
   final Value<String?> notes;
+  final Value<TrackingType> tracking;
   final Value<int> rowid;
   const TemplateExercisesCompanion({
     this.id = const Value.absent(),
@@ -1203,6 +1236,7 @@ class TemplateExercisesCompanion extends UpdateCompanion<TemplateExercise> {
     this.exerciseId = const Value.absent(),
     this.orderIndex = const Value.absent(),
     this.notes = const Value.absent(),
+    this.tracking = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TemplateExercisesCompanion.insert({
@@ -1211,6 +1245,7 @@ class TemplateExercisesCompanion extends UpdateCompanion<TemplateExercise> {
     required String exerciseId,
     required int orderIndex,
     this.notes = const Value.absent(),
+    this.tracking = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         templateId = Value(templateId),
@@ -1222,6 +1257,7 @@ class TemplateExercisesCompanion extends UpdateCompanion<TemplateExercise> {
     Expression<String>? exerciseId,
     Expression<int>? orderIndex,
     Expression<String>? notes,
+    Expression<String>? tracking,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1230,6 +1266,7 @@ class TemplateExercisesCompanion extends UpdateCompanion<TemplateExercise> {
       if (exerciseId != null) 'exercise_id': exerciseId,
       if (orderIndex != null) 'order_index': orderIndex,
       if (notes != null) 'notes': notes,
+      if (tracking != null) 'tracking': tracking,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1240,6 +1277,7 @@ class TemplateExercisesCompanion extends UpdateCompanion<TemplateExercise> {
       Value<String>? exerciseId,
       Value<int>? orderIndex,
       Value<String?>? notes,
+      Value<TrackingType>? tracking,
       Value<int>? rowid}) {
     return TemplateExercisesCompanion(
       id: id ?? this.id,
@@ -1247,6 +1285,7 @@ class TemplateExercisesCompanion extends UpdateCompanion<TemplateExercise> {
       exerciseId: exerciseId ?? this.exerciseId,
       orderIndex: orderIndex ?? this.orderIndex,
       notes: notes ?? this.notes,
+      tracking: tracking ?? this.tracking,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1269,6 +1308,10 @@ class TemplateExercisesCompanion extends UpdateCompanion<TemplateExercise> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (tracking.present) {
+      map['tracking'] = Variable<String>(
+          $TemplateExercisesTable.$convertertracking.toSql(tracking.value));
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1283,6 +1326,7 @@ class TemplateExercisesCompanion extends UpdateCompanion<TemplateExercise> {
           ..write('exerciseId: $exerciseId, ')
           ..write('orderIndex: $orderIndex, ')
           ..write('notes: $notes, ')
+          ..write('tracking: $tracking, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1332,9 +1376,22 @@ class $TemplateSetsTable extends TemplateSets
   late final GeneratedColumn<double> targetWeight = GeneratedColumn<double>(
       'target_weight', aliasedName, true,
       type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _targetSecondsMeta =
+      const VerificationMeta('targetSeconds');
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, templateExerciseId, orderIndex, setType, targetReps, targetWeight];
+  late final GeneratedColumn<int> targetSeconds = GeneratedColumn<int>(
+      'target_seconds', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        templateExerciseId,
+        orderIndex,
+        setType,
+        targetReps,
+        targetWeight,
+        targetSeconds
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1378,6 +1435,12 @@ class $TemplateSetsTable extends TemplateSets
           targetWeight.isAcceptableOrUnknown(
               data['target_weight']!, _targetWeightMeta));
     }
+    if (data.containsKey('target_seconds')) {
+      context.handle(
+          _targetSecondsMeta,
+          targetSeconds.isAcceptableOrUnknown(
+              data['target_seconds']!, _targetSecondsMeta));
+    }
     return context;
   }
 
@@ -1400,6 +1463,8 @@ class $TemplateSetsTable extends TemplateSets
           .read(DriftSqlType.int, data['${effectivePrefix}target_reps']),
       targetWeight: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}target_weight']),
+      targetSeconds: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}target_seconds']),
     );
   }
 
@@ -1419,13 +1484,17 @@ class TemplateSet extends DataClass implements Insertable<TemplateSet> {
   final SetType setType;
   final int? targetReps;
   final double? targetWeight;
+
+  /// Target duration in seconds, for timed exercises.
+  final int? targetSeconds;
   const TemplateSet(
       {required this.id,
       required this.templateExerciseId,
       required this.orderIndex,
       required this.setType,
       this.targetReps,
-      this.targetWeight});
+      this.targetWeight,
+      this.targetSeconds});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1442,6 +1511,9 @@ class TemplateSet extends DataClass implements Insertable<TemplateSet> {
     if (!nullToAbsent || targetWeight != null) {
       map['target_weight'] = Variable<double>(targetWeight);
     }
+    if (!nullToAbsent || targetSeconds != null) {
+      map['target_seconds'] = Variable<int>(targetSeconds);
+    }
     return map;
   }
 
@@ -1457,6 +1529,9 @@ class TemplateSet extends DataClass implements Insertable<TemplateSet> {
       targetWeight: targetWeight == null && nullToAbsent
           ? const Value.absent()
           : Value(targetWeight),
+      targetSeconds: targetSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetSeconds),
     );
   }
 
@@ -1472,6 +1547,7 @@ class TemplateSet extends DataClass implements Insertable<TemplateSet> {
           .fromJson(serializer.fromJson<String>(json['setType'])),
       targetReps: serializer.fromJson<int?>(json['targetReps']),
       targetWeight: serializer.fromJson<double?>(json['targetWeight']),
+      targetSeconds: serializer.fromJson<int?>(json['targetSeconds']),
     );
   }
   @override
@@ -1485,6 +1561,7 @@ class TemplateSet extends DataClass implements Insertable<TemplateSet> {
           .toJson<String>($TemplateSetsTable.$convertersetType.toJson(setType)),
       'targetReps': serializer.toJson<int?>(targetReps),
       'targetWeight': serializer.toJson<double?>(targetWeight),
+      'targetSeconds': serializer.toJson<int?>(targetSeconds),
     };
   }
 
@@ -1494,7 +1571,8 @@ class TemplateSet extends DataClass implements Insertable<TemplateSet> {
           int? orderIndex,
           SetType? setType,
           Value<int?> targetReps = const Value.absent(),
-          Value<double?> targetWeight = const Value.absent()}) =>
+          Value<double?> targetWeight = const Value.absent(),
+          Value<int?> targetSeconds = const Value.absent()}) =>
       TemplateSet(
         id: id ?? this.id,
         templateExerciseId: templateExerciseId ?? this.templateExerciseId,
@@ -1503,6 +1581,8 @@ class TemplateSet extends DataClass implements Insertable<TemplateSet> {
         targetReps: targetReps.present ? targetReps.value : this.targetReps,
         targetWeight:
             targetWeight.present ? targetWeight.value : this.targetWeight,
+        targetSeconds:
+            targetSeconds.present ? targetSeconds.value : this.targetSeconds,
       );
   TemplateSet copyWithCompanion(TemplateSetsCompanion data) {
     return TemplateSet(
@@ -1518,6 +1598,9 @@ class TemplateSet extends DataClass implements Insertable<TemplateSet> {
       targetWeight: data.targetWeight.present
           ? data.targetWeight.value
           : this.targetWeight,
+      targetSeconds: data.targetSeconds.present
+          ? data.targetSeconds.value
+          : this.targetSeconds,
     );
   }
 
@@ -1529,14 +1612,15 @@ class TemplateSet extends DataClass implements Insertable<TemplateSet> {
           ..write('orderIndex: $orderIndex, ')
           ..write('setType: $setType, ')
           ..write('targetReps: $targetReps, ')
-          ..write('targetWeight: $targetWeight')
+          ..write('targetWeight: $targetWeight, ')
+          ..write('targetSeconds: $targetSeconds')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-      id, templateExerciseId, orderIndex, setType, targetReps, targetWeight);
+  int get hashCode => Object.hash(id, templateExerciseId, orderIndex, setType,
+      targetReps, targetWeight, targetSeconds);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1546,7 +1630,8 @@ class TemplateSet extends DataClass implements Insertable<TemplateSet> {
           other.orderIndex == this.orderIndex &&
           other.setType == this.setType &&
           other.targetReps == this.targetReps &&
-          other.targetWeight == this.targetWeight);
+          other.targetWeight == this.targetWeight &&
+          other.targetSeconds == this.targetSeconds);
 }
 
 class TemplateSetsCompanion extends UpdateCompanion<TemplateSet> {
@@ -1556,6 +1641,7 @@ class TemplateSetsCompanion extends UpdateCompanion<TemplateSet> {
   final Value<SetType> setType;
   final Value<int?> targetReps;
   final Value<double?> targetWeight;
+  final Value<int?> targetSeconds;
   final Value<int> rowid;
   const TemplateSetsCompanion({
     this.id = const Value.absent(),
@@ -1564,6 +1650,7 @@ class TemplateSetsCompanion extends UpdateCompanion<TemplateSet> {
     this.setType = const Value.absent(),
     this.targetReps = const Value.absent(),
     this.targetWeight = const Value.absent(),
+    this.targetSeconds = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TemplateSetsCompanion.insert({
@@ -1573,6 +1660,7 @@ class TemplateSetsCompanion extends UpdateCompanion<TemplateSet> {
     required SetType setType,
     this.targetReps = const Value.absent(),
     this.targetWeight = const Value.absent(),
+    this.targetSeconds = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         templateExerciseId = Value(templateExerciseId),
@@ -1585,6 +1673,7 @@ class TemplateSetsCompanion extends UpdateCompanion<TemplateSet> {
     Expression<String>? setType,
     Expression<int>? targetReps,
     Expression<double>? targetWeight,
+    Expression<int>? targetSeconds,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1595,6 +1684,7 @@ class TemplateSetsCompanion extends UpdateCompanion<TemplateSet> {
       if (setType != null) 'set_type': setType,
       if (targetReps != null) 'target_reps': targetReps,
       if (targetWeight != null) 'target_weight': targetWeight,
+      if (targetSeconds != null) 'target_seconds': targetSeconds,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1606,6 +1696,7 @@ class TemplateSetsCompanion extends UpdateCompanion<TemplateSet> {
       Value<SetType>? setType,
       Value<int?>? targetReps,
       Value<double?>? targetWeight,
+      Value<int?>? targetSeconds,
       Value<int>? rowid}) {
     return TemplateSetsCompanion(
       id: id ?? this.id,
@@ -1614,6 +1705,7 @@ class TemplateSetsCompanion extends UpdateCompanion<TemplateSet> {
       setType: setType ?? this.setType,
       targetReps: targetReps ?? this.targetReps,
       targetWeight: targetWeight ?? this.targetWeight,
+      targetSeconds: targetSeconds ?? this.targetSeconds,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1640,6 +1732,9 @@ class TemplateSetsCompanion extends UpdateCompanion<TemplateSet> {
     if (targetWeight.present) {
       map['target_weight'] = Variable<double>(targetWeight.value);
     }
+    if (targetSeconds.present) {
+      map['target_seconds'] = Variable<int>(targetSeconds.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1655,6 +1750,7 @@ class TemplateSetsCompanion extends UpdateCompanion<TemplateSet> {
           ..write('setType: $setType, ')
           ..write('targetReps: $targetReps, ')
           ..write('targetWeight: $targetWeight, ')
+          ..write('targetSeconds: $targetSeconds, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2077,6 +2173,14 @@ class $SessionExercisesTable extends SessionExercises
       'order_index', aliasedName, false,
       type: DriftSqlType.int, requiredDuringInsert: true);
   @override
+  late final GeneratedColumnWithTypeConverter<TrackingType, String> tracking =
+      GeneratedColumn<String>('tracking', aliasedName, false,
+              type: DriftSqlType.string,
+              requiredDuringInsert: false,
+              defaultValue: const Constant('weightReps'))
+          .withConverter<TrackingType>(
+              $SessionExercisesTable.$convertertracking);
+  @override
   List<GeneratedColumn> get $columns => [
         id,
         sessionId,
@@ -2085,7 +2189,8 @@ class $SessionExercisesTable extends SessionExercises
         primaryMuscle,
         secondaryMuscles,
         equipment,
-        orderIndex
+        orderIndex,
+        tracking
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2156,6 +2261,9 @@ class $SessionExercisesTable extends SessionExercises
               .read(DriftSqlType.string, data['${effectivePrefix}equipment'])!),
       orderIndex: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}order_index'])!,
+      tracking: $SessionExercisesTable.$convertertracking.fromSql(
+          attachedDatabase.typeMapping
+              .read(DriftSqlType.string, data['${effectivePrefix}tracking'])!),
     );
   }
 
@@ -2170,6 +2278,8 @@ class $SessionExercisesTable extends SessionExercises
       const MuscleListConverter();
   static JsonTypeConverter2<Equipment, String, String> $converterequipment =
       const EnumNameConverter<Equipment>(Equipment.values);
+  static JsonTypeConverter2<TrackingType, String, String> $convertertracking =
+      const EnumNameConverter<TrackingType>(TrackingType.values);
 }
 
 class SessionExercise extends DataClass implements Insertable<SessionExercise> {
@@ -2184,6 +2294,9 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
   final List<Muscle> secondaryMuscles;
   final Equipment equipment;
   final int orderIndex;
+
+  /// How this exercise's sets are measured (weight+reps / reps-only / timed).
+  final TrackingType tracking;
   const SessionExercise(
       {required this.id,
       required this.sessionId,
@@ -2192,7 +2305,8 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
       required this.primaryMuscle,
       required this.secondaryMuscles,
       required this.equipment,
-      required this.orderIndex});
+      required this.orderIndex,
+      required this.tracking});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2216,6 +2330,10 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
           $SessionExercisesTable.$converterequipment.toSql(equipment));
     }
     map['order_index'] = Variable<int>(orderIndex);
+    {
+      map['tracking'] = Variable<String>(
+          $SessionExercisesTable.$convertertracking.toSql(tracking));
+    }
     return map;
   }
 
@@ -2231,6 +2349,7 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
       secondaryMuscles: Value(secondaryMuscles),
       equipment: Value(equipment),
       orderIndex: Value(orderIndex),
+      tracking: Value(tracking),
     );
   }
 
@@ -2249,6 +2368,8 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
       equipment: $SessionExercisesTable.$converterequipment
           .fromJson(serializer.fromJson<String>(json['equipment'])),
       orderIndex: serializer.fromJson<int>(json['orderIndex']),
+      tracking: $SessionExercisesTable.$convertertracking
+          .fromJson(serializer.fromJson<String>(json['tracking'])),
     );
   }
   @override
@@ -2265,6 +2386,8 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
       'equipment': serializer.toJson<String>(
           $SessionExercisesTable.$converterequipment.toJson(equipment)),
       'orderIndex': serializer.toJson<int>(orderIndex),
+      'tracking': serializer.toJson<String>(
+          $SessionExercisesTable.$convertertracking.toJson(tracking)),
     };
   }
 
@@ -2276,7 +2399,8 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
           Muscle? primaryMuscle,
           List<Muscle>? secondaryMuscles,
           Equipment? equipment,
-          int? orderIndex}) =>
+          int? orderIndex,
+          TrackingType? tracking}) =>
       SessionExercise(
         id: id ?? this.id,
         sessionId: sessionId ?? this.sessionId,
@@ -2288,6 +2412,7 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
         secondaryMuscles: secondaryMuscles ?? this.secondaryMuscles,
         equipment: equipment ?? this.equipment,
         orderIndex: orderIndex ?? this.orderIndex,
+        tracking: tracking ?? this.tracking,
       );
   SessionExercise copyWithCompanion(SessionExercisesCompanion data) {
     return SessionExercise(
@@ -2306,6 +2431,7 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
       equipment: data.equipment.present ? data.equipment.value : this.equipment,
       orderIndex:
           data.orderIndex.present ? data.orderIndex.value : this.orderIndex,
+      tracking: data.tracking.present ? data.tracking.value : this.tracking,
     );
   }
 
@@ -2319,14 +2445,15 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
           ..write('primaryMuscle: $primaryMuscle, ')
           ..write('secondaryMuscles: $secondaryMuscles, ')
           ..write('equipment: $equipment, ')
-          ..write('orderIndex: $orderIndex')
+          ..write('orderIndex: $orderIndex, ')
+          ..write('tracking: $tracking')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(id, sessionId, sourceExerciseId, name,
-      primaryMuscle, secondaryMuscles, equipment, orderIndex);
+      primaryMuscle, secondaryMuscles, equipment, orderIndex, tracking);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2338,7 +2465,8 @@ class SessionExercise extends DataClass implements Insertable<SessionExercise> {
           other.primaryMuscle == this.primaryMuscle &&
           other.secondaryMuscles == this.secondaryMuscles &&
           other.equipment == this.equipment &&
-          other.orderIndex == this.orderIndex);
+          other.orderIndex == this.orderIndex &&
+          other.tracking == this.tracking);
 }
 
 class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
@@ -2350,6 +2478,7 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
   final Value<List<Muscle>> secondaryMuscles;
   final Value<Equipment> equipment;
   final Value<int> orderIndex;
+  final Value<TrackingType> tracking;
   final Value<int> rowid;
   const SessionExercisesCompanion({
     this.id = const Value.absent(),
@@ -2360,6 +2489,7 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
     this.secondaryMuscles = const Value.absent(),
     this.equipment = const Value.absent(),
     this.orderIndex = const Value.absent(),
+    this.tracking = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SessionExercisesCompanion.insert({
@@ -2371,6 +2501,7 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
     required List<Muscle> secondaryMuscles,
     required Equipment equipment,
     required int orderIndex,
+    this.tracking = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         sessionId = Value(sessionId),
@@ -2388,6 +2519,7 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
     Expression<String>? secondaryMuscles,
     Expression<String>? equipment,
     Expression<int>? orderIndex,
+    Expression<String>? tracking,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2399,6 +2531,7 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
       if (secondaryMuscles != null) 'secondary_muscles': secondaryMuscles,
       if (equipment != null) 'equipment': equipment,
       if (orderIndex != null) 'order_index': orderIndex,
+      if (tracking != null) 'tracking': tracking,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2412,6 +2545,7 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
       Value<List<Muscle>>? secondaryMuscles,
       Value<Equipment>? equipment,
       Value<int>? orderIndex,
+      Value<TrackingType>? tracking,
       Value<int>? rowid}) {
     return SessionExercisesCompanion(
       id: id ?? this.id,
@@ -2422,6 +2556,7 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
       secondaryMuscles: secondaryMuscles ?? this.secondaryMuscles,
       equipment: equipment ?? this.equipment,
       orderIndex: orderIndex ?? this.orderIndex,
+      tracking: tracking ?? this.tracking,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2458,6 +2593,10 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
     if (orderIndex.present) {
       map['order_index'] = Variable<int>(orderIndex.value);
     }
+    if (tracking.present) {
+      map['tracking'] = Variable<String>(
+          $SessionExercisesTable.$convertertracking.toSql(tracking.value));
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2475,6 +2614,7 @@ class SessionExercisesCompanion extends UpdateCompanion<SessionExercise> {
           ..write('secondaryMuscles: $secondaryMuscles, ')
           ..write('equipment: $equipment, ')
           ..write('orderIndex: $orderIndex, ')
+          ..write('tracking: $tracking, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2524,6 +2664,12 @@ class $SessionSetsTable extends SessionSets
   late final GeneratedColumn<double> targetWeight = GeneratedColumn<double>(
       'target_weight', aliasedName, true,
       type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _targetSecondsMeta =
+      const VerificationMeta('targetSeconds');
+  @override
+  late final GeneratedColumn<int> targetSeconds = GeneratedColumn<int>(
+      'target_seconds', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _actualRepsMeta =
       const VerificationMeta('actualReps');
   @override
@@ -2536,6 +2682,12 @@ class $SessionSetsTable extends SessionSets
   late final GeneratedColumn<double> actualWeight = GeneratedColumn<double>(
       'actual_weight', aliasedName, true,
       type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _actualSecondsMeta =
+      const VerificationMeta('actualSeconds');
+  @override
+  late final GeneratedColumn<int> actualSeconds = GeneratedColumn<int>(
+      'actual_seconds', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _isCompletedMeta =
       const VerificationMeta('isCompleted');
   @override
@@ -2560,8 +2712,10 @@ class $SessionSetsTable extends SessionSets
         setType,
         targetReps,
         targetWeight,
+        targetSeconds,
         actualReps,
         actualWeight,
+        actualSeconds,
         isCompleted,
         completedAt
       ];
@@ -2608,6 +2762,12 @@ class $SessionSetsTable extends SessionSets
           targetWeight.isAcceptableOrUnknown(
               data['target_weight']!, _targetWeightMeta));
     }
+    if (data.containsKey('target_seconds')) {
+      context.handle(
+          _targetSecondsMeta,
+          targetSeconds.isAcceptableOrUnknown(
+              data['target_seconds']!, _targetSecondsMeta));
+    }
     if (data.containsKey('actual_reps')) {
       context.handle(
           _actualRepsMeta,
@@ -2619,6 +2779,12 @@ class $SessionSetsTable extends SessionSets
           _actualWeightMeta,
           actualWeight.isAcceptableOrUnknown(
               data['actual_weight']!, _actualWeightMeta));
+    }
+    if (data.containsKey('actual_seconds')) {
+      context.handle(
+          _actualSecondsMeta,
+          actualSeconds.isAcceptableOrUnknown(
+              data['actual_seconds']!, _actualSecondsMeta));
     }
     if (data.containsKey('is_completed')) {
       context.handle(
@@ -2654,10 +2820,14 @@ class $SessionSetsTable extends SessionSets
           .read(DriftSqlType.int, data['${effectivePrefix}target_reps']),
       targetWeight: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}target_weight']),
+      targetSeconds: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}target_seconds']),
       actualReps: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}actual_reps']),
       actualWeight: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}actual_weight']),
+      actualSeconds: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}actual_seconds']),
       isCompleted: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}is_completed'])!,
       completedAt: attachedDatabase.typeMapping
@@ -2681,8 +2851,10 @@ class SessionSet extends DataClass implements Insertable<SessionSet> {
   final SetType setType;
   final int? targetReps;
   final double? targetWeight;
+  final int? targetSeconds;
   final int? actualReps;
   final double? actualWeight;
+  final int? actualSeconds;
   final bool isCompleted;
   final int? completedAt;
   const SessionSet(
@@ -2692,8 +2864,10 @@ class SessionSet extends DataClass implements Insertable<SessionSet> {
       required this.setType,
       this.targetReps,
       this.targetWeight,
+      this.targetSeconds,
       this.actualReps,
       this.actualWeight,
+      this.actualSeconds,
       required this.isCompleted,
       this.completedAt});
   @override
@@ -2712,11 +2886,17 @@ class SessionSet extends DataClass implements Insertable<SessionSet> {
     if (!nullToAbsent || targetWeight != null) {
       map['target_weight'] = Variable<double>(targetWeight);
     }
+    if (!nullToAbsent || targetSeconds != null) {
+      map['target_seconds'] = Variable<int>(targetSeconds);
+    }
     if (!nullToAbsent || actualReps != null) {
       map['actual_reps'] = Variable<int>(actualReps);
     }
     if (!nullToAbsent || actualWeight != null) {
       map['actual_weight'] = Variable<double>(actualWeight);
+    }
+    if (!nullToAbsent || actualSeconds != null) {
+      map['actual_seconds'] = Variable<int>(actualSeconds);
     }
     map['is_completed'] = Variable<bool>(isCompleted);
     if (!nullToAbsent || completedAt != null) {
@@ -2737,12 +2917,18 @@ class SessionSet extends DataClass implements Insertable<SessionSet> {
       targetWeight: targetWeight == null && nullToAbsent
           ? const Value.absent()
           : Value(targetWeight),
+      targetSeconds: targetSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetSeconds),
       actualReps: actualReps == null && nullToAbsent
           ? const Value.absent()
           : Value(actualReps),
       actualWeight: actualWeight == null && nullToAbsent
           ? const Value.absent()
           : Value(actualWeight),
+      actualSeconds: actualSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(actualSeconds),
       isCompleted: Value(isCompleted),
       completedAt: completedAt == null && nullToAbsent
           ? const Value.absent()
@@ -2761,8 +2947,10 @@ class SessionSet extends DataClass implements Insertable<SessionSet> {
           .fromJson(serializer.fromJson<String>(json['setType'])),
       targetReps: serializer.fromJson<int?>(json['targetReps']),
       targetWeight: serializer.fromJson<double?>(json['targetWeight']),
+      targetSeconds: serializer.fromJson<int?>(json['targetSeconds']),
       actualReps: serializer.fromJson<int?>(json['actualReps']),
       actualWeight: serializer.fromJson<double?>(json['actualWeight']),
+      actualSeconds: serializer.fromJson<int?>(json['actualSeconds']),
       isCompleted: serializer.fromJson<bool>(json['isCompleted']),
       completedAt: serializer.fromJson<int?>(json['completedAt']),
     );
@@ -2778,8 +2966,10 @@ class SessionSet extends DataClass implements Insertable<SessionSet> {
           .toJson<String>($SessionSetsTable.$convertersetType.toJson(setType)),
       'targetReps': serializer.toJson<int?>(targetReps),
       'targetWeight': serializer.toJson<double?>(targetWeight),
+      'targetSeconds': serializer.toJson<int?>(targetSeconds),
       'actualReps': serializer.toJson<int?>(actualReps),
       'actualWeight': serializer.toJson<double?>(actualWeight),
+      'actualSeconds': serializer.toJson<int?>(actualSeconds),
       'isCompleted': serializer.toJson<bool>(isCompleted),
       'completedAt': serializer.toJson<int?>(completedAt),
     };
@@ -2792,8 +2982,10 @@ class SessionSet extends DataClass implements Insertable<SessionSet> {
           SetType? setType,
           Value<int?> targetReps = const Value.absent(),
           Value<double?> targetWeight = const Value.absent(),
+          Value<int?> targetSeconds = const Value.absent(),
           Value<int?> actualReps = const Value.absent(),
           Value<double?> actualWeight = const Value.absent(),
+          Value<int?> actualSeconds = const Value.absent(),
           bool? isCompleted,
           Value<int?> completedAt = const Value.absent()}) =>
       SessionSet(
@@ -2804,9 +2996,13 @@ class SessionSet extends DataClass implements Insertable<SessionSet> {
         targetReps: targetReps.present ? targetReps.value : this.targetReps,
         targetWeight:
             targetWeight.present ? targetWeight.value : this.targetWeight,
+        targetSeconds:
+            targetSeconds.present ? targetSeconds.value : this.targetSeconds,
         actualReps: actualReps.present ? actualReps.value : this.actualReps,
         actualWeight:
             actualWeight.present ? actualWeight.value : this.actualWeight,
+        actualSeconds:
+            actualSeconds.present ? actualSeconds.value : this.actualSeconds,
         isCompleted: isCompleted ?? this.isCompleted,
         completedAt: completedAt.present ? completedAt.value : this.completedAt,
       );
@@ -2824,11 +3020,17 @@ class SessionSet extends DataClass implements Insertable<SessionSet> {
       targetWeight: data.targetWeight.present
           ? data.targetWeight.value
           : this.targetWeight,
+      targetSeconds: data.targetSeconds.present
+          ? data.targetSeconds.value
+          : this.targetSeconds,
       actualReps:
           data.actualReps.present ? data.actualReps.value : this.actualReps,
       actualWeight: data.actualWeight.present
           ? data.actualWeight.value
           : this.actualWeight,
+      actualSeconds: data.actualSeconds.present
+          ? data.actualSeconds.value
+          : this.actualSeconds,
       isCompleted:
           data.isCompleted.present ? data.isCompleted.value : this.isCompleted,
       completedAt:
@@ -2845,8 +3047,10 @@ class SessionSet extends DataClass implements Insertable<SessionSet> {
           ..write('setType: $setType, ')
           ..write('targetReps: $targetReps, ')
           ..write('targetWeight: $targetWeight, ')
+          ..write('targetSeconds: $targetSeconds, ')
           ..write('actualReps: $actualReps, ')
           ..write('actualWeight: $actualWeight, ')
+          ..write('actualSeconds: $actualSeconds, ')
           ..write('isCompleted: $isCompleted, ')
           ..write('completedAt: $completedAt')
           ..write(')'))
@@ -2861,8 +3065,10 @@ class SessionSet extends DataClass implements Insertable<SessionSet> {
       setType,
       targetReps,
       targetWeight,
+      targetSeconds,
       actualReps,
       actualWeight,
+      actualSeconds,
       isCompleted,
       completedAt);
   @override
@@ -2875,8 +3081,10 @@ class SessionSet extends DataClass implements Insertable<SessionSet> {
           other.setType == this.setType &&
           other.targetReps == this.targetReps &&
           other.targetWeight == this.targetWeight &&
+          other.targetSeconds == this.targetSeconds &&
           other.actualReps == this.actualReps &&
           other.actualWeight == this.actualWeight &&
+          other.actualSeconds == this.actualSeconds &&
           other.isCompleted == this.isCompleted &&
           other.completedAt == this.completedAt);
 }
@@ -2888,8 +3096,10 @@ class SessionSetsCompanion extends UpdateCompanion<SessionSet> {
   final Value<SetType> setType;
   final Value<int?> targetReps;
   final Value<double?> targetWeight;
+  final Value<int?> targetSeconds;
   final Value<int?> actualReps;
   final Value<double?> actualWeight;
+  final Value<int?> actualSeconds;
   final Value<bool> isCompleted;
   final Value<int?> completedAt;
   final Value<int> rowid;
@@ -2900,8 +3110,10 @@ class SessionSetsCompanion extends UpdateCompanion<SessionSet> {
     this.setType = const Value.absent(),
     this.targetReps = const Value.absent(),
     this.targetWeight = const Value.absent(),
+    this.targetSeconds = const Value.absent(),
     this.actualReps = const Value.absent(),
     this.actualWeight = const Value.absent(),
+    this.actualSeconds = const Value.absent(),
     this.isCompleted = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2913,8 +3125,10 @@ class SessionSetsCompanion extends UpdateCompanion<SessionSet> {
     required SetType setType,
     this.targetReps = const Value.absent(),
     this.targetWeight = const Value.absent(),
+    this.targetSeconds = const Value.absent(),
     this.actualReps = const Value.absent(),
     this.actualWeight = const Value.absent(),
+    this.actualSeconds = const Value.absent(),
     this.isCompleted = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2929,8 +3143,10 @@ class SessionSetsCompanion extends UpdateCompanion<SessionSet> {
     Expression<String>? setType,
     Expression<int>? targetReps,
     Expression<double>? targetWeight,
+    Expression<int>? targetSeconds,
     Expression<int>? actualReps,
     Expression<double>? actualWeight,
+    Expression<int>? actualSeconds,
     Expression<bool>? isCompleted,
     Expression<int>? completedAt,
     Expression<int>? rowid,
@@ -2942,8 +3158,10 @@ class SessionSetsCompanion extends UpdateCompanion<SessionSet> {
       if (setType != null) 'set_type': setType,
       if (targetReps != null) 'target_reps': targetReps,
       if (targetWeight != null) 'target_weight': targetWeight,
+      if (targetSeconds != null) 'target_seconds': targetSeconds,
       if (actualReps != null) 'actual_reps': actualReps,
       if (actualWeight != null) 'actual_weight': actualWeight,
+      if (actualSeconds != null) 'actual_seconds': actualSeconds,
       if (isCompleted != null) 'is_completed': isCompleted,
       if (completedAt != null) 'completed_at': completedAt,
       if (rowid != null) 'rowid': rowid,
@@ -2957,8 +3175,10 @@ class SessionSetsCompanion extends UpdateCompanion<SessionSet> {
       Value<SetType>? setType,
       Value<int?>? targetReps,
       Value<double?>? targetWeight,
+      Value<int?>? targetSeconds,
       Value<int?>? actualReps,
       Value<double?>? actualWeight,
+      Value<int?>? actualSeconds,
       Value<bool>? isCompleted,
       Value<int?>? completedAt,
       Value<int>? rowid}) {
@@ -2969,8 +3189,10 @@ class SessionSetsCompanion extends UpdateCompanion<SessionSet> {
       setType: setType ?? this.setType,
       targetReps: targetReps ?? this.targetReps,
       targetWeight: targetWeight ?? this.targetWeight,
+      targetSeconds: targetSeconds ?? this.targetSeconds,
       actualReps: actualReps ?? this.actualReps,
       actualWeight: actualWeight ?? this.actualWeight,
+      actualSeconds: actualSeconds ?? this.actualSeconds,
       isCompleted: isCompleted ?? this.isCompleted,
       completedAt: completedAt ?? this.completedAt,
       rowid: rowid ?? this.rowid,
@@ -2999,11 +3221,17 @@ class SessionSetsCompanion extends UpdateCompanion<SessionSet> {
     if (targetWeight.present) {
       map['target_weight'] = Variable<double>(targetWeight.value);
     }
+    if (targetSeconds.present) {
+      map['target_seconds'] = Variable<int>(targetSeconds.value);
+    }
     if (actualReps.present) {
       map['actual_reps'] = Variable<int>(actualReps.value);
     }
     if (actualWeight.present) {
       map['actual_weight'] = Variable<double>(actualWeight.value);
+    }
+    if (actualSeconds.present) {
+      map['actual_seconds'] = Variable<int>(actualSeconds.value);
     }
     if (isCompleted.present) {
       map['is_completed'] = Variable<bool>(isCompleted.value);
@@ -3026,8 +3254,10 @@ class SessionSetsCompanion extends UpdateCompanion<SessionSet> {
           ..write('setType: $setType, ')
           ..write('targetReps: $targetReps, ')
           ..write('targetWeight: $targetWeight, ')
+          ..write('targetSeconds: $targetSeconds, ')
           ..write('actualReps: $actualReps, ')
           ..write('actualWeight: $actualWeight, ')
+          ..write('actualSeconds: $actualSeconds, ')
           ..write('isCompleted: $isCompleted, ')
           ..write('completedAt: $completedAt, ')
           ..write('rowid: $rowid')
@@ -6963,6 +7193,7 @@ typedef $$TemplateExercisesTableCreateCompanionBuilder
   required String exerciseId,
   required int orderIndex,
   Value<String?> notes,
+  Value<TrackingType> tracking,
   Value<int> rowid,
 });
 typedef $$TemplateExercisesTableUpdateCompanionBuilder
@@ -6972,6 +7203,7 @@ typedef $$TemplateExercisesTableUpdateCompanionBuilder
   Value<String> exerciseId,
   Value<int> orderIndex,
   Value<String?> notes,
+  Value<TrackingType> tracking,
   Value<int> rowid,
 });
 
@@ -7045,6 +7277,11 @@ class $$TemplateExercisesTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
       column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<TrackingType, TrackingType, String>
+      get tracking => $composableBuilder(
+          column: $table.tracking,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
 
   $$RoutineTemplatesTableFilterComposer get templateId {
     final $$RoutineTemplatesTableFilterComposer composer = $composerBuilder(
@@ -7126,6 +7363,9 @@ class $$TemplateExercisesTableOrderingComposer
   ColumnOrderings<String> get notes => $composableBuilder(
       column: $table.notes, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get tracking => $composableBuilder(
+      column: $table.tracking, builder: (column) => ColumnOrderings(column));
+
   $$RoutineTemplatesTableOrderingComposer get templateId {
     final $$RoutineTemplatesTableOrderingComposer composer = $composerBuilder(
         composer: this,
@@ -7184,6 +7424,9 @@ class $$TemplateExercisesTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TrackingType, String> get tracking =>
+      $composableBuilder(column: $table.tracking, builder: (column) => column);
 
   $$RoutineTemplatesTableAnnotationComposer get templateId {
     final $$RoutineTemplatesTableAnnotationComposer composer = $composerBuilder(
@@ -7278,6 +7521,7 @@ class $$TemplateExercisesTableTableManager extends RootTableManager<
             Value<String> exerciseId = const Value.absent(),
             Value<int> orderIndex = const Value.absent(),
             Value<String?> notes = const Value.absent(),
+            Value<TrackingType> tracking = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TemplateExercisesCompanion(
@@ -7286,6 +7530,7 @@ class $$TemplateExercisesTableTableManager extends RootTableManager<
             exerciseId: exerciseId,
             orderIndex: orderIndex,
             notes: notes,
+            tracking: tracking,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -7294,6 +7539,7 @@ class $$TemplateExercisesTableTableManager extends RootTableManager<
             required String exerciseId,
             required int orderIndex,
             Value<String?> notes = const Value.absent(),
+            Value<TrackingType> tracking = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TemplateExercisesCompanion.insert(
@@ -7302,6 +7548,7 @@ class $$TemplateExercisesTableTableManager extends RootTableManager<
             exerciseId: exerciseId,
             orderIndex: orderIndex,
             notes: notes,
+            tracking: tracking,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -7398,6 +7645,7 @@ typedef $$TemplateSetsTableCreateCompanionBuilder = TemplateSetsCompanion
   required SetType setType,
   Value<int?> targetReps,
   Value<double?> targetWeight,
+  Value<int?> targetSeconds,
   Value<int> rowid,
 });
 typedef $$TemplateSetsTableUpdateCompanionBuilder = TemplateSetsCompanion
@@ -7408,6 +7656,7 @@ typedef $$TemplateSetsTableUpdateCompanionBuilder = TemplateSetsCompanion
   Value<SetType> setType,
   Value<int?> targetReps,
   Value<double?> targetWeight,
+  Value<int?> targetSeconds,
   Value<int> rowid,
 });
 
@@ -7458,6 +7707,9 @@ class $$TemplateSetsTableFilterComposer
   ColumnFilters<double> get targetWeight => $composableBuilder(
       column: $table.targetWeight, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<int> get targetSeconds => $composableBuilder(
+      column: $table.targetSeconds, builder: (column) => ColumnFilters(column));
+
   $$TemplateExercisesTableFilterComposer get templateExerciseId {
     final $$TemplateExercisesTableFilterComposer composer = $composerBuilder(
         composer: this,
@@ -7504,6 +7756,10 @@ class $$TemplateSetsTableOrderingComposer
       column: $table.targetWeight,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get targetSeconds => $composableBuilder(
+      column: $table.targetSeconds,
+      builder: (column) => ColumnOrderings(column));
+
   $$TemplateExercisesTableOrderingComposer get templateExerciseId {
     final $$TemplateExercisesTableOrderingComposer composer = $composerBuilder(
         composer: this,
@@ -7548,6 +7804,9 @@ class $$TemplateSetsTableAnnotationComposer
 
   GeneratedColumn<double> get targetWeight => $composableBuilder(
       column: $table.targetWeight, builder: (column) => column);
+
+  GeneratedColumn<int> get targetSeconds => $composableBuilder(
+      column: $table.targetSeconds, builder: (column) => column);
 
   $$TemplateExercisesTableAnnotationComposer get templateExerciseId {
     final $$TemplateExercisesTableAnnotationComposer composer =
@@ -7600,6 +7859,7 @@ class $$TemplateSetsTableTableManager extends RootTableManager<
             Value<SetType> setType = const Value.absent(),
             Value<int?> targetReps = const Value.absent(),
             Value<double?> targetWeight = const Value.absent(),
+            Value<int?> targetSeconds = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TemplateSetsCompanion(
@@ -7609,6 +7869,7 @@ class $$TemplateSetsTableTableManager extends RootTableManager<
             setType: setType,
             targetReps: targetReps,
             targetWeight: targetWeight,
+            targetSeconds: targetSeconds,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -7618,6 +7879,7 @@ class $$TemplateSetsTableTableManager extends RootTableManager<
             required SetType setType,
             Value<int?> targetReps = const Value.absent(),
             Value<double?> targetWeight = const Value.absent(),
+            Value<int?> targetSeconds = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TemplateSetsCompanion.insert(
@@ -7627,6 +7889,7 @@ class $$TemplateSetsTableTableManager extends RootTableManager<
             setType: setType,
             targetReps: targetReps,
             targetWeight: targetWeight,
+            targetSeconds: targetSeconds,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -7974,6 +8237,7 @@ typedef $$SessionExercisesTableCreateCompanionBuilder
   required List<Muscle> secondaryMuscles,
   required Equipment equipment,
   required int orderIndex,
+  Value<TrackingType> tracking,
   Value<int> rowid,
 });
 typedef $$SessionExercisesTableUpdateCompanionBuilder
@@ -7986,6 +8250,7 @@ typedef $$SessionExercisesTableUpdateCompanionBuilder
   Value<List<Muscle>> secondaryMuscles,
   Value<Equipment> equipment,
   Value<int> orderIndex,
+  Value<TrackingType> tracking,
   Value<int> rowid,
 });
 
@@ -8064,6 +8329,11 @@ class $$SessionExercisesTableFilterComposer
   ColumnFilters<int> get orderIndex => $composableBuilder(
       column: $table.orderIndex, builder: (column) => ColumnFilters(column));
 
+  ColumnWithTypeConverterFilters<TrackingType, TrackingType, String>
+      get tracking => $composableBuilder(
+          column: $table.tracking,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
   $$WorkoutSessionsTableFilterComposer get sessionId {
     final $$WorkoutSessionsTableFilterComposer composer = $composerBuilder(
         composer: this,
@@ -8139,6 +8409,9 @@ class $$SessionExercisesTableOrderingComposer
   ColumnOrderings<int> get orderIndex => $composableBuilder(
       column: $table.orderIndex, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get tracking => $composableBuilder(
+      column: $table.tracking, builder: (column) => ColumnOrderings(column));
+
   $$WorkoutSessionsTableOrderingComposer get sessionId {
     final $$WorkoutSessionsTableOrderingComposer composer = $composerBuilder(
         composer: this,
@@ -8191,6 +8464,9 @@ class $$SessionExercisesTableAnnotationComposer
 
   GeneratedColumn<int> get orderIndex => $composableBuilder(
       column: $table.orderIndex, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TrackingType, String> get tracking =>
+      $composableBuilder(column: $table.tracking, builder: (column) => column);
 
   $$WorkoutSessionsTableAnnotationComposer get sessionId {
     final $$WorkoutSessionsTableAnnotationComposer composer = $composerBuilder(
@@ -8266,6 +8542,7 @@ class $$SessionExercisesTableTableManager extends RootTableManager<
             Value<List<Muscle>> secondaryMuscles = const Value.absent(),
             Value<Equipment> equipment = const Value.absent(),
             Value<int> orderIndex = const Value.absent(),
+            Value<TrackingType> tracking = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               SessionExercisesCompanion(
@@ -8277,6 +8554,7 @@ class $$SessionExercisesTableTableManager extends RootTableManager<
             secondaryMuscles: secondaryMuscles,
             equipment: equipment,
             orderIndex: orderIndex,
+            tracking: tracking,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -8288,6 +8566,7 @@ class $$SessionExercisesTableTableManager extends RootTableManager<
             required List<Muscle> secondaryMuscles,
             required Equipment equipment,
             required int orderIndex,
+            Value<TrackingType> tracking = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               SessionExercisesCompanion.insert(
@@ -8299,6 +8578,7 @@ class $$SessionExercisesTableTableManager extends RootTableManager<
             secondaryMuscles: secondaryMuscles,
             equipment: equipment,
             orderIndex: orderIndex,
+            tracking: tracking,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -8381,8 +8661,10 @@ typedef $$SessionSetsTableCreateCompanionBuilder = SessionSetsCompanion
   required SetType setType,
   Value<int?> targetReps,
   Value<double?> targetWeight,
+  Value<int?> targetSeconds,
   Value<int?> actualReps,
   Value<double?> actualWeight,
+  Value<int?> actualSeconds,
   Value<bool> isCompleted,
   Value<int?> completedAt,
   Value<int> rowid,
@@ -8395,8 +8677,10 @@ typedef $$SessionSetsTableUpdateCompanionBuilder = SessionSetsCompanion
   Value<SetType> setType,
   Value<int?> targetReps,
   Value<double?> targetWeight,
+  Value<int?> targetSeconds,
   Value<int?> actualReps,
   Value<double?> actualWeight,
+  Value<int?> actualSeconds,
   Value<bool> isCompleted,
   Value<int?> completedAt,
   Value<int> rowid,
@@ -8449,11 +8733,17 @@ class $$SessionSetsTableFilterComposer
   ColumnFilters<double> get targetWeight => $composableBuilder(
       column: $table.targetWeight, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<int> get targetSeconds => $composableBuilder(
+      column: $table.targetSeconds, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<int> get actualReps => $composableBuilder(
       column: $table.actualReps, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<double> get actualWeight => $composableBuilder(
       column: $table.actualWeight, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get actualSeconds => $composableBuilder(
+      column: $table.actualSeconds, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<bool> get isCompleted => $composableBuilder(
       column: $table.isCompleted, builder: (column) => ColumnFilters(column));
@@ -8507,11 +8797,19 @@ class $$SessionSetsTableOrderingComposer
       column: $table.targetWeight,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get targetSeconds => $composableBuilder(
+      column: $table.targetSeconds,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get actualReps => $composableBuilder(
       column: $table.actualReps, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<double> get actualWeight => $composableBuilder(
       column: $table.actualWeight,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get actualSeconds => $composableBuilder(
+      column: $table.actualSeconds,
       builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<bool> get isCompleted => $composableBuilder(
@@ -8565,11 +8863,17 @@ class $$SessionSetsTableAnnotationComposer
   GeneratedColumn<double> get targetWeight => $composableBuilder(
       column: $table.targetWeight, builder: (column) => column);
 
+  GeneratedColumn<int> get targetSeconds => $composableBuilder(
+      column: $table.targetSeconds, builder: (column) => column);
+
   GeneratedColumn<int> get actualReps => $composableBuilder(
       column: $table.actualReps, builder: (column) => column);
 
   GeneratedColumn<double> get actualWeight => $composableBuilder(
       column: $table.actualWeight, builder: (column) => column);
+
+  GeneratedColumn<int> get actualSeconds => $composableBuilder(
+      column: $table.actualSeconds, builder: (column) => column);
 
   GeneratedColumn<bool> get isCompleted => $composableBuilder(
       column: $table.isCompleted, builder: (column) => column);
@@ -8627,8 +8931,10 @@ class $$SessionSetsTableTableManager extends RootTableManager<
             Value<SetType> setType = const Value.absent(),
             Value<int?> targetReps = const Value.absent(),
             Value<double?> targetWeight = const Value.absent(),
+            Value<int?> targetSeconds = const Value.absent(),
             Value<int?> actualReps = const Value.absent(),
             Value<double?> actualWeight = const Value.absent(),
+            Value<int?> actualSeconds = const Value.absent(),
             Value<bool> isCompleted = const Value.absent(),
             Value<int?> completedAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
@@ -8640,8 +8946,10 @@ class $$SessionSetsTableTableManager extends RootTableManager<
             setType: setType,
             targetReps: targetReps,
             targetWeight: targetWeight,
+            targetSeconds: targetSeconds,
             actualReps: actualReps,
             actualWeight: actualWeight,
+            actualSeconds: actualSeconds,
             isCompleted: isCompleted,
             completedAt: completedAt,
             rowid: rowid,
@@ -8653,8 +8961,10 @@ class $$SessionSetsTableTableManager extends RootTableManager<
             required SetType setType,
             Value<int?> targetReps = const Value.absent(),
             Value<double?> targetWeight = const Value.absent(),
+            Value<int?> targetSeconds = const Value.absent(),
             Value<int?> actualReps = const Value.absent(),
             Value<double?> actualWeight = const Value.absent(),
+            Value<int?> actualSeconds = const Value.absent(),
             Value<bool> isCompleted = const Value.absent(),
             Value<int?> completedAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
@@ -8666,8 +8976,10 @@ class $$SessionSetsTableTableManager extends RootTableManager<
             setType: setType,
             targetReps: targetReps,
             targetWeight: targetWeight,
+            targetSeconds: targetSeconds,
             actualReps: actualReps,
             actualWeight: actualWeight,
+            actualSeconds: actualSeconds,
             isCompleted: isCompleted,
             completedAt: completedAt,
             rowid: rowid,

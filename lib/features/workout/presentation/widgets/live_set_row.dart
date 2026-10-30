@@ -9,27 +9,34 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/active_models.dart';
 
-/// One live set row: tappable set-type badge, ghost-text target weight/reps
-/// inputs, and a one-tap completion checkbox. Owns its controllers; the target
-/// values show as placeholder ghost text until the set is completed or typed.
+/// One live set row: tappable set-type badge, ghost-text target inputs that
+/// adapt to the exercise's [tracking] mode, and a one-tap completion checkbox.
+/// Owns its controllers; the target values show as placeholder ghost text until
+/// the set is completed or typed. The current (next-up) set is highlighted.
 class LiveSetRow extends StatefulWidget {
   const LiveSetRow({
     super.key,
     required this.position,
     required this.set,
+    required this.tracking,
+    required this.isCurrent,
     required this.onTypeTap,
     required this.onToggleComplete,
     required this.onWeight,
     required this.onReps,
+    required this.onSeconds,
     required this.onDelete,
   });
 
   final int position;
   final ActiveSet set;
+  final TrackingType tracking;
+  final bool isCurrent;
   final VoidCallback onTypeTap;
   final VoidCallback onToggleComplete;
   final ValueChanged<double?> onWeight;
   final ValueChanged<int?> onReps;
+  final ValueChanged<int?> onSeconds;
   final VoidCallback onDelete;
 
   @override
@@ -38,8 +45,7 @@ class LiveSetRow extends StatefulWidget {
 
 class _LiveSetRowState extends State<LiveSetRow> {
   /// Weights persist in kilograms, so the field shows the value converted into
-  /// the active unit and converts back on every keystroke. Without this an
-  /// imperial user's "225" would be stored as 225 kg and read back as 496 lb.
+  /// the active unit and converts back on every keystroke.
   UnitSystem get _units => context.read<SettingsCubit>().state.unitSystem;
 
   String _display(double? kg) =>
@@ -48,6 +54,8 @@ class _LiveSetRowState extends State<LiveSetRow> {
   late final TextEditingController _weight = TextEditingController();
   late final TextEditingController _reps =
       TextEditingController(text: widget.set.actualReps?.toString() ?? '');
+  late final TextEditingController _seconds =
+      TextEditingController(text: widget.set.actualSeconds?.toString() ?? '');
   late bool _wasCompleted = widget.set.isCompleted;
 
   @override
@@ -60,14 +68,16 @@ class _LiveSetRowState extends State<LiveSetRow> {
   void didUpdateWidget(covariant LiveSetRow oldWidget) {
     super.didUpdateWidget(oldWidget);
     // On the commit transition, reflect the ghost-committed values so the row
-    // shows the numbers that were logged (the model mutates in place, so we
-    // compare against a cached flag rather than the old widget).
+    // shows the numbers that were logged.
     if (widget.set.isCompleted && !_wasCompleted) {
       if (_weight.text.isEmpty && widget.set.actualWeight != null) {
         _weight.text = _display(widget.set.actualWeight);
       }
       if (_reps.text.isEmpty && widget.set.actualReps != null) {
         _reps.text = widget.set.actualReps.toString();
+      }
+      if (_seconds.text.isEmpty && widget.set.actualSeconds != null) {
+        _seconds.text = widget.set.actualSeconds.toString();
       }
     }
     _wasCompleted = widget.set.isCompleted;
@@ -77,6 +87,7 @@ class _LiveSetRowState extends State<LiveSetRow> {
   void dispose() {
     _weight.dispose();
     _reps.dispose();
+    _seconds.dispose();
     super.dispose();
   }
 
@@ -87,12 +98,57 @@ class _LiveSetRowState extends State<LiveSetRow> {
     final done = set.isCompleted;
     final type = set.setType;
     final isWorking = type.badge == null;
+    final tracking = widget.tracking;
+
+    final fields = <Widget>[
+      if (tracking.hasWeight)
+        _GhostField(
+          controller: _weight,
+          ghost: _display(set.targetWeight),
+          decimal: true,
+          done: done,
+          onChanged: (v) {
+            final typed = double.tryParse(v);
+            widget.onWeight(typed == null ? null : _units.toStorageWeight(typed));
+          },
+        ),
+      if (tracking.hasReps)
+        _GhostField(
+          controller: _reps,
+          ghost: set.targetReps?.toString() ?? '',
+          decimal: false,
+          done: done,
+          onChanged: (v) => widget.onReps(int.tryParse(v)),
+        ),
+      if (tracking.isTimed)
+        _GhostField(
+          controller: _seconds,
+          ghost: set.targetSeconds?.toString() ?? '',
+          decimal: false,
+          done: done,
+          onChanged: (v) => widget.onSeconds(int.tryParse(v)),
+        ),
+    ];
+
+    final Color bg;
+    final Border? border;
+    if (done) {
+      bg = c.success.withValues(alpha: 0.10);
+      border = null;
+    } else if (widget.isCurrent) {
+      bg = c.primary.withValues(alpha: 0.06);
+      border = Border.all(color: c.primary.withValues(alpha: 0.5));
+    } else {
+      bg = Colors.transparent;
+      border = null;
+    }
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
       decoration: BoxDecoration(
-        color: done ? c.success.withValues(alpha: 0.10) : Colors.transparent,
+        color: bg,
+        border: border,
         borderRadius: AppRadii.rMd,
       ),
       child: Row(
@@ -119,35 +175,13 @@ class _LiveSetRowState extends State<LiveSetRow> {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: _GhostField(
-              controller: _weight,
-              ghost: _display(set.targetWeight),
-              decimal: true,
-              done: done,
-              onChanged: (v) {
-                final typed = double.tryParse(v);
-                widget.onWeight(
-                  typed == null ? null : _units.toStorageWeight(typed),
-                );
-              },
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: _GhostField(
-              controller: _reps,
-              ghost: set.targetReps?.toString() ?? '',
-              decimal: false,
-              done: done,
-              onChanged: (v) => widget.onReps(int.tryParse(v)),
-            ),
-          ),
+          for (var i = 0; i < fields.length; i++) ...[
+            if (i > 0) const SizedBox(width: AppSpacing.sm),
+            Expanded(child: fields[i]),
+          ],
           const SizedBox(width: AppSpacing.sm),
           _CompleteButton(
             done: done,
-            // Haptics live in ActiveWorkoutCubit.toggleSetComplete so they
-            // honour the user's preference in one place (and don't double-buzz).
             onTap: widget.onToggleComplete,
             onLongPress: widget.onDelete,
           ),
