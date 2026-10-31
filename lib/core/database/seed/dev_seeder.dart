@@ -1,0 +1,162 @@
+import 'package:uuid/uuid.dart';
+
+import '../../enums/enums.dart';
+import '../../../features/routines/data/template_repository.dart';
+import '../../../features/routines/domain/template_models.dart';
+import '../../../features/workout/data/workout_repository.dart';
+import '../../../features/workout/domain/active_models.dart';
+import '../../../features/exercises/data/exercise_repository.dart';
+import '../app_database.dart';
+import '../daos/exercise_dao.dart';
+
+/// Populates sample data for manual testing: a few custom exercises, a handful
+/// of routines, and several completed (back-dated) workout sessions — enough to
+/// light up the Progress dashboard and History. Debug-only; wired behind a
+/// Settings button. Safe to call twice (it no-ops once routines exist, and
+/// skips custom exercises that already exist by name).
+class DevSeeder {
+  DevSeeder(
+    this._exerciseRepo,
+    this._templateRepo,
+    this._workoutRepo,
+    this._exerciseDao,
+  );
+
+  final ExerciseRepository _exerciseRepo;
+  final TemplateRepository _templateRepo;
+  final WorkoutRepository _workoutRepo;
+  final ExerciseDao _exerciseDao;
+  final _uuid = const Uuid();
+
+  Future<void> populate() async {
+    var catalog = await _exerciseDao.watchAll().first;
+
+    Future<void> custom(
+      String name,
+      Muscle muscle,
+      Equipment equipment,
+      TrackingType tracking,
+    ) async {
+      if (catalog.any((e) => e.name == name)) return;
+      await _exerciseRepo.createCustom(
+        name: name,
+        primaryMuscle: muscle,
+        equipment: equipment,
+        tracking: tracking,
+      );
+    }
+
+    await custom('Pistol Squat', Muscle.quads, Equipment.bodyweight,
+        TrackingType.repsOnly);
+    await custom('Weighted Plank', Muscle.abs, Equipment.bodyweight,
+        TrackingType.timed);
+    await custom('Landmine Press', Muscle.frontDelts, Equipment.barbell,
+        TrackingType.weightReps);
+
+    // Only seed routines + history once.
+    final existing = await _templateRepo.watchTemplates().first;
+    if (existing.isNotEmpty) return;
+
+    catalog = await _exerciseDao.watchAll().first;
+    final weighted =
+        catalog.where((e) => e.tracking == TrackingType.weightReps).toList();
+    final bodyweight =
+        catalog.where((e) => e.tracking != TrackingType.weightReps).toList();
+
+    List<Exercise> slice(List<Exercise> src, int start, int n) =>
+        src.skip(start).take(n).toList();
+
+    final upper = slice(weighted, 0, 4);
+    final lower = slice(weighted, 4, 4);
+    final full = slice(weighted, 8, 4);
+    final bw = slice(bodyweight, 0, 3);
+
+    await _routine('Upper Strength', upper, const {1, 4});
+    await _routine('Lower Strength', lower, const {2, 5});
+    await _routine('Full Body', full, const {3});
+    if (bw.isNotEmpty) await _routine('Bodyweight Burn', bw, const {6});
+
+    // Back-dated completed sessions so Progress/History/consistency have data.
+    await _logSession('Upper Strength', upper, daysAgo: 1);
+    await _logSession('Lower Strength', lower, daysAgo: 3);
+    await _logSession('Full Body', full, daysAgo: 5);
+    await _logSession('Upper Strength', upper, daysAgo: 8);
+  }
+
+  Future<void> _routine(
+    String title,
+    List<Exercise> exercises,
+    Set<int> days,
+  ) async {
+    if (exercises.isEmpty) return;
+    final draft = _templateRepo.newDraft()
+      ..title = title
+      ..suggestedDays = {...days};
+    for (final e in exercises) {
+      draft.exercises.add(
+        TemplateExerciseDraft(
+          id: _templateRepo.newId(),
+          exercise: e,
+          tracking: e.tracking,
+          sets: List.generate(
+            3,
+            (_) => TemplateSetDraft(
+              id: _templateRepo.newId(),
+              targetReps: e.tracking.hasReps ? 8 : null,
+              targetWeight: e.tracking.hasWeight ? 40 : null,
+              targetSeconds: e.tracking.isTimed ? 45 : null,
+            ),
+          ),
+        ),
+      );
+    }
+    await _templateRepo.saveDraft(draft);
+  }
+
+  Future<void> _logSession(
+    String title,
+    List<Exercise> exercises, {
+    required int daysAgo,
+  }) async {
+    if (exercises.isEmpty) return;
+    final start = DateTime.now()
+        .subtract(Duration(days: daysAgo, hours: 1))
+        .millisecondsSinceEpoch;
+    final end = start + const Duration(minutes: 45).inMilliseconds;
+
+    final session = ActiveSession(
+      id: _uuid.v4(),
+      title: title,
+      startedAt: start,
+      status: SessionStatus.completed,
+      completedAt: end,
+      exercises: [
+        for (final e in exercises)
+          ActiveExercise(
+            id: _uuid.v4(),
+            sourceExerciseId: e.id,
+            name: e.name,
+            primaryMuscle: e.primaryMuscle,
+            secondaryMuscles: e.secondaryMuscles,
+            equipment: e.equipment,
+            tracking: e.tracking,
+            sets: List.generate(3, (i) {
+              final w = e.tracking.hasWeight ? 40 + i * 5.0 : null;
+              return ActiveSet(
+                id: _uuid.v4(),
+                targetWeight: w,
+                actualWeight: w,
+                targetReps: e.tracking.hasReps ? 8 : null,
+                actualReps: e.tracking.hasReps ? 10 - i : null,
+                targetSeconds: e.tracking.isTimed ? 45 : null,
+                actualSeconds: e.tracking.isTimed ? 45 : null,
+                isCompleted: true,
+                completedAt: end,
+              );
+            }),
+          ),
+      ],
+    );
+    await _workoutRepo.persist(session);
+  }
+}

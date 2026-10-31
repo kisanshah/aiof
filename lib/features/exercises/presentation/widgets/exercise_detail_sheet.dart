@@ -260,19 +260,32 @@ class _TipRow extends StatelessWidget {
 }
 
 /// Past performance for this exercise, loaded from completed session sets.
-class _HistoryView extends StatelessWidget {
+class _HistoryView extends StatefulWidget {
   const _HistoryView({required this.exerciseId});
 
   final String exerciseId;
 
   @override
+  State<_HistoryView> createState() => _HistoryViewState();
+}
+
+class _HistoryViewState extends State<_HistoryView> {
+  // Fetched once so the sheet's drag/animation rebuilds don't restart the
+  // query (which would flash "Loading…" or reset the result).
+  late final Future<List<SessionSet>> _future =
+      getIt<SessionDao>().completedSetsForExercise(widget.exerciseId);
+
+  @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return FutureBuilder<List<SessionSet>>(
-      future: getIt<SessionDao>().completedSetsForExercise(exerciseId),
+      future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return _box(context, c, 'Loading…');
+        }
+        if (snapshot.hasError) {
+          return _box(context, c, 'Could not load history.');
         }
         final sets = [...?snapshot.data]
           ..sort((a, b) => (b.completedAt ?? 0).compareTo(a.completedAt ?? 0));

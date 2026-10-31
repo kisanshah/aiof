@@ -1,8 +1,11 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../../../../core/database/seed/dev_seeder.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/settings/settings.dart';
@@ -45,6 +48,10 @@ class SettingsPage extends StatelessWidget {
               const _DataGroup(),
               const SizedBox(height: AppSpacing.xl),
               const _AboutGroup(),
+              if (kDebugMode) ...[
+                const SizedBox(height: AppSpacing.xl),
+                const _DeveloperGroup(),
+              ],
             ],
           );
         },
@@ -351,6 +358,57 @@ class _AboutGroup extends StatelessWidget {
           destructive: true,
           showChevron: false,
           onTap: () => _reset(context),
+        ),
+      ],
+    );
+  }
+}
+
+/// Debug-only tools (gated by kDebugMode at the call site). Populates sample
+/// routines, completed sessions and custom exercises so screens like Progress
+/// and History have data to show while testing.
+class _DeveloperGroup extends StatefulWidget {
+  const _DeveloperGroup();
+
+  @override
+  State<_DeveloperGroup> createState() => _DeveloperGroupState();
+}
+
+class _DeveloperGroupState extends State<_DeveloperGroup> {
+  bool _busy = false;
+
+  Future<void> _loadSampleData() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final seeder = DevSeeder(getIt(), getIt(), getIt(), getIt());
+      await seeder.populate();
+      if (mounted) AppSnack.success(context, 'Sample data loaded');
+    } catch (e) {
+      if (mounted) AppSnack.error(context, 'Seeding failed: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppTileGroup(
+      header: 'Developer',
+      children: [
+        AppListTile(
+          title: 'Load sample data',
+          subtitle: 'Routines, completed sessions and custom exercises',
+          icon: HugeIcons.strokeRoundedDatabase01,
+          showChevron: false,
+          trailing: _busy
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : null,
+          onTap: _busy ? null : _loadSampleData,
         ),
       ],
     );

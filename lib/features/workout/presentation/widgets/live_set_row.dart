@@ -114,6 +114,9 @@ class _LiveSetRowState extends State<LiveSetRow> {
           onChanged: (v) {
             final typed = double.tryParse(v);
             widget.onWeight(typed == null ? null : _units.toStorageWeight(typed));
+            // Re-evaluate the complete button's enabled state as input changes
+            // (the cubit intentionally doesn't rebuild the list on each keystroke).
+            setState(() {});
           },
         ),
       if (tracking.hasReps)
@@ -122,7 +125,10 @@ class _LiveSetRowState extends State<LiveSetRow> {
           ghost: set.targetReps?.toString() ?? '',
           decimal: false,
           done: done,
-          onChanged: (v) => widget.onReps(int.tryParse(v)),
+          onChanged: (v) {
+            widget.onReps(int.tryParse(v));
+            setState(() {});
+          },
         ),
       if (tracking.isTimed)
         _GhostField(
@@ -131,7 +137,10 @@ class _LiveSetRowState extends State<LiveSetRow> {
           decimal: false,
           done: done,
           formatters: const [MmSsInputFormatter()],
-          onChanged: (v) => widget.onSeconds(parseMmSs(v)),
+          onChanged: (v) {
+            widget.onSeconds(parseMmSs(v));
+            setState(() {});
+          },
         ),
     ];
 

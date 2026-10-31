@@ -57,7 +57,7 @@ void main() {
       expect(cubit.session!.exercises.single.sets.length, 2);
     });
 
-    test('toggleSetComplete commits ghost targets, computes volume, starts rest', () async {
+    test('toggleSetComplete commits ghost targets and computes volume', () async {
       final cubit = ActiveWorkoutCubit(repo, uuid, testSettings(db));
       addTearDown(cubit.close);
       await cubit.startFromTemplate(await makeTemplate());
@@ -71,7 +71,6 @@ void main() {
       expect(set.actualReps, 8);
       expect(set.completedAt, isNotNull);
       expect(cubit.session!.totalVolume, 640); // 80 * 8
-      expect(cubit.rest.value, isNotNull); // rest timer auto-started
     });
 
     test('typed actuals override the ghost target', () async {
@@ -139,17 +138,6 @@ void main() {
       expect(cubit.session!.exercises.last.id, firstId);
     });
 
-    test('rest timer start / adjust / skip', () async {
-      final cubit = ActiveWorkoutCubit(repo, uuid, testSettings(db));
-      addTearDown(cubit.close);
-      await cubit.startQuickStart();
-      cubit.startRest(const Duration(seconds: 60));
-      expect(cubit.rest.value!.total, const Duration(seconds: 60));
-      cubit.adjustRest(const Duration(seconds: 15));
-      expect(cubit.rest.value!.remaining, const Duration(seconds: 75));
-      cubit.skipRest();
-      expect(cubit.rest.value, isNull);
-    });
 
     test('restore surfaces a stale session that has completed sets', () async {
       final session = await repo.startQuickStart();

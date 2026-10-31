@@ -21,8 +21,6 @@ void main() {
 
       expect(settings.themeMode, AppThemeMode.system);
       expect(settings.unitSystem, UnitSystem.metric);
-      expect(settings.restTimerSeconds, 90);
-      expect(settings.autoStartRestTimer, isTrue);
       expect(settings.hapticsEnabled, isTrue);
       expect(settings.notificationsEnabled, isTrue);
       expect(settings.displayName, isNull);
@@ -45,11 +43,11 @@ void main() {
     test('each setter persists only its own field', () async {
       await repo.load();
       await repo.setUnitSystem(UnitSystem.imperial);
-      await repo.setRestTimerSeconds(150);
+      await repo.setNotificationsEnabled(false);
 
       final settings = await repo.load();
       expect(settings.unitSystem, UnitSystem.imperial);
-      expect(settings.restTimerSeconds, 150);
+      expect(settings.notificationsEnabled, isFalse);
       // Untouched fields keep their defaults.
       expect(settings.themeMode, AppThemeMode.system);
       expect(settings.hapticsEnabled, isTrue);
@@ -86,7 +84,7 @@ void main() {
     test('resetToDefaults restores preferences and clears the profile',
         () async {
       await repo.setThemeMode(AppThemeMode.dark);
-      await repo.setRestTimerSeconds(240);
+      await repo.setUnitSystem(UnitSystem.imperial);
       await repo.saveProfile(
         displayName: 'Kisan',
         heightCm: 175,
@@ -98,7 +96,7 @@ void main() {
 
       final settings = await repo.load();
       expect(settings.themeMode, AppThemeMode.system);
-      expect(settings.restTimerSeconds, 90);
+      expect(settings.unitSystem, UnitSystem.metric);
       expect(settings.displayName, isNull);
     });
 
@@ -125,11 +123,6 @@ void main() {
 
     test('ageAt is null without a birth year', () {
       expect(AppSettings.defaults.ageAt(DateTime(2026)), isNull);
-    });
-
-    test('restDuration mirrors restTimerSeconds', () {
-      const settings = AppSettings(restTimerSeconds: 120);
-      expect(settings.restDuration, const Duration(minutes: 2));
     });
   });
 

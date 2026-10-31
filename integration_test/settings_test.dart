@@ -67,19 +67,6 @@ void main() {
     expect(find.text('Imperial'), findsWidgets);
   });
 
-  testWidgets('the rest timer default can be changed', (tester) async {
-    await bootApp(tester);
-    await openSettings(tester);
-
-    await tester.tapText('Default rest timer');
-    expect(find.text('Default rest timer'), findsWidgets);
-
-    await tester.tapText('02:00');
-    await tester.tapText('Save');
-
-    expect(getIt<SettingsCubit>().state.restTimerSeconds, 120);
-  });
-
   testWidgets('toggling a switch persists immediately', (tester) async {
     await bootApp(tester);
     await openSettings(tester);
@@ -91,20 +78,13 @@ void main() {
     expect(getIt<SettingsCubit>().state.hapticsEnabled, !before);
   });
 
-  testWidgets('the rest-timer alert follows the master notification switch',
-      (tester) async {
+  testWidgets('the notification switch persists', (tester) async {
     await bootApp(tester);
     await openSettings(tester);
 
     await tester.tapText('Allow notifications');
     await tester.pumpAndSettle();
     expect(getIt<SettingsCubit>().state.notificationsEnabled, isFalse);
-
-    // Disabled, so tapping it must not flip the stored value.
-    final alertBefore = getIt<SettingsCubit>().state.restTimerAlertEnabled;
-    await tester.tapText('Rest timer alert');
-    await tester.pumpAndSettle();
-    expect(getIt<SettingsCubit>().state.restTimerAlertEnabled, alertBefore);
   });
 
   testWidgets('the profile sheet saves name, height and sex', (tester) async {
@@ -141,6 +121,5 @@ void main() {
     await tester.tapText('Reset');
 
     expect(getIt<SettingsCubit>().state.themeMode, AppThemeMode.system);
-    expect(getIt<SettingsCubit>().state.restTimerSeconds, 90);
   });
 }

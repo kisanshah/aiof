@@ -90,49 +90,60 @@ final RegExp _tagRe = RegExp(r'<path\b[^>]*>');
 final RegExp _dRe = RegExp(r'\bd="([^"]*)"');
 final RegExp _fillRe = RegExp(r'\bfill="([^"]*)"');
 
-/// Loads + parses + classifies the segment SVGs (call once before render).
+/// Loads + parses + classifies the segment SVGs (call once before render). Each
+/// segment is handled independently — one failing asset never leaves the maps in
+/// an inconsistent state or blocks the others — and [_bounds]/[_classified] are
+/// only committed together, so a readable segment always has both.
 Future<void> preloadBodySvgs() async {
   for (final seg in [..._front, ..._back]) {
     if (_classified.containsKey(seg.asset)) continue;
-    final raw = await rootBundle.loadString(seg.asset);
+    try {
+      final raw = await rootBundle.loadString(seg.asset);
 
-    final paths = <Path>[];
-    final isMuscle = <bool>[];
-    for (final match in _tagRe.allMatches(raw)) {
-      final tag = match.group(0)!;
-      final d = _dRe.firstMatch(tag)?.group(1);
-      if (d == null || d.isEmpty) continue;
-      final fill = _fillRe.firstMatch(tag)?.group(1);
-      try {
-        paths.add(parseSvgPathData(d));
-        isMuscle.add(fill != '#484f69');
-      } catch (_) {}
-    }
-
-    Rect? b;
-    for (final p in paths) {
-      final pb = p.getBounds();
-      b = b == null ? pb : b.expandToInclude(pb);
-    }
-    final bounds = b ?? Rect.zero;
-    _bounds[seg.asset] = bounds;
-
-    final list = <_MPath>[];
-    for (var i = 0; i < paths.length; i++) {
-      if (!isMuscle[i] || bounds.width == 0 || bounds.height == 0) {
-        list.add(_MPath(paths[i], null));
-        continue;
+      final paths = <Path>[];
+      final isMuscle = <bool>[];
+      for (final match in _tagRe.allMatches(raw)) {
+        final tag = match.group(0)!;
+        final d = _dRe.firstMatch(tag)?.group(1);
+        if (d == null || d.isEmpty) continue;
+        final fill = _fillRe.firstMatch(tag)?.group(1);
+        try {
+          paths.add(parseSvgPathData(d));
+          isMuscle.add(fill != '#484f69');
+        } catch (_) {}
       }
-      final pb = paths[i].getBounds();
-      final nx = ((pb.left + pb.right) / 2 - bounds.left) / bounds.width;
-      final ny = ((pb.top + pb.bottom) / 2 - bounds.top) / bounds.height;
-      list.add(_MPath(paths[i], seg.classify(nx, ny)));
+
+      Rect? b;
+      for (final p in paths) {
+        final pb = p.getBounds();
+        b = b == null ? pb : b.expandToInclude(pb);
+      }
+      final bounds = b ?? Rect.zero;
+
+      final list = <_MPath>[];
+      for (var i = 0; i < paths.length; i++) {
+        if (!isMuscle[i] || bounds.width == 0 || bounds.height == 0) {
+          list.add(_MPath(paths[i], null));
+          continue;
+        }
+        final pb = paths[i].getBounds();
+        final nx = ((pb.left + pb.right) / 2 - bounds.left) / bounds.width;
+        final ny = ((pb.top + pb.bottom) / 2 - bounds.top) / bounds.height;
+        list.add(_MPath(paths[i], seg.classify(nx, ny)));
+      }
+
+      // Commit both maps together so a segment is never half-loaded.
+      _bounds[seg.asset] = bounds;
+      _classified[seg.asset] = list;
+    } catch (_) {
+      // Asset missing or unparseable — skip it; the figure renders what loaded.
     }
-    _classified[seg.asset] = list;
   }
 }
 
-bool get bodySvgsReady => _classified.length >= 6;
+/// True once every segment has been loaded into both maps.
+bool get bodySvgsReady => [..._front, ..._back]
+    .every((s) => _bounds.containsKey(s.asset) && _classified.containsKey(s.asset));
 
 Float64List _matrix(double scale, double tx, double ty) {
   final m = Float64List(16);
@@ -224,11 +235,13 @@ class SvgBodyView extends StatelessWidget {
               final ops = <_Op>[];
               final hits = <_Hit>[];
               for (final g in _layout(size)) {
-                final bounds = _bounds[g.seg.asset]!;
+                final bounds = _bounds[g.seg.asset];
+                final classified = _classified[g.seg.asset];
+                if (bounds == null || classified == null) continue;
                 final tx = (size.width - g.drawW) / 2 - bounds.left * g.scale;
                 final ty = g.topRel - bounds.top * g.scale;
                 final m = _matrix(g.scale, tx, ty);
-                for (final mp in _classified[g.seg.asset]!) {
+                for (final mp in classified) {
                   final tp = mp.path.transform(m);
                   if (mp.muscle == null) {
                     ops.add((path: tp, color: outlineColor));

@@ -36,12 +36,6 @@ class SettingsRepository {
   Future<void> setUnitSystem(UnitSystem system) =>
       _write(UserSettingsCompanion(unitSystem: Value(system)));
 
-  Future<void> setRestTimerSeconds(int seconds) =>
-      _write(UserSettingsCompanion(restTimerSeconds: Value(seconds)));
-
-  Future<void> setAutoStartRestTimer(bool value) =>
-      _write(UserSettingsCompanion(autoStartRestTimer: Value(value)));
-
   Future<void> setHapticsEnabled(bool value) =>
       _write(UserSettingsCompanion(hapticsEnabled: Value(value)));
 
@@ -50,9 +44,6 @@ class SettingsRepository {
 
   Future<void> setNotificationsEnabled(bool value) =>
       _write(UserSettingsCompanion(notificationsEnabled: Value(value)));
-
-  Future<void> setRestTimerAlertEnabled(bool value) =>
-      _write(UserSettingsCompanion(restTimerAlertEnabled: Value(value)));
 
   Future<void> setDietEnabled(bool value) =>
       _write(UserSettingsCompanion(dietEnabled: Value(value)));

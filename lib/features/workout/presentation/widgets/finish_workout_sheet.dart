@@ -73,7 +73,6 @@ Future<FinishChoice?> showFinishSheet(
                       ),
                       child: SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        activeColor: c.primary,
                         value: sync,
                         onChanged: (v) => setState(() => sync = v),
                         title: Text('Sync to Plan',

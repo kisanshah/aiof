@@ -31,12 +31,6 @@ class SettingsCubit extends Cubit<AppSettings> {
   Future<void> setUnitSystem(UnitSystem system) =>
       _repository.setUnitSystem(system);
 
-  Future<void> setRestTimerSeconds(int seconds) =>
-      _repository.setRestTimerSeconds(seconds.clamp(15, 600));
-
-  Future<void> setAutoStartRestTimer(bool value) =>
-      _repository.setAutoStartRestTimer(value);
-
   Future<void> setHapticsEnabled(bool value) =>
       _repository.setHapticsEnabled(value);
 
@@ -45,9 +39,6 @@ class SettingsCubit extends Cubit<AppSettings> {
 
   Future<void> setNotificationsEnabled(bool value) =>
       _repository.setNotificationsEnabled(value);
-
-  Future<void> setRestTimerAlertEnabled(bool value) =>
-      _repository.setRestTimerAlertEnabled(value);
 
   Future<void> setDietEnabled(bool value) =>
       _repository.setDietEnabled(value);

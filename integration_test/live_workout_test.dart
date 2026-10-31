@@ -110,13 +110,4 @@ void main() {
 
     expect(cubit.state.hasActive, isFalse);
   });
-
-  testWidgets('the rest timer default follows the Settings preference',
-      (tester) async {
-    await bootApp(tester);
-    final cubit = getIt<ActiveWorkoutCubit>();
-
-    // Defaults to the persisted 90s until the user changes it in Settings.
-    expect(cubit.restDefaultSeconds, 90);
-  });
 }
