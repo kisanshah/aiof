@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/daos/session_dao.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/enums/enums.dart';
+import '../../../../core/settings/settings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -114,7 +116,10 @@ class _ExerciseDetailSheet extends StatelessWidget {
                   _Section(
                     icon: HugeIcons.strokeRoundedClock01,
                     title: 'History',
-                    child: _HistoryView(exerciseId: exercise.id),
+                    child: _HistoryView(
+                      exerciseId: exercise.id,
+                      tracking: exercise.tracking,
+                    ),
                   ),
                 ],
               ),
@@ -261,9 +266,10 @@ class _TipRow extends StatelessWidget {
 
 /// Past performance for this exercise, loaded from completed session sets.
 class _HistoryView extends StatefulWidget {
-  const _HistoryView({required this.exerciseId});
+  const _HistoryView({required this.exerciseId, required this.tracking});
 
   final String exerciseId;
+  final TrackingType tracking;
 
   @override
   State<_HistoryView> createState() => _HistoryViewState();
@@ -318,7 +324,7 @@ class _HistoryViewState extends State<_HistoryView> {
                       ),
                     ),
                     Expanded(
-                      child: Text(_fmtSet(s),
+                      child: Text(_fmtSet(context, s),
                           style: context.text.regular14.copyWith(color: c.textPrimary)),
                     ),
                   ],
@@ -330,11 +336,14 @@ class _HistoryViewState extends State<_HistoryView> {
     );
   }
 
-  String _fmtSet(SessionSet s) {
-    final w = s.actualWeight ?? s.targetWeight;
-    final r = s.actualReps ?? s.targetReps;
-    final weight = w == null ? '—' : '${Formatters.weight(w)} kg';
-    return '$weight × ${r ?? '—'}';
+  String _fmtSet(BuildContext context, SessionSet s) {
+    return Formatters.setValue(
+      context.units,
+      widget.tracking,
+      weightKg: s.actualWeight ?? s.targetWeight,
+      reps: s.actualReps ?? s.targetReps,
+      seconds: s.actualSeconds ?? s.targetSeconds,
+    );
   }
 
   Widget _box(BuildContext context, AppColors c, String text) => Container(

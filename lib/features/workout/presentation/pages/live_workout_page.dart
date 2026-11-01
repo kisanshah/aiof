@@ -22,8 +22,58 @@ import '../widgets/workout_clock.dart';
 /// against the active session snapshot. Minimising (down chevron) keeps the
 /// session running behind the mini-player.
 @RoutePage()
-class LiveWorkoutPage extends StatelessWidget {
+class LiveWorkoutPage extends StatefulWidget {
   const LiveWorkoutPage({super.key});
+
+  @override
+  State<LiveWorkoutPage> createState() => _LiveWorkoutPageState();
+}
+
+class _LiveWorkoutPageState extends State<LiveWorkoutPage> {
+  final ScrollController _scroll = ScrollController();
+
+  /// One key per exercise card so the list can be scrolled to the card holding
+  /// the current set.
+  final Map<String, GlobalKey> _cardKeys = {};
+
+  /// Seeded from the session already in flight, so opening the screen mid-
+  /// workout doesn't animate a scroll the user didn't ask for.
+  String? _lastExerciseId;
+
+  @override
+  void initState() {
+    super.initState();
+    _lastExerciseId =
+        getIt<ActiveWorkoutCubit>().session?.currentExercise?.id;
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Brings the exercise owning the current set into view once the pointer
+  /// moves on to a different exercise. Advancing between sets of the same
+  /// exercise doesn't scroll — that card is already on screen.
+  void _followCurrentSet(ActiveWorkoutState state) {
+    final id = state.session?.currentExercise?.id;
+    if (id == null || id == _lastExerciseId) {
+      _lastExerciseId = id;
+      return;
+    }
+    _lastExerciseId = id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _cardKeys[id]?.currentContext;
+      if (target == null || !mounted) return;
+      Scrollable.ensureVisible(
+        target,
+        alignment: 0.1,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
 
   Future<void> _addExercises(BuildContext context) async {
     final cubit = context.read<ActiveWorkoutCubit>();
@@ -55,9 +105,7 @@ class LiveWorkoutPage extends StatelessWidget {
     if (choice == null) return;
     await cubit.finish(syncToPlan: choice.syncToPlan);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Workout saved 💪')),
-    );
+    AppSnack.success(context, 'Workout saved');
     context.router.maybePop();
   }
 
@@ -66,7 +114,9 @@ class LiveWorkoutPage extends StatelessWidget {
     final c = context.colors;
     final cubit = context.read<ActiveWorkoutCubit>();
 
-    return Scaffold(
+    return BlocListener<ActiveWorkoutCubit, ActiveWorkoutState>(
+      listener: (context, state) => _followCurrentSet(state),
+      child: Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(HugeIcons.strokeRoundedArrowDown01),
@@ -120,6 +170,7 @@ class LiveWorkoutPage extends StatelessWidget {
             );
           }
           return ReorderableListView(
+            scrollController: _scroll,
             padding: const EdgeInsets.fromLTRB(
                 AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.xxl),
             buildDefaultDragHandles: false,
@@ -144,6 +195,8 @@ class LiveWorkoutPage extends StatelessWidget {
                   key: ValueKey(session.exercises[i].id),
                   padding: const EdgeInsets.only(bottom: AppSpacing.md),
                   child: LiveExerciseCard(
+                                key: _cardKeys.putIfAbsent(
+                                    session.exercises[i].id, () => GlobalKey()),
                                 index: i,
                                 exercise: session.exercises[i],
                                 currentSetId: session.currentSet?.id,
@@ -179,10 +232,12 @@ class LiveWorkoutPage extends StatelessWidget {
           }
           return _ActionBar(
             session: session,
+            inputRevision: cubit.inputRevision,
             onComplete: cubit.completeCurrentSet,
             onFinish: () => _finish(context),
           );
         },
+      ),
       ),
     );
   }
@@ -194,16 +249,28 @@ class LiveWorkoutPage extends StatelessWidget {
 class _ActionBar extends StatelessWidget {
   const _ActionBar({
     required this.session,
+    required this.inputRevision,
     required this.onComplete,
     required this.onFinish,
   });
 
   final ActiveSession session;
+  final ValueListenable<int> inputRevision;
   final VoidCallback onComplete;
   final VoidCallback onFinish;
 
   @override
   Widget build(BuildContext context) {
+    // Typing doesn't emit cubit state, so listen for input changes directly —
+    // otherwise a freshly added exercise keeps showing "— × —" with the button
+    // disabled even after its numbers are filled in.
+    return ValueListenableBuilder<int>(
+      valueListenable: inputRevision,
+      builder: (context, _, __) => _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     final c = context.colors;
     final current = session.currentSet;
     final exercise = session.currentExercise;
@@ -263,7 +330,9 @@ class _ActionBar extends StatelessWidget {
     );
   }
 
-  /// "{Exercise} · Set n/m · {target}" for the current set.
+  /// "{Exercise} · Set n/m · {values}" for the current set. Reads the effective
+  /// values — what was typed, falling back to the plan — so an exercise added
+  /// mid-session (which has no targets) shows the numbers as they're entered.
   String _summary(
     BuildContext context,
     ActiveExercise exercise,
@@ -276,15 +345,15 @@ class _ActionBar extends StatelessWidget {
     final String target;
     switch (exercise.tracking) {
       case TrackingType.weightReps:
-        final w = set.targetWeight;
-        final r = set.targetReps;
+        final w = set.effectiveWeight;
+        final r = set.effectiveReps;
         final weight =
             w == null ? '—' : Formatters.weightWithUnit(units, w);
         target = '$weight × ${r ?? '—'}';
       case TrackingType.repsOnly:
-        target = '${set.targetReps ?? '—'} reps';
+        target = '${set.effectiveReps ?? '—'} reps';
       case TrackingType.timed:
-        final s = set.targetSeconds;
+        final s = set.effectiveSeconds;
         target = s == null ? '—' : Formatters.duration(Duration(seconds: s));
     }
     return '${exercise.name} · Set $position/$total · $target';

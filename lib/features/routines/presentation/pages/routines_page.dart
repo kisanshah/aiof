@@ -102,7 +102,8 @@ class _RoutinesPageState extends State<RoutinesPage> {
                 AppSpacing.screen,
                 AppSpacing.sm,
                 AppSpacing.screen,
-                100,
+                // Clears the extended FAB so the last routine stays reachable.
+                96,
               ),
               physics: const BouncingScrollPhysics(),
               itemCount: state.templates.length,

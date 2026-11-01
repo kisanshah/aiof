@@ -33,6 +33,12 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
 
   final ValueNotifier<Duration> elapsed = ValueNotifier(Duration.zero);
 
+  /// Bumped whenever a typed actual changes. Typing must not rebuild the set
+  /// list (it would fight the text fields), but the bottom action bar still has
+  /// to re-read the current set to refresh its summary and enabled state — so
+  /// it listens to this instead, the same way the clock listens to [elapsed].
+  final ValueNotifier<int> inputRevision = ValueNotifier(0);
+
   int _rev = 0;
 
   /// Mirror of the persisted preference, kept in a plain field so the hot
@@ -162,20 +168,25 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     final set = _findSet(exerciseId, setId);
     if (set == null) return;
     set.actualWeight = weight;
-    _schedulePersist();
+    _inputChanged();
   }
 
   void setActualReps(String exerciseId, String setId, int? reps) {
     final set = _findSet(exerciseId, setId);
     if (set == null) return;
     set.actualReps = reps;
-    _schedulePersist();
+    _inputChanged();
   }
 
   void setActualSeconds(String exerciseId, String setId, int? seconds) {
     final set = _findSet(exerciseId, setId);
     if (set == null) return;
     set.actualSeconds = seconds;
+    _inputChanged();
+  }
+
+  void _inputChanged() {
+    inputRevision.value++;
     _schedulePersist();
   }
 
@@ -321,6 +332,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     _persistDebounce?.cancel();
     _settingsSub?.cancel();
     elapsed.dispose();
+    inputRevision.dispose();
     return super.close();
   }
 }

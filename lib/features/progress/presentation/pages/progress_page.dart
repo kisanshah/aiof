@@ -56,8 +56,8 @@ class _ProgressPageState extends State<ProgressPage> {
               color: c.primary,
               onRefresh: () => _cubit.load(),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, 100),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.screen,
+                    AppSpacing.sm, AppSpacing.screen, AppSpacing.xxl),
                 physics: const AlwaysScrollableScrollPhysics(
                     parent: BouncingScrollPhysics()),
                 children: [

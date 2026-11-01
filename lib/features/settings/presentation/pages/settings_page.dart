@@ -27,11 +27,11 @@ class SettingsPage extends StatelessWidget {
       body: BlocBuilder<SettingsCubit, AppSettings>(
         builder: (context, settings) {
           return ListView(
-            padding: EdgeInsets.fromLTRB(
+            padding: const EdgeInsets.fromLTRB(
               AppSpacing.screen,
               AppSpacing.sm,
               AppSpacing.screen,
-              120 + MediaQuery.viewPaddingOf(context).bottom,
+              AppSpacing.xxl,
             ),
             physics: const BouncingScrollPhysics(),
             children: [

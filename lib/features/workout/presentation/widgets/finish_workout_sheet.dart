@@ -78,7 +78,8 @@ Future<FinishChoice?> showFinishSheet(
                         title: Text('Sync to Plan',
                             style: context.text.semibold16.copyWith(color: c.textPrimary)),
                         subtitle: Text(
-                          "Update this routine's targets with today's numbers",
+                          "Save today's exercises, sets and numbers "
+                          'back to this routine',
                           style: context.text.regular13.copyWith(color: c.textSecondary),
                         ),
                       ),

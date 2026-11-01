@@ -47,12 +47,16 @@ class HistorySet extends Equatable {
     required this.isCompleted,
     this.reps,
     this.weightKg,
+    this.seconds,
   });
 
   final SetType setType;
   final bool isCompleted;
   final int? reps;
   final double? weightKg;
+
+  /// Logged hold time, for exercises measured in seconds rather than reps.
+  final int? seconds;
 
   /// Planned-but-skipped rows are worth nothing; counting them would inflate
   /// every summary the history screen shows.
@@ -62,7 +66,7 @@ class HistorySet extends Equatable {
       isCompleted ? AnalyticsMath.brzycki1RM(weightKg ?? 0, reps ?? 0) : 0;
 
   @override
-  List<Object?> get props => [setType, isCompleted, reps, weightKg];
+  List<Object?> get props => [setType, isCompleted, reps, weightKg, seconds];
 }
 
 /// A frozen exercise inside a past session together with the rows logged
@@ -73,6 +77,7 @@ class HistoryExercise extends Equatable {
     required this.primaryMuscle,
     required this.equipment,
     required this.sets,
+    this.tracking = TrackingType.weightReps,
     this.isPersonalRecord = false,
   });
 
@@ -80,25 +85,42 @@ class HistoryExercise extends Equatable {
   final Muscle primaryMuscle;
   final Equipment equipment;
   final List<HistorySet> sets;
+
+  /// How this exercise was measured, snapshotted with the session — it decides
+  /// which of the totals below is the meaningful one.
+  final TrackingType tracking;
   final bool isPersonalRecord;
 
   double get volumeKg => sets.fold<double>(0, (sum, s) => sum + s.volumeKg);
 
   int get completedSetCount => sets.where((s) => s.isCompleted).length;
 
-  /// The row with the highest estimated 1RM — the one that represents the day.
+  int get totalReps => sets.fold<int>(
+      0, (sum, s) => sum + (s.isCompleted ? s.reps ?? 0 : 0));
+
+  int get totalSeconds => sets.fold<int>(
+      0, (sum, s) => sum + (s.isCompleted ? s.seconds ?? 0 : 0));
+
+  /// The row that represents the day, ranked by whatever this exercise is
+  /// actually measured in — 1RM is meaningless for a hold or a bodyweight set.
   HistorySet? get bestSet {
     HistorySet? best;
     for (final s in sets) {
       if (!s.isCompleted) continue;
-      if (best == null || s.estimatedOneRm > best.estimatedOneRm) best = s;
+      if (best == null || _rank(s) > _rank(best)) best = s;
     }
     return best;
   }
 
+  double _rank(HistorySet s) => switch (tracking) {
+        TrackingType.weightReps => s.estimatedOneRm,
+        TrackingType.repsOnly => (s.reps ?? 0).toDouble(),
+        TrackingType.timed => (s.seconds ?? 0).toDouble(),
+      };
+
   @override
   List<Object?> get props =>
-      [name, primaryMuscle, equipment, sets, isPersonalRecord];
+      [name, primaryMuscle, equipment, sets, tracking, isPersonalRecord];
 }
 
 /// Row-level summary of a finished session — everything the history list needs

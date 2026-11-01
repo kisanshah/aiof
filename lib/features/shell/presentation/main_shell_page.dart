@@ -87,7 +87,10 @@ class _MainShellPageState extends State<MainShellPage> {
           },
           builder: (context, state) {
             return Scaffold(
-              extendBody: true,
+              // The nav bar (and the mini-player above it) is fully opaque, so
+              // there is nothing to show through it — extending the body under
+              // it only hid tab content and swallowed their floating buttons.
+              extendBody: false,
               body: child,
               bottomNavigationBar: AppBottomNav(
                 currentIndex: tabsRouter.activeIndex,

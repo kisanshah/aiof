@@ -46,6 +46,42 @@ abstract final class Formatters {
     return '${weightIn(units, kg, decimals: decimals)} ${units.weightUnit}';
   }
 
+  /// One logged set rendered for the way its exercise is measured: "60 kg × 8"
+  /// for weighted work, "12 reps" for bodyweight, "01:30" for a hold. Without
+  /// the tracking mode a plank reads as "— × 0", which is how the history
+  /// screens used to show one.
+  static String setValue(
+    UnitSystem units,
+    TrackingType tracking, {
+    double? weightKg,
+    int? reps,
+    int? seconds,
+  }) {
+    return switch (tracking) {
+      TrackingType.weightReps =>
+        '${weightWithUnit(units, weightKg)} × ${reps ?? '—'}',
+      TrackingType.repsOnly => reps == null ? '—' : '$reps reps',
+      TrackingType.timed =>
+        seconds == null ? '—' : duration(Duration(seconds: seconds)),
+    };
+  }
+
+  /// The per-exercise total that matches its tracking mode — volume only means
+  /// something when there is weight on the bar.
+  static String setTotal(
+    UnitSystem units,
+    TrackingType tracking, {
+    required double volumeKg,
+    required int reps,
+    required int seconds,
+  }) {
+    return switch (tracking) {
+      TrackingType.weightReps => weightWithUnit(units, volumeKg, decimals: 0),
+      TrackingType.repsOnly => '$reps reps',
+      TrackingType.timed => duration(Duration(seconds: seconds)),
+    };
+  }
+
   /// A metric length (cm) rendered in [units], with the unit suffix.
   static String lengthWithUnit(UnitSystem units, double? cm,
       {int decimals = 1}) {

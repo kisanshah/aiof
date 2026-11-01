@@ -172,6 +172,7 @@ class _HistorySnapshot {
           name: exercise.name,
           primaryMuscle: exercise.primaryMuscle,
           equipment: exercise.equipment,
+          tracking: exercise.tracking,
           isPersonalRecord: prs.contains(exercise.name),
           sets: [
             for (final row in _sets(exercise.id))
@@ -180,6 +181,7 @@ class _HistorySnapshot {
                 isCompleted: row.isCompleted,
                 reps: _repsOf(row),
                 weightKg: _weightOf(row),
+                seconds: _secondsOf(row),
               ),
           ],
         ),
@@ -253,4 +255,7 @@ class _HistorySnapshot {
       row.actualWeight ?? row.targetWeight;
 
   static int? _repsOf(SessionSet row) => row.actualReps ?? row.targetReps;
+
+  static int? _secondsOf(SessionSet row) =>
+      row.actualSeconds ?? row.targetSeconds;
 }

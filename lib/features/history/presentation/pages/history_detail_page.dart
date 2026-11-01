@@ -286,7 +286,11 @@ class _ExerciseCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           for (var i = 0; i < exercise.sets.length; i++)
-            _SetRow(position: i + 1, set: exercise.sets[i]),
+            _SetRow(
+              position: i + 1,
+              set: exercise.sets[i],
+              tracking: exercise.tracking,
+            ),
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
@@ -297,16 +301,24 @@ class _ExerciseCard extends StatelessWidget {
               if (best != null) ...[
                 const SizedBox(width: AppSpacing.sm),
                 Text(
-                  '· Best ${Formatters.weightWithUnit(units, best.weightKg)} × ${best.reps ?? 0}',
+                  '· Best ${Formatters.setValue(
+                    units,
+                    exercise.tracking,
+                    weightKg: best.weightKg,
+                    reps: best.reps,
+                    seconds: best.seconds,
+                  )}',
                   style: context.text.medium12.copyWith(color: c.textTertiary),
                 ),
               ],
               const Spacer(),
               Text(
-                Formatters.weightWithUnit(
+                Formatters.setTotal(
                   units,
-                  exercise.volumeKg,
-                  decimals: 0,
+                  exercise.tracking,
+                  volumeKg: exercise.volumeKg,
+                  reps: exercise.totalReps,
+                  seconds: exercise.totalSeconds,
                 ),
                 style: context.text.medium12.copyWith(color: c.textSecondary),
               ),
@@ -319,10 +331,15 @@ class _ExerciseCard extends StatelessWidget {
 }
 
 class _SetRow extends StatelessWidget {
-  const _SetRow({required this.position, required this.set});
+  const _SetRow({
+    required this.position,
+    required this.set,
+    required this.tracking,
+  });
 
   final int position;
   final HistorySet set;
+  final TrackingType tracking;
 
   @override
   Widget build(BuildContext context) {
@@ -366,18 +383,26 @@ class _SetRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
-              '${Formatters.weightWithUnit(units, set.weightKg)}  ×  ${set.reps ?? 0}',
+              Formatters.setValue(
+                units,
+                tracking,
+                weightKg: set.weightKg,
+                reps: set.reps,
+                seconds: set.seconds,
+              ),
               style: context.text.numericMd.copyWith(
                 color: done ? c.textPrimary : c.textTertiary,
               ),
             ),
           ),
-          if (done)
+          // Per-set volume is only meaningful with weight on the bar; for a
+          // hold or a bodyweight set the row's value already says everything.
+          if (done && tracking.hasWeight)
             Text(
               Formatters.weightWithUnit(units, set.volumeKg, decimals: 0),
               style: context.text.medium12.copyWith(color: c.textTertiary),
             )
-          else
+          else if (!done)
             Text(
               'Skipped',
               style: context.text.medium12.copyWith(color: c.textTertiary),

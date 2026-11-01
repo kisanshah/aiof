@@ -222,6 +222,7 @@ class SvgBodyView extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final outlineColor = c.textPrimary.withValues(alpha: 0.55);
+    final seamColor = c.textPrimary.withValues(alpha: 0.18);
     final parsed = _figures[figure];
     final viewBox = parsed?.viewBox ?? const Size(660.46, 1206.46);
 
@@ -245,26 +246,49 @@ class SvgBodyView extends StatelessWidget {
                   (size.width - viewBox.width * scale) / 2,
                   (size.height - viewBox.height * scale) / 2,
                 );
+
+                // Three passes: every fill, then the seams that divide
+                // neighbouring muscles, then the silhouette. Seams drawn after
+                // all fills means a later muscle can't paint over its
+                // neighbour's edge and merge the two into one blob.
+                final fills = <_Op>[];
+                final seams = <_Op>[];
+                final outlines = <_Op>[];
+
                 for (final shape in parsed.shapes) {
                   final path = shape.path.transform(m);
                   if (shape.isOutline) {
-                    ops.add((
+                    outlines.add((
                       path: path,
                       color: outlineColor,
                       // Keep the line readable once the figure is scaled down.
                       strokeWidth: math.max(0.8, shape.strokeWidth! * scale),
                     ));
-                  } else if (shape.muscles.isEmpty) {
-                    ops.add((path: path, color: c.heatmap0, strokeWidth: null));
-                  } else {
-                    ops.add((
-                      path: path,
-                      color: c.heatmapForSets(_load(shape.muscles)),
-                      strokeWidth: null,
-                    ));
+                    continue;
+                  }
+                  fills.add((
+                    path: path,
+                    color: shape.muscles.isEmpty
+                        ? c.heatmap0
+                        : c.heatmapForSets(_load(shape.muscles)),
+                    strokeWidth: null,
+                  ));
+                  // Faint enough to read as a crease rather than a border, but
+                  // enough to tell two equally-shaded muscles apart.
+                  seams.add((
+                    path: path,
+                    color: seamColor,
+                    strokeWidth: math.max(0.6, 2 * scale),
+                  ));
+                  if (shape.muscles.isNotEmpty) {
                     hits.add((path: path, muscle: _dominant(shape.muscles)));
                   }
                 }
+
+                ops
+                  ..addAll(fills)
+                  ..addAll(seams)
+                  ..addAll(outlines);
               }
 
               return GestureDetector(

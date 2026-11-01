@@ -117,7 +117,7 @@ class _ExercisesPageState extends State<ExercisesPage> {
                         AppSpacing.screen,
                         0,
                         AppSpacing.screen,
-                        100,
+                        AppSpacing.xxl,
                       ),
                       physics: const BouncingScrollPhysics(),
                       itemCount: items.length + 1,

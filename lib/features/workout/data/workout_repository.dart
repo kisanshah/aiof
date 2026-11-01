@@ -193,30 +193,73 @@ class WorkoutRepository {
 
   Future<void> discard(ActiveSession s) => _sessionDao.deleteSession(s.id);
 
-  /// Overwrites the source template's set targets with this session's actual
-  /// values (progressive overload). Best-effort, position-matched per exercise.
+  /// Rewrites the source routine to match what was actually performed:
+  /// targets take this session's values (progressive overload), and the
+  /// exercise/set structure follows the session too — so an exercise or set
+  /// added mid-workout lands in the plan instead of being silently dropped.
+  ///
+  /// Only the exercise graph is replaced; the routine's own identity (title,
+  /// scheduled days, notes, sort order) is carried through untouched.
   Future<void> syncToPlan(ActiveSession s) async {
     final templateId = s.templateId;
     if (templateId == null) return;
-    final templateExercises = await _templateDao.getExercises(templateId);
-    final teByExerciseId = {for (final te in templateExercises) te.exerciseId: te};
+    final template = await _templateDao.getTemplate(templateId);
+    if (template == null) return;
+
+    final exerciseRows = <TemplateExercisesCompanion>[];
+    final setRows = <TemplateSetsCompanion>[];
 
     for (final ae in s.exercises) {
+      // A substituted-in or quick-added exercise still points at a catalog row;
+      // without one there is nothing a planned exercise could reference.
       final srcId = ae.sourceExerciseId;
       if (srcId == null) continue;
-      final te = teByExerciseId[srcId];
-      if (te == null) continue;
-      final templateSets = await _templateDao.getSets(te.id);
-      for (var i = 0; i < templateSets.length && i < ae.sets.length; i++) {
-        final aset = ae.sets[i];
-        await _templateDao.updateSetTargets(
-          templateSets[i].id,
-          reps: aset.effectiveReps,
-          weight: aset.effectiveWeight,
-          seconds: aset.effectiveSeconds,
+      // Sets with nothing logged or planned would become blank rows in the
+      // routine, so they don't survive the sync.
+      final sets =
+          ae.sets.where((set) => set.isLoggable(ae.tracking)).toList();
+      if (sets.isEmpty) continue;
+
+      final exerciseRowId = _uuid.v4();
+      exerciseRows.add(
+        TemplateExercisesCompanion.insert(
+          id: exerciseRowId,
+          templateId: templateId,
+          exerciseId: srcId,
+          orderIndex: exerciseRows.length,
+          tracking: Value(ae.tracking),
+        ),
+      );
+      for (var i = 0; i < sets.length; i++) {
+        setRows.add(
+          TemplateSetsCompanion.insert(
+            id: _uuid.v4(),
+            templateExerciseId: exerciseRowId,
+            orderIndex: i,
+            setType: sets[i].setType,
+            targetReps: Value(sets[i].effectiveReps),
+            targetWeight: Value(sets[i].effectiveWeight),
+            targetSeconds: Value(sets[i].effectiveSeconds),
+          ),
         );
       }
     }
-    await _templateDao.touch(templateId, _now);
+
+    // Nothing was logged — leave the plan alone rather than emptying it.
+    if (exerciseRows.isEmpty) return;
+
+    await _templateDao.upsertTemplateGraph(
+      template: RoutineTemplatesCompanion(
+        id: Value(template.id),
+        title: Value(template.title),
+        suggestedDays: Value(template.suggestedDays),
+        notes: Value(template.notes),
+        sortOrder: Value(template.sortOrder),
+        createdAt: Value(template.createdAt),
+        updatedAt: Value(_now),
+      ),
+      exerciseRows: exerciseRows,
+      setRows: setRows,
+    );
   }
 }
