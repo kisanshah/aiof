@@ -68,7 +68,7 @@ class BodyRepository {
 
   Future<void> delete(String id) => _dao.deleteById(id);
 
-  /// Feeds the diet module's TDEE inputs, which expect kilograms.
+  /// Always kilograms; callers convert for display.
   Future<double?> latestBodyweightKg() async {
     final row = await _dao.latest(MeasurementType.bodyweight);
     return row?.value;

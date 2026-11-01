@@ -73,7 +73,7 @@ class _MainShellPageState extends State<MainShellPage> {
   @override
   Widget build(BuildContext context) {
     return AutoTabsRouter(
-      routes: _buildRoutes(false),
+      routes: _buildRoutes(),
       transitionBuilder: (context, child, animation) =>
           FadeTransition(opacity: animation, child: child),
       builder: (context, child) {
@@ -109,7 +109,7 @@ class _MainShellPageState extends State<MainShellPage> {
     );
   }
 
-  List<PageRouteInfo> _buildRoutes(bool dietEnabled) {
+  List<PageRouteInfo> _buildRoutes() {
     return [
       const RoutinesRoute(),
       const ExercisesRoute(),

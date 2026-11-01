@@ -11,13 +11,10 @@ void main() {
     final first = await db.exerciseDao.countAll();
     expect(first, greaterThanOrEqualTo(50));
 
-    final foodCount = await db.foodDao.countAll();
-    expect(foodCount, greaterThanOrEqualTo(30));
 
     // Running again must not duplicate.
     await testSeeder(db).ensureSeeded();
     expect(await db.exerciseDao.countAll(), first);
-    expect(await db.foodDao.countAll(), foodCount);
 
     // Every muscle category is represented.
     final all = await db.exerciseDao.watchAll().first;

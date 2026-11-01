@@ -80,10 +80,6 @@ void main() {
           c.warning,
           c.danger,
           c.info,
-          c.protein,
-          c.carbs,
-          c.fat,
-          c.water,
           c.warmup,
           c.working,
           c.dropSet,
@@ -118,19 +114,12 @@ void main() {
     expect(AppColors.lightColors.surface, isNot(AppColors.darkColors.surface));
   });
 
-  test('macro accents are visually distinct from each other', () {
-    for (final palette in [AppColors.lightColors, AppColors.darkColors]) {
-      final macros = {palette.protein, palette.carbs, palette.fat};
-      expect(macros, hasLength(3),
-          reason: 'protein/carbs/fat must not collide — they share a legend');
-    }
-  });
 
   testWidgets('the running app resolves context.colors on every tab',
       (tester) async {
     await bootApp(tester);
 
-    for (final tab in [Tabs.exercises, Tabs.diet, Tabs.progress, Tabs.routines]) {
+    for (final tab in [Tabs.exercises, Tabs.progress, Tabs.routines]) {
       await tester.openTab(tab);
       final context = tester.element(find.text(tab).first);
       expect(Theme.of(context).extension<AppColors>(), isNotNull);

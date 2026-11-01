@@ -6,14 +6,10 @@ import 'converters.dart';
 import 'daos/analytics_dao.dart';
 import 'daos/body_dao.dart';
 import 'daos/meta_dao.dart';
-import 'daos/diet_dao.dart';
 import 'daos/exercise_dao.dart';
-import 'daos/food_dao.dart';
-import 'daos/meal_log_dao.dart';
 import 'daos/session_dao.dart';
 import 'daos/settings_dao.dart';
 import 'daos/template_dao.dart';
-import 'daos/water_log_dao.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -27,10 +23,6 @@ part 'app_database.g.dart';
     WorkoutSessions,
     SessionExercises,
     SessionSets,
-    DietGoals,
-    Foods,
-    DailyMealLogs,
-    DailyWaterLogs,
     UserSettings,
     BodyMeasurements,
     AppMeta,
@@ -40,10 +32,6 @@ part 'app_database.g.dart';
     TemplateDao,
     SessionDao,
     AnalyticsDao,
-    DietDao,
-    FoodDao,
-    MealLogDao,
-    WaterLogDao,
     SettingsDao,
     BodyDao,
     MetaDao,
@@ -56,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -64,18 +52,8 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
         },
         onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.createTable(dietGoals);
-          }
-          if (from < 3) {
-            await m.createTable(foods);
-          }
-          if (from < 4) {
-            await m.createTable(dailyMealLogs);
-          }
-          if (from < 5) {
-            await m.createTable(dailyWaterLogs);
-          }
+          // Steps 2–5 created the diet module's tables. The module was removed
+          // in v10, so there is nothing to create and then drop again.
           if (from < 6) {
             await m.createTable(userSettings);
             await m.createTable(bodyMeasurements);
@@ -109,6 +87,24 @@ class AppDatabase extends _$AppDatabase {
           if (from < 9) {
             // Tracks the imported exercise catalog's version.
             await m.createTable(appMeta);
+          }
+          if (from < 10) {
+            // The diet module was removed before it ever shipped as a reachable
+            // feature, so its tables hold nothing worth migrating.
+            for (final table in const [
+              'diet_goals',
+              'foods',
+              'daily_meal_logs',
+              'daily_water_logs',
+            ]) {
+              await customStatement('DROP TABLE IF EXISTS $table');
+            }
+            try {
+              await customStatement(
+                  'ALTER TABLE user_settings DROP COLUMN diet_enabled');
+            } catch (_) {
+              // Older SQLite has no DROP COLUMN; the stale column is harmless.
+            }
           }
         },
         beforeOpen: (details) async {

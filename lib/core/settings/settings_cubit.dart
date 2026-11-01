@@ -40,8 +40,6 @@ class SettingsCubit extends Cubit<AppSettings> {
   Future<void> setNotificationsEnabled(bool value) =>
       _repository.setNotificationsEnabled(value);
 
-  Future<void> setDietEnabled(bool value) =>
-      _repository.setDietEnabled(value);
 
   Future<void> saveProfile({
     String? displayName,

@@ -63,7 +63,6 @@ Future<void> disposeApp() => getIt.reset();
 abstract final class Tabs {
   static const String routines = 'Routines';
   static const String exercises = 'Exercises';
-  static const String diet = 'Diet';
   static const String progress = 'Progress';
 }
 

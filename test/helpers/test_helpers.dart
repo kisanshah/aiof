@@ -31,7 +31,6 @@ AppDatabase newTestDb() => AppDatabase.forTesting(NativeDatabase.memory());
 /// purpose — see [seededTestDb].
 DatabaseSeeder testSeeder(AppDatabase db) => DatabaseSeeder(
       db.exerciseDao,
-      db.foodDao,
       ExerciseCatalogImporter(db.exerciseDao, db.metaDao),
     );
 

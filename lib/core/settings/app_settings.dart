@@ -13,7 +13,6 @@ class AppSettings extends Equatable {
     this.hapticsEnabled = true,
     this.weeklyWorkoutGoal = 4,
     this.notificationsEnabled = true,
-    this.dietEnabled = false,
     this.displayName,
     this.heightCm,
     this.birthYear,
@@ -26,7 +25,6 @@ class AppSettings extends Equatable {
         hapticsEnabled: e.hapticsEnabled,
         weeklyWorkoutGoal: e.weeklyWorkoutGoal,
         notificationsEnabled: e.notificationsEnabled,
-        dietEnabled: e.dietEnabled,
         displayName: e.displayName,
         heightCm: e.heightCm,
         birthYear: e.birthYear,
@@ -42,14 +40,13 @@ class AppSettings extends Equatable {
   final int weeklyWorkoutGoal;
 
   final bool notificationsEnabled;
-  final bool dietEnabled;
 
   final String? displayName;
   final double? heightCm;
   final int? birthYear;
   final Gender? gender;
 
-  /// Whether enough profile fields are filled to pre-seed a diet goal.
+  /// Whether the optional profile fields have all been filled in.
   bool get hasProfile => heightCm != null && birthYear != null && gender != null;
 
   /// Age in whole years, derived from [birthYear] against [now].
@@ -62,7 +59,6 @@ class AppSettings extends Equatable {
     bool? hapticsEnabled,
     int? weeklyWorkoutGoal,
     bool? notificationsEnabled,
-    bool? dietEnabled,
     String? displayName,
     double? heightCm,
     int? birthYear,
@@ -74,7 +70,6 @@ class AppSettings extends Equatable {
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       weeklyWorkoutGoal: weeklyWorkoutGoal ?? this.weeklyWorkoutGoal,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
-      dietEnabled: dietEnabled ?? this.dietEnabled,
       displayName: displayName ?? this.displayName,
       heightCm: heightCm ?? this.heightCm,
       birthYear: birthYear ?? this.birthYear,
@@ -89,7 +84,6 @@ class AppSettings extends Equatable {
         hapticsEnabled,
         weeklyWorkoutGoal,
         notificationsEnabled,
-        dietEnabled,
         displayName,
         heightCm,
         birthYear,
