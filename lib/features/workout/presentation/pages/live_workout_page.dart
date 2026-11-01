@@ -218,6 +218,10 @@ class _LiveWorkoutPageState extends State<LiveWorkoutPage> {
                                     session.exercises[i].id, setId, s),
                                 onDeleteSet: (setId) =>
                                     cubit.removeSet(session.exercises[i].id, setId),
+                                setTimer: cubit.setTimer,
+                                onStartTimer: (setId) => cubit.startSetTimer(
+                                    session.exercises[i].id, setId),
+                                onStopTimer: cubit.stopSetTimer,
                               ),
                             ),
                         ],

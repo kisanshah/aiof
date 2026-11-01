@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
@@ -39,6 +40,11 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   /// it listens to this instead, the same way the clock listens to [elapsed].
   final ValueNotifier<int> inputRevision = ValueNotifier(0);
 
+  /// The in-progress hold, for timed exercises. Lives here rather than in the
+  /// row so it keeps running when the workout is minimised, and only one set
+  /// can be timed at once.
+  final ValueNotifier<SetTimerState?> setTimer = ValueNotifier(null);
+
   int _rev = 0;
 
   /// Mirror of the persisted preference, kept in a plain field so the hot
@@ -48,6 +54,8 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   StreamSubscription<AppSettings>? _settingsSub;
   Timer? _stopwatch;
   Timer? _persistDebounce;
+  Timer? _setTimerTicker;
+  int? _setTimerStartedAt;
 
   ActiveSession? get session => state.session;
 
@@ -130,6 +138,8 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     if (exercise == null) return;
     final set = _setIn(exercise, setId);
     if (set == null) return;
+    // Ticking off a set that is still being timed banks the hold first.
+    if (setTimer.value?.setId == setId) stopSetTimer();
     if (set.isCompleted) {
       set.isCompleted = false;
       set.completedAt = null;
@@ -148,6 +158,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     final exercise = session?.currentExercise;
     final set = session?.currentSet;
     if (exercise == null || set == null) return;
+    if (setTimer.value?.setId == set.id) stopSetTimer();
     if (!set.isLoggable(exercise.tracking)) return;
     _markComplete(set);
     _touch();
@@ -190,6 +201,97 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     _schedulePersist();
   }
 
+  // ── Set timer (timed exercises) ─────────────────────────────────────────
+  /// Times a hold in-app so the user never has to reach for a stopwatch. With
+  /// a planned duration it counts down and banks the set on its own at zero;
+  /// without one it counts up until stopped.
+  void startSetTimer(String exerciseId, String setId) {
+    final exercise = _findExercise(exerciseId);
+    final set = exercise == null ? null : _setIn(exercise, setId);
+    if (exercise == null || set == null || !exercise.tracking.isTimed) return;
+
+    // Whatever was already running belongs to another set — bank it first
+    // rather than throwing the elapsed time away.
+    stopSetTimer();
+
+    _setTimerStartedAt = DateTime.now().millisecondsSinceEpoch;
+    setTimer.value = SetTimerState(
+      exerciseId: exerciseId,
+      setId: setId,
+      elapsed: 0,
+      target: set.targetSeconds,
+    );
+    _setTimerTicker?.cancel();
+    _setTimerTicker = Timer.periodic(
+      const Duration(milliseconds: 200),
+      (_) => _tickSetTimer(),
+    );
+  }
+
+  /// Stops the running hold and records what was actually held — which may be
+  /// longer than the plan. Meeting the planned duration ticks the set off;
+  /// stopping short records the time and leaves completion to the user.
+  void stopSetTimer() {
+    final running = setTimer.value;
+    if (running == null) return;
+    _recordSetTimer(
+      running,
+      running.elapsed,
+      complete: running.reachedTarget,
+    );
+  }
+
+  /// Drops the hold without recording anything (a false start).
+  void cancelSetTimer() => _clearSetTimer();
+
+  void _tickSetTimer() {
+    final running = setTimer.value;
+    final startedAt = _setTimerStartedAt;
+    if (running == null || startedAt == null) return;
+
+    // Derived from wall-clock timestamps, not an incrementing counter, so a
+    // backgrounded app (where timers stop firing) still reports the real hold.
+    final elapsed =
+        (DateTime.now().millisecondsSinceEpoch - startedAt) ~/ 1000;
+    if (elapsed == running.elapsed) return;
+
+    // A planned duration is a goal, not a ceiling — buzz once on reaching it
+    // (the cue you need when you can't look at the screen) and keep counting,
+    // so holding past the plan is what gets recorded.
+    final target = running.target;
+    final justReached =
+        target != null && !running.reachedTarget && elapsed >= target;
+    if (justReached && hapticsEnabled) HapticFeedback.mediumImpact();
+
+    setTimer.value = running.copyWith(
+      elapsed: elapsed,
+      reachedTarget: running.reachedTarget || justReached,
+    );
+  }
+
+  void _recordSetTimer(
+    SetTimerState running,
+    int seconds, {
+    required bool complete,
+  }) {
+    _clearSetTimer();
+    if (seconds <= 0) return;
+    final exercise = _findExercise(running.exerciseId);
+    final set = exercise == null ? null : _setIn(exercise, running.setId);
+    if (exercise == null || set == null) return;
+    set.actualSeconds = seconds;
+    if (complete && !set.isCompleted) _markComplete(set);
+    // Emits, so the row picks the recorded value up into its field.
+    _touch();
+  }
+
+  void _clearSetTimer() {
+    _setTimerTicker?.cancel();
+    _setTimerTicker = null;
+    _setTimerStartedAt = null;
+    setTimer.value = null;
+  }
+
   void setSetType(String exerciseId, String setId, SetType type) {
     final set = _findSet(exerciseId, setId);
     if (set == null) return;
@@ -216,6 +318,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   }
 
   void removeSet(String exerciseId, String setId) {
+    if (setTimer.value?.setId == setId) cancelSetTimer();
     _findExercise(exerciseId)?.sets.removeWhere((s) => s.id == setId);
     _touch();
   }
@@ -242,6 +345,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   }
 
   void removeExercise(String exerciseId) {
+    if (setTimer.value?.exerciseId == exerciseId) cancelSetTimer();
     state.session?.exercises.removeWhere((e) => e.id == exerciseId);
     _touch();
   }
@@ -287,6 +391,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   }
 
   void _clear() {
+    _clearSetTimer();
     elapsed.value = Duration.zero;
     emit(const ActiveWorkoutState());
   }
@@ -330,11 +435,59 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   Future<void> close() {
     _stopwatch?.cancel();
     _persistDebounce?.cancel();
+    _setTimerTicker?.cancel();
     _settingsSub?.cancel();
     elapsed.dispose();
     inputRevision.dispose();
+    setTimer.dispose();
     return super.close();
   }
+}
+
+/// A hold in progress on one timed set.
+class SetTimerState {
+  const SetTimerState({
+    required this.exerciseId,
+    required this.setId,
+    required this.elapsed,
+    this.target,
+    this.reachedTarget = false,
+  });
+
+  final String exerciseId;
+  final String setId;
+
+  /// Seconds held so far.
+  final int elapsed;
+
+  /// The planned hold, when there is one — makes this a countdown.
+  final int? target;
+
+  /// Whether the planned duration has been passed. The hold keeps running in
+  /// overtime; this only changes what's displayed and whether stopping counts
+  /// the set as done.
+  final bool reachedTarget;
+
+  /// Counts down only until the plan is met, then switches to the running total.
+  bool get isCountdown => target != null && !reachedTarget;
+
+  /// Seconds left of a planned hold, floored at zero.
+  int get remaining => target == null ? 0 : math.max(0, target! - elapsed);
+
+  /// Seconds held beyond the plan.
+  int get overtime => target == null ? 0 : math.max(0, elapsed - target!);
+
+  /// How far through a planned hold, for the progress bar.
+  double get progress =>
+      target == null || target! <= 0 ? 0 : (elapsed / target!).clamp(0.0, 1.0);
+
+  SetTimerState copyWith({int? elapsed, bool? reachedTarget}) => SetTimerState(
+        exerciseId: exerciseId,
+        setId: setId,
+        elapsed: elapsed ?? this.elapsed,
+        target: target,
+        reachedTarget: reachedTarget ?? this.reachedTarget,
+      );
 }
 
 class ActiveWorkoutState extends Equatable {

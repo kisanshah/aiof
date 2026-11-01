@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,6 +10,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/duration_input.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/active_models.dart';
+import '../cubit/active_workout_cubit.dart';
 
 /// One live set row: tappable set-type badge, ghost-text target inputs that
 /// adapt to the exercise's [tracking] mode, and a one-tap completion checkbox.
@@ -27,6 +29,9 @@ class LiveSetRow extends StatefulWidget {
     required this.onReps,
     required this.onSeconds,
     required this.onDelete,
+    required this.setTimer,
+    required this.onStartTimer,
+    required this.onStopTimer,
   });
 
   final int position;
@@ -39,6 +44,12 @@ class LiveSetRow extends StatefulWidget {
   final ValueChanged<int?> onReps;
   final ValueChanged<int?> onSeconds;
   final VoidCallback onDelete;
+
+  /// The session's in-progress hold (null when nothing is running). Only timed
+  /// rows subscribe, so a weighted set never rebuilds on the timer's tick.
+  final ValueListenable<SetTimerState?> setTimer;
+  final VoidCallback onStartTimer;
+  final VoidCallback onStopTimer;
 
   @override
   State<LiveSetRow> createState() => _LiveSetRowState();
@@ -61,6 +72,10 @@ class _LiveSetRowState extends State<LiveSetRow> {
         : formatMmSs(widget.set.actualSeconds!),
   );
   late bool _wasCompleted = widget.set.isCompleted;
+
+  /// The sets are mutable models, so `oldWidget` can't reveal a change — this
+  /// mirrors the last value the field was synced to.
+  late int? _lastSeconds = widget.set.actualSeconds;
 
   @override
   void initState() {
@@ -85,6 +100,14 @@ class _LiveSetRowState extends State<LiveSetRow> {
       }
     }
     _wasCompleted = widget.set.isCompleted;
+
+    // A finished hold writes its result straight into the model, so pull it
+    // into the field — otherwise the row would still read empty.
+    final seconds = widget.set.actualSeconds;
+    if (seconds != _lastSeconds) {
+      _lastSeconds = seconds;
+      if (seconds != null) _seconds.text = formatMmSs(seconds);
+    }
   }
 
   @override
@@ -97,6 +120,17 @@ class _LiveSetRowState extends State<LiveSetRow> {
 
   @override
   Widget build(BuildContext context) {
+    // Only a timed row cares about the ticking hold; subscribing the others
+    // would rebuild every weighted set five times a second for nothing.
+    if (!widget.tracking.isTimed) return _row(context, null);
+    return ValueListenableBuilder<SetTimerState?>(
+      valueListenable: widget.setTimer,
+      builder: (context, timer, _) =>
+          _row(context, timer?.setId == widget.set.id ? timer : null),
+    );
+  }
+
+  Widget _row(BuildContext context, SetTimerState? running) {
     final c = context.colors;
     final set = widget.set;
     final done = set.isCompleted;
@@ -131,17 +165,21 @@ class _LiveSetRowState extends State<LiveSetRow> {
           },
         ),
       if (tracking.isTimed)
-        _GhostField(
-          controller: _seconds,
-          ghost: set.targetSeconds == null ? '' : formatMmSs(set.targetSeconds!),
-          decimal: false,
-          done: done,
-          formatters: const [MmSsInputFormatter()],
-          onChanged: (v) {
-            widget.onSeconds(parseMmSs(v));
-            setState(() {});
-          },
-        ),
+        if (running != null)
+          _RunningHold(state: running)
+        else
+          _GhostField(
+            controller: _seconds,
+            ghost:
+                set.targetSeconds == null ? '' : formatMmSs(set.targetSeconds!),
+            decimal: false,
+            done: done,
+            formatters: const [MmSsInputFormatter()],
+            onChanged: (v) {
+              widget.onSeconds(parseMmSs(v));
+              setState(() {});
+            },
+          ),
     ];
 
     final Color bg;
@@ -193,6 +231,17 @@ class _LiveSetRowState extends State<LiveSetRow> {
             if (i > 0) const SizedBox(width: AppSpacing.sm),
             Expanded(child: fields[i]),
           ],
+          // Times the hold in-app, so a plank doesn't mean reaching for a
+          // stopwatch on another device.
+          if (tracking.isTimed && !done) ...[
+            const SizedBox(width: AppSpacing.sm),
+            _TimerButton(
+              running: running != null,
+              onTap: running != null
+                  ? widget.onStopTimer
+                  : widget.onStartTimer,
+            ),
+          ],
           const SizedBox(width: AppSpacing.sm),
           _CompleteButton(
             done: done,
@@ -203,6 +252,99 @@ class _LiveSetRowState extends State<LiveSetRow> {
             onLongPress: widget.onDelete,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Takes the input field's place while a hold is being timed: counts down to a
+/// planned duration, then — once the plan is beaten — turns green and shows the
+/// running total, since holding longer is the point and that total is what gets
+/// recorded. A set with no planned duration just counts up.
+class _RunningHold extends StatelessWidget {
+  const _RunningHold({required this.state});
+
+  final SetTimerState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final met = state.reachedTarget;
+    final tint = met ? c.success : c.primary;
+    final shown = state.isCountdown ? state.remaining : state.elapsed;
+
+    return Container(
+      height: 44,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: tint.withValues(alpha: 0.10),
+        borderRadius: AppRadii.rSm,
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (state.target != null)
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: FractionallySizedBox(
+                widthFactor: state.progress,
+                child: Container(height: 3, color: tint),
+              ),
+            ),
+          Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  formatMmSs(shown),
+                  style: context.text.numericMd.copyWith(
+                    color: tint,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (met && state.overtime > 0) ...[
+                  const SizedBox(width: 4),
+                  Text(
+                    '+${formatMmSs(state.overtime)}',
+                    style: context.text.medium10.copyWith(color: tint),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Start/stop control for a timed set.
+class _TimerButton extends StatelessWidget {
+  const _TimerButton({required this.running, required this.onTap});
+
+  final bool running;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: running ? c.primary : c.surfaceSunken,
+          borderRadius: AppRadii.rSm,
+          border: Border.all(color: running ? c.primary : c.borderStrong),
+        ),
+        child: Icon(
+          running
+              ? HugeIcons.strokeRoundedStop
+              : HugeIcons.strokeRoundedPlay,
+          size: 18,
+          color: running ? c.onPrimary : c.textSecondary,
+        ),
       ),
     );
   }

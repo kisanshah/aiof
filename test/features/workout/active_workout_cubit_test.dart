@@ -174,6 +174,106 @@ void main() {
       expect(cubit.state.hasActive, false);
       expect(await repo.restoreActive(), isNull); // was discarded
     });
+
+    group('set timer', () {
+      /// A timed exercise added live, which is how a plank reaches a session
+      /// that didn't plan for one.
+      Future<(ActiveWorkoutCubit, ActiveExercise)> timedSession({
+        int? targetSeconds,
+      }) async {
+        final cubit = ActiveWorkoutCubit(repo, uuid, testSettings(db));
+        addTearDown(cubit.close);
+        await cubit.startQuickStart();
+        final plank = (await db.exerciseDao.watchAll().first)
+            .firstWhere((e) => e.tracking == TrackingType.timed);
+        cubit.addExercises([plank]);
+        final exercise = cubit.session!.exercises.single;
+        exercise.sets.single.targetSeconds = targetSeconds;
+        return (cubit, exercise);
+      }
+
+      test('records the hold on stop without completing the set', () async {
+        final (cubit, exercise) = await timedSession();
+        final set = exercise.sets.single;
+
+        cubit.startSetTimer(exercise.id, set.id);
+        expect(cubit.setTimer.value, isNotNull);
+
+        await Future<void>.delayed(const Duration(milliseconds: 1100));
+        cubit.stopSetTimer();
+
+        expect(cubit.setTimer.value, isNull);
+        expect(set.actualSeconds, 1);
+        // Stopping early banks the time; ticking the set off stays the user's.
+        expect(set.isCompleted, false);
+      });
+
+      test('keeps running past the plan and records the longer hold', () async {
+        final (cubit, exercise) = await timedSession(targetSeconds: 1);
+        final set = exercise.sets.single;
+
+        cubit.startSetTimer(exercise.id, set.id);
+        await Future<void>.delayed(const Duration(milliseconds: 2100));
+
+        // The planned second is a goal, not a cap — still going.
+        expect(cubit.setTimer.value, isNotNull);
+        expect(cubit.setTimer.value!.reachedTarget, true);
+        expect(cubit.setTimer.value!.overtime, greaterThan(0));
+
+        cubit.stopSetTimer();
+
+        // Two seconds held against a one-second plan is what gets logged.
+        expect(set.actualSeconds, 2);
+        expect(set.isCompleted, true); // the plan was met
+      });
+
+      test('stopping short of the plan records but does not complete',
+          () async {
+        final (cubit, exercise) = await timedSession(targetSeconds: 60);
+        final set = exercise.sets.single;
+
+        cubit.startSetTimer(exercise.id, set.id);
+        await Future<void>.delayed(const Duration(milliseconds: 1100));
+        cubit.stopSetTimer();
+
+        expect(set.actualSeconds, 1);
+        expect(set.isCompleted, false);
+      });
+
+      test('a false start records nothing', () async {
+        final (cubit, exercise) = await timedSession();
+        final set = exercise.sets.single;
+
+        cubit.startSetTimer(exercise.id, set.id);
+        cubit.cancelSetTimer();
+
+        expect(cubit.setTimer.value, isNull);
+        expect(set.actualSeconds, isNull);
+      });
+
+      test('only one hold runs at a time', () async {
+        final (cubit, exercise) = await timedSession();
+        cubit.addSet(exercise.id);
+        final [first, second] = exercise.sets;
+
+        cubit.startSetTimer(exercise.id, first.id);
+        await Future<void>.delayed(const Duration(milliseconds: 1100));
+        cubit.startSetTimer(exercise.id, second.id);
+
+        // Starting the next hold banks the one in progress rather than
+        // throwing the elapsed time away.
+        expect(first.actualSeconds, 1);
+        expect(cubit.setTimer.value!.setId, second.id);
+      });
+
+      test('finishing the workout stops the clock', () async {
+        final (cubit, exercise) = await timedSession();
+        cubit.startSetTimer(exercise.id, exercise.sets.single.id);
+        await cubit.finish();
+        expect(cubit.setTimer.value, isNull);
+      });
+    });
+
   });
 
   group('completion (mocked repository)', () {

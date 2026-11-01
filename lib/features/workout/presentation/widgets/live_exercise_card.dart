@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
@@ -6,6 +7,7 @@ import '../../../../core/settings/settings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/active_models.dart';
+import '../cubit/active_workout_cubit.dart';
 import 'live_set_row.dart';
 
 /// A live exercise block: collapsible header (drag handle, identity, overflow
@@ -26,6 +28,9 @@ class LiveExerciseCard extends StatefulWidget {
     required this.onReps,
     required this.onSeconds,
     required this.onDeleteSet,
+    required this.setTimer,
+    required this.onStartTimer,
+    required this.onStopTimer,
   });
 
   final int index;
@@ -40,6 +45,12 @@ class LiveExerciseCard extends StatefulWidget {
   final void Function(String setId, int? reps) onReps;
   final void Function(String setId, int? seconds) onSeconds;
   final void Function(String setId) onDeleteSet;
+
+  /// The hold in progress anywhere in the session, so a timed row can tell
+  /// whether it is the one running.
+  final ValueListenable<SetTimerState?> setTimer;
+  final void Function(String setId) onStartTimer;
+  final VoidCallback onStopTimer;
 
   @override
   State<LiveExerciseCard> createState() => _LiveExerciseCardState();
@@ -154,6 +165,9 @@ class _LiveExerciseCardState extends State<LiveExerciseCard> {
                 onReps: (v) => widget.onReps(exercise.sets[i].id, v),
                 onSeconds: (v) => widget.onSeconds(exercise.sets[i].id, v),
                 onDelete: () => widget.onDeleteSet(exercise.sets[i].id),
+                setTimer: widget.setTimer,
+                onStartTimer: () => widget.onStartTimer(exercise.sets[i].id),
+                onStopTimer: widget.onStopTimer,
               ),
             const SizedBox(height: AppSpacing.xs),
             _AddSetButton(onTap: widget.onAddSet),

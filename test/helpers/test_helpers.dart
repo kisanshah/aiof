@@ -5,12 +5,22 @@ import 'package:aiof/core/settings/settings.dart';
 import 'package:aiof/core/theme/theme.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+/// Lazily-created database backing the harness's settings, shared across widget
+/// tests so each `testHarness` call doesn't open another sqlite connection.
+AppDatabase? _harnessDb;
 
 /// Wraps a widget under test in the app theme + a Scaffold so `context.colors`
-/// and the design system resolve correctly.
-Widget testHarness(Widget child) => MaterialApp(
-      theme: AppTheme.light,
-      home: Scaffold(body: child),
+/// and the design system resolve correctly, plus a [SettingsCubit] — widgets
+/// that read unit preferences (the live set row, for one) look it up by type
+/// and throw without a provider in the tree.
+Widget testHarness(Widget child) => BlocProvider<SettingsCubit>(
+      create: (_) => SettingsCubit(testSettings(_harnessDb ??= newTestDb())),
+      child: MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(body: child),
+      ),
     );
 
 /// A fresh in-memory database for each test (no disk, no migrations to manage).
