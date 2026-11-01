@@ -146,30 +146,33 @@ class _SummaryRow extends StatelessWidget {
     final fmt = NumberFormat.decimalPattern();
     final units = context.units;
     final c = context.colors;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SummaryTile(
-          value: '${data.workoutDays}',
-          label: 'Workout days',
-          color: c.primary,
-          onColor: c.onPrimary,
-        ),
-        const SizedBox(width: AppSpacing.md),
-        _SummaryTile(
-          value: fmt.format(units.toDisplayWeight(data.totalVolume).round()),
-          label: 'Volume (${units.weightUnit})',
-          color: c.accentBlue,
-          onColor: c.textPrimary,
-        ),
-        const SizedBox(width: AppSpacing.md),
-        _SummaryTile(
-          value: '${data.totalSets}',
-          label: 'Sets',
-          color: c.accentPeach,
-          onColor: c.textPrimary,
-        ),
-      ],
+    return SizedBox(
+      height: 100,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _SummaryTile(
+            value: '${data.workoutDays}',
+            label: 'Workout days',
+            color: c.primary,
+            onColor: c.onPrimary,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          _SummaryTile(
+            value: fmt.format(units.toDisplayWeight(data.totalVolume).round()),
+            label: 'Volume (${units.weightUnit})',
+            color: c.accentBlue,
+            onColor: c.textPrimary,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          _SummaryTile(
+            value: '${data.totalSets}',
+            label: 'Sets',
+            color: c.accentPeach,
+            onColor: c.textPrimary,
+          ),
+        ],
+      ),
     );
   }
 }
