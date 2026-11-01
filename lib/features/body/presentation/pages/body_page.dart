@@ -101,7 +101,7 @@ class _BodyPageState extends State<BodyPage> {
             final selected = state.seriesFor(MeasurementType.bodyweight);
             final entries = selected.points.reversed.toList();
 
-            return RefreshIndicator(
+            return RefreshIndicator.adaptive(
               color: c.primary,
               onRefresh: () => _cubit.load(),
               child: ListView(

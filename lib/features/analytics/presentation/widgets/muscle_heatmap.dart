@@ -9,8 +9,8 @@ import 'svg_body_map.dart';
 String _fmtSets(double v) =>
     v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
 
-/// Front + back muscle-activation heatmap (composed from the anatomical SVG
-/// segments) with a legend and tap-through to a per-muscle breakdown. PRD 2.5.A.
+/// Front + back muscle-activation heatmap (the two anatomical SVG figures) with
+/// a legend and tap-through to a per-muscle breakdown. PRD 2.5.A.
 class MuscleHeatmap extends StatefulWidget {
   const MuscleHeatmap({super.key, required this.data});
 
@@ -122,7 +122,7 @@ class _MuscleHeatmapState extends State<MuscleHeatmap> {
           children: [
             Expanded(
               child: SvgBodyView(
-                segments: frontSegments(),
+                figure: BodyFigure.front,
                 muscleLoad: load,
                 caption: 'FRONT',
                 onTapMuscle: (m) => _showMuscle(context, m),
@@ -131,7 +131,7 @@ class _MuscleHeatmapState extends State<MuscleHeatmap> {
             const SizedBox(width: AppSpacing.xl),
             Expanded(
               child: SvgBodyView(
-                segments: backSegments(),
+                figure: BodyFigure.back,
                 muscleLoad: load,
                 caption: 'BACK',
                 onTapMuscle: (m) => _showMuscle(context, m),

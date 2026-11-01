@@ -133,7 +133,7 @@ class _DietPageScaffoldState extends State<_DietPageScaffold> {
                   ),
                 ],
               ),
-              body: RefreshIndicator(
+              body: RefreshIndicator.adaptive(
                 onRefresh: () async {
                   context.read<DailyDietCubit>().setDate(dailyState.selectedDate);
                   await context.read<DailyDietCubit>().loadWeeklyAdherence(

@@ -93,7 +93,7 @@ class _HistoryPageState extends State<HistoryPage> {
                   ),
                 ),
                 Expanded(
-                  child: RefreshIndicator(
+                  child: RefreshIndicator.adaptive(
                     color: c.primary,
                     onRefresh: _cubit.load,
                     child: state.isLoading && state.isEmpty

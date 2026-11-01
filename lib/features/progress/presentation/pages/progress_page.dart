@@ -52,7 +52,7 @@ class _ProgressPageState extends State<ProgressPage> {
         body: BlocBuilder<AnalyticsCubit, AnalyticsState>(
           builder: (context, state) {
             final data = state.data;
-            return RefreshIndicator(
+            return RefreshIndicator.adaptive(
               color: c.primary,
               onRefresh: () => _cubit.load(),
               child: ListView(
