@@ -58,18 +58,38 @@ class DevSeeder {
     if (existing.isNotEmpty) return;
 
     catalog = await _exerciseDao.watchAll().first;
-    final weighted =
-        catalog.where((e) => e.tracking == TrackingType.weightReps).toList();
-    final bodyweight =
-        catalog.where((e) => e.tracking != TrackingType.weightReps).toList();
 
-    List<Exercise> slice(List<Exercise> src, int start, int n) =>
-        src.skip(start).take(n).toList();
+    // Pick from the curated catalog, not the imported one. The catalog is
+    // ordered by name and the import adds ~1,200 rows, so slicing it by
+    // position would fill "Upper Strength" with whatever starts with "A".
+    final curated = catalog.where((e) => e.id.startsWith('seed_')).toList();
+    final pool = curated.isEmpty ? catalog : curated;
 
-    final upper = slice(weighted, 0, 4);
-    final lower = slice(weighted, 4, 4);
-    final full = slice(weighted, 8, 4);
-    final bw = slice(bodyweight, 0, 3);
+    List<Exercise> pick(int n, bool Function(Exercise) where) =>
+        pool.where(where).take(n).toList();
+
+    bool weighted(Exercise e) => e.tracking == TrackingType.weightReps;
+    const upperBody = {
+      MuscleCategory.chest,
+      MuscleCategory.back,
+      MuscleCategory.shoulders,
+      MuscleCategory.arms,
+    };
+
+    final upper = pick(4, (e) => weighted(e) && upperBody.contains(e.category));
+    final lower =
+        pick(4, (e) => weighted(e) && e.category == MuscleCategory.legs);
+    // One per region, so the sample session spans the whole body map.
+    final full = [
+      for (final category in [
+        MuscleCategory.chest,
+        MuscleCategory.back,
+        MuscleCategory.legs,
+        MuscleCategory.shoulders,
+      ])
+        ...pick(1, (e) => weighted(e) && e.category == category),
+    ];
+    final bw = pick(3, (e) => !weighted(e));
 
     await _routine('Upper Strength', upper, const {1, 4});
     await _routine('Lower Strength', lower, const {2, 5});

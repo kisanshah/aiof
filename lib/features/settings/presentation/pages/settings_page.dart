@@ -47,10 +47,10 @@ class SettingsPage extends StatelessWidget {
               const _DataGroup(),
               const SizedBox(height: AppSpacing.xl),
               const _AboutGroup(),
-              // if (kDebugMode) ...[
-                const SizedBox(height: AppSpacing.xl),
-                const _DeveloperGroup(),
-              // ],
+              // Shown in release builds too: testers need a way to populate
+              // routines and history, otherwise Progress and History open empty.
+              const SizedBox(height: AppSpacing.xl),
+              const _DeveloperGroup(),
             ],
           );
         },
