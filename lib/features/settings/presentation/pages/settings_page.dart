@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -48,10 +47,10 @@ class SettingsPage extends StatelessWidget {
               const _DataGroup(),
               const SizedBox(height: AppSpacing.xl),
               const _AboutGroup(),
-              if (kDebugMode) ...[
+              // if (kDebugMode) ...[
                 const SizedBox(height: AppSpacing.xl),
                 const _DeveloperGroup(),
-              ],
+              // ],
             ],
           );
         },
