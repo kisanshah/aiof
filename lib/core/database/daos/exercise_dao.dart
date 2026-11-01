@@ -41,4 +41,10 @@ class ExerciseDao extends DatabaseAccessor<AppDatabase>
 
   Future<void> insertAll(List<ExercisesCompanion> items) =>
       batch((b) => b.insertAll(exercises, items));
+
+  /// Insert-or-update by id, for the imported catalog. Deliberately not an
+  /// insert-or-*replace*: replacing deletes the row first, and routines and
+  /// session history reference exercises by id.
+  Future<void> upsertAll(List<ExercisesCompanion> items) =>
+      batch((b) => b.insertAllOnConflictUpdate(exercises, items));
 }

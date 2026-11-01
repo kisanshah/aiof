@@ -5,19 +5,24 @@ import '../../enums/enums.dart';
 import '../app_database.dart';
 import '../daos/exercise_dao.dart';
 import '../daos/food_dao.dart';
+import 'exercise_catalog_importer.dart';
 import 'exercise_seed.dart';
 import 'food_seed.dart';
 
 /// Populates the master exercise and food catalog on first launch (idempotent).
 @lazySingleton
 class DatabaseSeeder {
-  DatabaseSeeder(this._exerciseDao, this._foodDao);
+  DatabaseSeeder(this._exerciseDao, this._foodDao, this._catalogImporter);
 
   final ExerciseDao _exerciseDao;
   final FoodDao _foodDao;
+  final ExerciseCatalogImporter _catalogImporter;
 
   Future<void> ensureSeeded() async {
+    // Order matters: the curated seed below bails out as soon as the catalog
+    // has any rows, so it has to run before the import adds 1,200 of them.
     await _seedExercises();
+    await _catalogImporter.ensureImported();
     await _seedFoods();
   }
 

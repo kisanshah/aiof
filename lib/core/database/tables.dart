@@ -264,3 +264,16 @@ class BodyMeasurements extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// Small key/value store for things the app records about itself rather than
+/// about the user — currently which version of the imported exercise catalog
+/// is already in the database, so first-launch import happens exactly once and
+/// a newer catalog (bundled or fetched) can be detected later.
+class AppMeta extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}

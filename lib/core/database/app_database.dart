@@ -5,6 +5,7 @@ import '../enums/enums.dart';
 import 'converters.dart';
 import 'daos/analytics_dao.dart';
 import 'daos/body_dao.dart';
+import 'daos/meta_dao.dart';
 import 'daos/diet_dao.dart';
 import 'daos/exercise_dao.dart';
 import 'daos/food_dao.dart';
@@ -32,6 +33,7 @@ part 'app_database.g.dart';
     DailyWaterLogs,
     UserSettings,
     BodyMeasurements,
+    AppMeta,
   ],
   daos: [
     ExerciseDao,
@@ -44,6 +46,7 @@ part 'app_database.g.dart';
     WaterLogDao,
     SettingsDao,
     BodyDao,
+    MetaDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -53,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -102,6 +105,10 @@ class AppDatabase extends _$AppDatabase {
             await customStatement(
               "UPDATE exercises SET tracking = 'timed' WHERE name = 'Plank'",
             );
+          }
+          if (from < 9) {
+            // Tracks the imported exercise catalog's version.
+            await m.createTable(appMeta);
           }
         },
         beforeOpen: (details) async {

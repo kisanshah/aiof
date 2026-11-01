@@ -1,4 +1,3 @@
-import 'package:aiof/core/database/seed/database_seeder.dart';
 import 'package:aiof/core/enums/enums.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,7 +15,7 @@ void main() {
     expect(foodCount, greaterThanOrEqualTo(30));
 
     // Running again must not duplicate.
-    await DatabaseSeeder(db.exerciseDao, db.foodDao).ensureSeeded();
+    await testSeeder(db).ensureSeeded();
     expect(await db.exerciseDao.countAll(), first);
     expect(await db.foodDao.countAll(), foodCount);
 

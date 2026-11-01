@@ -45,11 +45,13 @@ import '../database/daos/diet_dao.dart' as _i156;
 import '../database/daos/exercise_dao.dart' as _i80;
 import '../database/daos/food_dao.dart' as _i1042;
 import '../database/daos/meal_log_dao.dart' as _i254;
+import '../database/daos/meta_dao.dart' as _i163;
 import '../database/daos/session_dao.dart' as _i674;
 import '../database/daos/settings_dao.dart' as _i279;
 import '../database/daos/template_dao.dart' as _i709;
 import '../database/daos/water_log_dao.dart' as _i454;
 import '../database/seed/database_seeder.dart' as _i363;
+import '../database/seed/exercise_catalog_importer.dart' as _i577;
 import '../services/notification_service.dart' as _i941;
 import '../settings/settings.dart' as _i405;
 import '../settings/settings_cubit.dart' as _i723;
@@ -92,10 +94,13 @@ extension GetItInjectableX on _i174.GetIt {
         () => registerModule.settingsDao(gh<_i982.AppDatabase>()));
     gh.lazySingleton<_i597.BodyDao>(
         () => registerModule.bodyDao(gh<_i982.AppDatabase>()));
-    gh.lazySingleton<_i363.DatabaseSeeder>(() => _i363.DatabaseSeeder(
-          gh<_i80.ExerciseDao>(),
-          gh<_i1042.FoodDao>(),
-        ));
+    gh.lazySingleton<_i163.MetaDao>(
+        () => _i163.MetaDao(gh<_i982.AppDatabase>()));
+    gh.lazySingleton<_i577.ExerciseCatalogImporter>(
+        () => _i577.ExerciseCatalogImporter(
+              gh<_i80.ExerciseDao>(),
+              gh<_i163.MetaDao>(),
+            ));
     gh.lazySingleton<_i981.AnalyticsRepository>(
         () => _i981.AnalyticsRepository(gh<_i169.AnalyticsDao>()));
     gh.lazySingleton<_i33.WorkoutRepository>(() => _i33.WorkoutRepository(
@@ -136,6 +141,11 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i774.PantryCubit(gh<_i102.FoodRepository>()));
     gh.lazySingleton<_i898.WaterRepository>(
         () => _i898.WaterRepository(gh<_i454.WaterLogDao>()));
+    gh.lazySingleton<_i363.DatabaseSeeder>(() => _i363.DatabaseSeeder(
+          gh<_i80.ExerciseDao>(),
+          gh<_i1042.FoodDao>(),
+          gh<_i577.ExerciseCatalogImporter>(),
+        ));
     gh.lazySingleton<_i623.TemplateRepository>(() => _i623.TemplateRepository(
           gh<_i709.TemplateDao>(),
           gh<_i80.ExerciseDao>(),
