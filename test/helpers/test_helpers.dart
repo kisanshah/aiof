@@ -1,6 +1,7 @@
 import 'package:aiof/core/database/app_database.dart';
 import 'package:aiof/core/database/seed/database_seeder.dart';
 import 'package:aiof/core/database/seed/exercise_catalog_importer.dart';
+import 'package:aiof/core/database/seed/food_catalog_importer.dart';
 import 'package:aiof/core/services/notification_service.dart';
 import 'package:aiof/core/settings/settings.dart';
 import 'package:aiof/core/theme/theme.dart';
@@ -32,6 +33,7 @@ AppDatabase newTestDb() => AppDatabase.forTesting(NativeDatabase.memory());
 DatabaseSeeder testSeeder(AppDatabase db) => DatabaseSeeder(
       db.exerciseDao,
       ExerciseCatalogImporter(db.exerciseDao, db.metaDao),
+      FoodCatalogImporter(db.foodDao, db.metaDao),
     );
 
 /// Seeds the curated catalog into a test db and returns it.
@@ -44,6 +46,7 @@ DatabaseSeeder testSeeder(AppDatabase db) => DatabaseSeeder(
 Future<AppDatabase> seededTestDb() async {
   final db = newTestDb();
   await db.metaDao.set(ExerciseCatalogImporter.versionKey, 'skipped-in-tests');
+  await db.metaDao.set(FoodCatalogImporter.versionKey, 'skipped-in-tests');
   await testSeeder(db).ensureSeeded();
   return db;
 }

@@ -80,6 +80,9 @@ void main() {
           c.warning,
           c.danger,
           c.info,
+          c.protein,
+          c.carbs,
+          c.fat,
           c.warmup,
           c.working,
           c.dropSet,
@@ -119,7 +122,7 @@ void main() {
       (tester) async {
     await bootApp(tester);
 
-    for (final tab in [Tabs.exercises, Tabs.progress, Tabs.routines]) {
+    for (final tab in [Tabs.exercises, Tabs.diet, Tabs.progress, Tabs.routines]) {
       await tester.openTab(tab);
       final context = tester.element(find.text(tab).first);
       expect(Theme.of(context).extension<AppColors>(), isNotNull);

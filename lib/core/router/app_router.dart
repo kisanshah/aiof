@@ -3,6 +3,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
 import '../../features/body/presentation/pages/body_page.dart';
+import '../../features/diet/presentation/pages/diet_page.dart';
 import '../../features/exercises/presentation/pages/custom_exercise_page.dart';
 import '../../features/exercises/presentation/pages/exercise_picker_page.dart';
 import '../../features/exercises/presentation/pages/exercises_page.dart';
@@ -27,6 +28,7 @@ class AppRouter extends RootStackRouter {
           children: [
             AutoRoute(page: RoutinesRoute.page, path: 'routines', initial: true),
             AutoRoute(page: ExercisesRoute.page, path: 'exercises'),
+            AutoRoute(page: DietRoute.page, path: 'diet'),
             AutoRoute(page: ProgressRoute.page, path: 'progress'),
             AutoRoute(page: SettingsRoute.page, path: 'account'),
           ],

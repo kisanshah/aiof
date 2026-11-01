@@ -113,6 +113,7 @@ class _MainShellPageState extends State<MainShellPage> {
     return [
       const RoutinesRoute(),
       const ExercisesRoute(),
+      const DietRoute(),
       const ProgressRoute(),
       const SettingsRoute(),
     ];

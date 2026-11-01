@@ -202,3 +202,104 @@ class AppMeta extends Table {
   @override
   Set<Column> get primaryKey => {key};
 }
+
+/// Master food catalog — the bundled curated list plus anything the user
+/// creates. One row describes a single serving ("1 chapati", "1 katori",
+/// "100 ml"), because home-cooked food is counted in household units, not
+/// weighed in grams.
+@DataClassName('FoodEntry')
+class Foods extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+
+  /// Set for packaged items ("Optimum Nutrition"); null for generic foods.
+  TextColumn get brand => text().nullable()();
+  TextColumn get category => textEnum<FoodCategory>()();
+
+  /// What one serving is called in the counter — "piece", "katori", "scoop".
+  TextColumn get servingLabel => text()();
+
+  /// Approximate grams in one serving. Informational only; logging never
+  /// requires it, but it lets a user sanity-check a portion.
+  RealColumn get servingGrams => real().nullable()();
+
+  /// Macros for exactly one serving.
+  RealColumn get calories => real()();
+  RealColumn get protein => real()();
+  RealColumn get carbs => real()();
+  RealColumn get fat => real()();
+  RealColumn get fiber => real().nullable()();
+
+  BoolColumn get isCustom => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The active calorie and macro target. Maintenance is stored alongside the
+/// target so the Today screen can say "+200 over maintenance" rather than just
+/// showing a number with no context.
+@DataClassName('DietGoalEntry')
+class DietGoals extends Table {
+  TextColumn get id => text()();
+  TextColumn get direction => textEnum<GoalDirection>()();
+
+  /// Calculated maintenance (TDEE) at the time the goal was set.
+  IntColumn get maintenanceCalories => integer()();
+
+  /// What the user actually committed to — never silently derived.
+  IntColumn get targetCalories => integer()();
+  IntColumn get proteinGrams => integer()();
+  IntColumn get carbsGrams => integer()();
+  IntColumn get fatGrams => integer()();
+
+  /// The inputs the maintenance figure came from, kept so the goal can be
+  /// re-opened and adjusted without re-asking for everything.
+  TextColumn get activityLevel => textEnum<ActivityLevel>()();
+  RealColumn get weightKg => real()();
+  RealColumn get heightCm => real()();
+  IntColumn get age => integer()();
+  TextColumn get gender => textEnum<Gender>()();
+
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// One logged item on one day.
+///
+/// Follows the same immutable-snapshot rule as `session_exercises`: the food's
+/// name, serving label and macros are copied in and [foodId] is a soft
+/// reference with NO foreign key, so editing or deleting a food never rewrites
+/// what was already eaten.
+@DataClassName('MealLogEntry')
+class MealLogs extends Table {
+  TextColumn get id => text()();
+
+  /// ISO-8601 calendar date ("YYYY-MM-DD"). The whole feature queries by day,
+  /// so this stays a cheap string comparison rather than a timestamp range.
+  TextColumn get date => text()();
+  TextColumn get mealType => textEnum<MealType>()();
+
+  TextColumn get foodId => text().nullable()();
+  TextColumn get foodName => text()();
+  TextColumn get servingLabel => text()();
+
+  /// How many servings — fractional so half a katori is loggable.
+  RealColumn get servings => real()();
+
+  /// Macros for this entry as logged (serving macros × [servings]).
+  RealColumn get calories => real()();
+  RealColumn get protein => real()();
+  RealColumn get carbs => real()();
+  RealColumn get fat => real()();
+
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

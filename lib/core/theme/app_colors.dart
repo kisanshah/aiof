@@ -28,6 +28,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.warning,
     required this.danger,
     required this.info,
+    required this.protein,
+    required this.carbs,
+    required this.fat,
     required this.warmup,
     required this.working,
     required this.dropSet,
@@ -68,6 +71,11 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Neutral-informational accent for tips and non-urgent banners. Currently
   /// unused in the app — kept so the semantic set stays complete.
   final Color info;
+
+  // Macro accents — one per nutrient so bars, rings and legends always agree.
+  final Color protein;
+  final Color carbs;
+  final Color fat;
 
   // Set-type accents.
   final Color warmup;
@@ -114,6 +122,9 @@ class AppColors extends ThemeExtension<AppColors> {
     warning: Color(0xFFC9820E),
     danger: Color(0xFFE1453A),
     info: Color(0xFF2F6FD0),
+    protein: Color(0xFF2E9E2E),
+    carbs: Color(0xFFD99206),
+    fat: Color(0xFFE07204),
     warmup: Color(0xFFD98324),
     working: Color(0xFF2F6FD0),
     dropSet: Color(0xFF6C5CE7),
@@ -149,6 +160,9 @@ class AppColors extends ThemeExtension<AppColors> {
     warning: Color(0xFFE0A94A),
     danger: Color(0xFFFF6155),
     info: Color(0xFF5B9BF0),
+    protein: Color(0xFF55C95A),
+    carbs: Color(0xFFEFB54A),
+    fat: Color(0xFFF59355),
     warmup: Color(0xFFE8A33D),
     working: Color(0xFF5B9BF0),
     dropSet: Color(0xFF8B7BFF),
@@ -185,6 +199,9 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? warning,
     Color? danger,
     Color? info,
+    Color? protein,
+    Color? carbs,
+    Color? fat,
     Color? warmup,
     Color? working,
     Color? dropSet,
@@ -219,6 +236,9 @@ class AppColors extends ThemeExtension<AppColors> {
       warning: warning ?? this.warning,
       danger: danger ?? this.danger,
       info: info ?? this.info,
+      protein: protein ?? this.protein,
+      carbs: carbs ?? this.carbs,
+      fat: fat ?? this.fat,
       warmup: warmup ?? this.warmup,
       working: working ?? this.working,
       dropSet: dropSet ?? this.dropSet,
@@ -259,6 +279,9 @@ class AppColors extends ThemeExtension<AppColors> {
       warning: l(warning, other.warning),
       danger: l(danger, other.danger),
       info: l(info, other.info),
+      protein: l(protein, other.protein),
+      carbs: l(carbs, other.carbs),
+      fat: l(fat, other.fat),
       warmup: l(warmup, other.warmup),
       working: l(working, other.working),
       dropSet: l(dropSet, other.dropSet),

@@ -6,6 +6,9 @@ import 'converters.dart';
 import 'daos/analytics_dao.dart';
 import 'daos/body_dao.dart';
 import 'daos/meta_dao.dart';
+import 'daos/diet_dao.dart';
+import 'daos/food_dao.dart';
+import 'daos/meal_log_dao.dart';
 import 'daos/exercise_dao.dart';
 import 'daos/session_dao.dart';
 import 'daos/settings_dao.dart';
@@ -26,6 +29,9 @@ part 'app_database.g.dart';
     UserSettings,
     BodyMeasurements,
     AppMeta,
+    Foods,
+    DietGoals,
+    MealLogs,
   ],
   daos: [
     ExerciseDao,
@@ -35,6 +41,9 @@ part 'app_database.g.dart';
     SettingsDao,
     BodyDao,
     MetaDao,
+    FoodDao,
+    DietDao,
+    MealLogDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -44,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -105,6 +114,12 @@ class AppDatabase extends _$AppDatabase {
             } catch (_) {
               // Older SQLite has no DROP COLUMN; the stale column is harmless.
             }
+          }
+          if (from < 11) {
+            // Diet module, rebuilt from scratch.
+            await m.createTable(foods);
+            await m.createTable(dietGoals);
+            await m.createTable(mealLogs);
           }
         },
         beforeOpen: (details) async {

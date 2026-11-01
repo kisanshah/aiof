@@ -1,6 +1,10 @@
+export 'activity_level.dart';
 export 'app_theme_mode.dart';
 export 'equipment.dart';
+export 'food_category.dart';
 export 'gender.dart';
+export 'goal_direction.dart';
+export 'meal_type.dart';
 export 'measurement_type.dart';
 export 'muscle.dart';
 export 'muscle_category.dart';

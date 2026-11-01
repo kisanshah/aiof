@@ -15,6 +15,7 @@ void main() {
 
     expect(find.text('Routines'), findsWidgets);
     expect(find.text('Exercises'), findsWidgets);
+    expect(find.text('Diet'), findsWidgets);
     expect(find.text('Progress'), findsWidgets);
     expect(find.text('Account'), findsWidgets);
   });
@@ -24,6 +25,9 @@ void main() {
 
     await tester.openTab(Tabs.exercises);
     expect(find.text('Exercises'), findsWidgets);
+
+    await tester.openTab(Tabs.diet);
+    expect(find.text('Diet'), findsWidgets);
 
     await tester.openTab(Tabs.progress);
     expect(find.text('Progress'), findsWidgets);
