@@ -14,6 +14,7 @@ import '../cubit/daily_diet_cubit.dart';
 import '../cubit/diet_goal_cubit.dart';
 import '../widgets/add_food_sheet.dart';
 import '../widgets/goal_setup_view.dart';
+import '../widgets/macro_line.dart';
 
 /// The diet tab. Shows the goal screen until a target exists, then the day's
 /// log against it.
@@ -44,15 +45,24 @@ class _DietPageState extends State<DietPage> {
   }
 
   Future<void> _addFood() async {
-    final choice = await showAddFoodSheet(context);
+    // Seeded from the last thing logged that day — a far better guess than the
+    // clock, and visible in the sheet so it is one tap to change.
+    final entries = _dayCubit.state.entries;
+    final choice = await showAddFoodSheet(
+      context,
+      initialMeal:
+          entries.isEmpty ? MealType.breakfast : entries.last.mealType,
+    );
     if (choice == null) return;
     final food = choice.food;
     if (food != null) {
-      await _dayCubit.logFood(food: food, servings: choice.servings);
+      await _dayCubit.logFood(
+          food: food, servings: choice.servings, mealType: choice.mealType);
     } else {
       await _dayCubit.logEstimate(
         name: choice.estimateName!,
         calories: choice.estimateCalories!,
+        mealType: choice.mealType,
       );
     }
   }
@@ -454,7 +464,12 @@ class _EntryRow extends StatelessWidget {
         child: Icon(HugeIcons.strokeRoundedDelete02, size: 20, color: c.danger),
       ),
       onDismissed: (_) => cubit.remove(entry.id),
-      child: Container(
+      // Swiping is not discoverable on its own, so tapping opens the same
+      // actions explicitly.
+      child: InkWell(
+        onTap: () => _showEntryActions(context, cubit, entry),
+        borderRadius: AppRadii.rMd,
+        child: Container(
         margin: const EdgeInsets.only(bottom: AppSpacing.sm),
         padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg, vertical: AppSpacing.md),
@@ -478,12 +493,30 @@ class _EntryRow extends StatelessWidget {
                     style: context.text.regular13
                         .copyWith(color: c.textSecondary),
                   ),
+                  const SizedBox(height: 3),
+                  MacroLine(
+                    protein: entry.protein,
+                    carbs: entry.carbs,
+                    fat: entry.fat,
+                    compact: true,
+                  ),
                 ],
               ),
             ),
-            Text('${roundCalories(entry.calories)}',
-                style: context.text.numericMd.copyWith(color: c.textPrimary)),
+            const SizedBox(width: AppSpacing.md),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text('${roundCalories(entry.calories)}',
+                    style:
+                        context.text.numericMd.copyWith(color: c.textPrimary)),
+                Text('kcal',
+                    style: context.text.medium10
+                        .copyWith(color: c.textTertiary)),
+              ],
+            ),
           ],
+        ),
         ),
       ),
     );
@@ -503,7 +536,7 @@ class _EmptyDay extends StatelessWidget {
         EmptyState(
           icon: HugeIcons.strokeRoundedRiceBowl01,
           title: 'Nothing logged yet',
-          message: 'Add what you ate — eggs, chapati, a katori of dal. '
+          message: 'Add what you ate — eggs, chapati, a bowl of dal. '
               'Everything is counted in servings, not grams.',
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -515,4 +548,126 @@ class _EmptyDay extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Edit or remove something already logged.
+///
+/// Swipe-to-delete alone leaves no visible way to fix a mistake, so the same
+/// actions live behind a tap on the row.
+Future<void> _showEntryActions(
+  BuildContext context,
+  DailyDietCubit cubit,
+  MealLogEntry entry,
+) {
+  var servings = entry.servings;
+  return showAppBottomSheet<void>(
+    context,
+    isScrollControlled: false,
+    builder: (sheetContext) => StatefulBuilder(
+      builder: (sheetContext, setSheetState) {
+        final c = sheetContext.colors;
+        final perServing =
+            entry.servings == 0 ? 0.0 : entry.calories / entry.servings;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SheetHandle(),
+              SheetHeader(
+                title: entry.foodName,
+                subtitle: '${entry.mealType.label} · '
+                    '${roundCalories(perServing)} kcal per '
+                    '${entry.servingLabel}',
+                onClose: () => Navigator.of(sheetContext).pop(),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.xl),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconButton.outlined(
+                          icon: const Icon(HugeIcons.strokeRoundedMinusSign),
+                          onPressed: servings > 0.5
+                              ? () => setSheetState(() => servings -= 0.5)
+                              : null,
+                        ),
+                        SizedBox(
+                          width: 110,
+                          child: Text(
+                            formatServings(servings),
+                            textAlign: TextAlign.center,
+                            style: sheetContext.text.numericXl
+                                .copyWith(color: c.textPrimary),
+                          ),
+                        ),
+                        IconButton.outlined(
+                          icon: const Icon(HugeIcons.strokeRoundedAdd01),
+                          onPressed: () =>
+                              setSheetState(() => servings += 0.5),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      '${entry.servingLabel} · '
+                      '${roundCalories(perServing * servings)} kcal',
+                      style: sheetContext.text.medium12
+                          .copyWith(color: c.textTertiary),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    // Scales with the stepper, so the trade-off of changing
+                    // the amount is visible before saving.
+                    MacroLine(
+                      protein: entry.servings == 0
+                          ? 0
+                          : entry.protein / entry.servings * servings,
+                      carbs: entry.servings == 0
+                          ? 0
+                          : entry.carbs / entry.servings * servings,
+                      fat: entry.servings == 0
+                          ? 0
+                          : entry.fat / entry.servings * servings,
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: () async {
+                          await cubit.updateServings(entry, servings);
+                          if (sheetContext.mounted) {
+                            Navigator.of(sheetContext).pop();
+                          }
+                        },
+                        child: const Text('Save'),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton.icon(
+                        style:
+                            TextButton.styleFrom(foregroundColor: c.danger),
+                        icon: const Icon(HugeIcons.strokeRoundedDelete02,
+                            size: 18),
+                        label: const Text('Delete'),
+                        onPressed: () async {
+                          await cubit.remove(entry.id);
+                          if (sheetContext.mounted) {
+                            Navigator.of(sheetContext).pop();
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
 }

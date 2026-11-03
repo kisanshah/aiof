@@ -45,7 +45,7 @@ void main() {
       final day = DateTime(2026, 11, 2);
 
       // 4 boiled eggs, 1 scoop whey with 200 ml milk, 2 bananas,
-      // 4 chapati with a katori of veg curry.
+      // 4 chapati with a bowl of veg curry.
       await logs.logFood(
           food: await food('Boiled egg'),
           servings: 4,
@@ -126,7 +126,7 @@ void main() {
     final custom = await foods.createCustom(
       name: "Mum's rajma",
       category: FoodCategory.protein,
-      servingLabel: 'katori',
+      servingLabel: 'bowl',
       calories: 210,
       protein: 9,
       carbs: 28,

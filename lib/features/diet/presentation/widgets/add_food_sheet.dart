@@ -4,19 +4,22 @@ import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/enums/enums.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../data/food_repository.dart';
 import '../../domain/day_totals.dart';
+import 'macro_line.dart';
 
 /// What the user picked: a catalog food and how many servings of it, or a
 /// calorie-only estimate for something that can't be looked up.
 class FoodChoice {
-  const FoodChoice.food(this.food, this.servings)
+  const FoodChoice.food(this.food, this.servings, this.mealType)
       : estimateName = null,
         estimateCalories = null;
 
-  const FoodChoice.estimate(this.estimateName, this.estimateCalories)
+  const FoodChoice.estimate(
+      this.estimateName, this.estimateCalories, this.mealType)
       : food = null,
         servings = 1;
 
@@ -24,18 +27,27 @@ class FoodChoice {
   final double servings;
   final String? estimateName;
   final double? estimateCalories;
+
+  /// Always chosen by the user. The clock is a bad proxy — plenty of people
+  /// sit down at night and log the whole day at once.
+  final MealType mealType;
 }
 
-Future<FoodChoice?> showAddFoodSheet(BuildContext context) {
+Future<FoodChoice?> showAddFoodSheet(
+  BuildContext context, {
+  required MealType initialMeal,
+}) {
   return showAppBottomSheet<FoodChoice>(
     context,
     isScrollControlled: true,
-    builder: (_) => const _AddFoodSheet(),
+    builder: (_) => _AddFoodSheet(initialMeal: initialMeal),
   );
 }
 
 class _AddFoodSheet extends StatefulWidget {
-  const _AddFoodSheet();
+  const _AddFoodSheet({required this.initialMeal});
+
+  final MealType initialMeal;
 
   @override
   State<_AddFoodSheet> createState() => _AddFoodSheetState();
@@ -50,6 +62,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
   FoodEntry? _selected;
   double _servings = 1;
   bool _loading = true;
+  late MealType _meal = widget.initialMeal;
 
   @override
   void initState() {
@@ -208,7 +221,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
             children: [
               _StepButton(
                 icon: HugeIcons.strokeRoundedMinusSign,
-                // Half steps so half a katori is loggable; never below one.
+                // Half steps so half a bowl is loggable; never below one.
                 onTap: _servings > 0.5
                     ? () => setState(() => _servings -= 0.5)
                     : null,
@@ -265,11 +278,16 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
+          _MealPicker(
+            selected: _meal,
+            onChanged: (meal) => setState(() => _meal = meal),
+          ),
+          const SizedBox(height: AppSpacing.xl),
           SizedBox(
             width: double.infinity,
             child: FilledButton(
               onPressed: () => Navigator.of(context)
-                  .pop(FoodChoice.food(food, _servings)),
+                  .pop(FoodChoice.food(food, _servings, _meal)),
               child: const Text('Add'),
             ),
           ),
@@ -330,7 +348,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
                           return;
                         }
                         Navigator.of(sheetContext)
-                            .pop(FoodChoice.estimate(name, calories));
+                            .pop(FoodChoice.estimate(name, calories, _meal));
                       },
                       child: const Text('Add'),
                     ),
@@ -346,6 +364,53 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
     nameController.dispose();
     caloriesController.dispose();
     if (choice != null && mounted) Navigator.of(context).pop(choice);
+  }
+}
+
+/// Which meal the entry belongs to. Shown on the way in rather than inferred:
+/// the time of day says nothing about when the food was eaten.
+class _MealPicker extends StatelessWidget {
+  const _MealPicker({required this.selected, required this.onChanged});
+
+  final MealType selected;
+  final ValueChanged<MealType> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('MEAL',
+            style: context.text.overline.copyWith(color: c.textTertiary)),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final meal in MealType.values)
+              GestureDetector(
+                onTap: () => onChanged(meal),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: meal == selected ? c.primary : c.surfaceSunken,
+                    borderRadius: AppRadii.rPill,
+                  ),
+                  child: Text(
+                    meal.label,
+                    style: context.text.semibold13.copyWith(
+                      color:
+                          meal == selected ? c.onPrimary : c.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
   }
 }
 
@@ -379,11 +444,28 @@ class _FoodRow extends StatelessWidget {
                     style: context.text.regular13
                         .copyWith(color: c.textSecondary),
                   ),
+                  const SizedBox(height: 3),
+                  MacroLine(
+                    protein: food.protein,
+                    carbs: food.carbs,
+                    fat: food.fat,
+                    compact: true,
+                  ),
                 ],
               ),
             ),
-            Text('${roundCalories(food.calories)}',
-                style: context.text.numericMd.copyWith(color: c.textPrimary)),
+            const SizedBox(width: AppSpacing.md),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text('${roundCalories(food.calories)}',
+                    style:
+                        context.text.numericMd.copyWith(color: c.textPrimary)),
+                Text('kcal',
+                    style:
+                        context.text.medium10.copyWith(color: c.textTertiary)),
+              ],
+            ),
           ],
         ),
       ),

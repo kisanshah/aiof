@@ -204,7 +204,7 @@ class AppMeta extends Table {
 }
 
 /// Master food catalog — the bundled curated list plus anything the user
-/// creates. One row describes a single serving ("1 chapati", "1 katori",
+/// creates. One row describes a single serving ("1 chapati", "1 bowl",
 /// "100 ml"), because home-cooked food is counted in household units, not
 /// weighed in grams.
 @DataClassName('FoodEntry')
@@ -216,7 +216,7 @@ class Foods extends Table {
   TextColumn get brand => text().nullable()();
   TextColumn get category => textEnum<FoodCategory>()();
 
-  /// What one serving is called in the counter — "piece", "katori", "scoop".
+  /// What one serving is called in the counter — "piece", "bowl", "scoop".
   TextColumn get servingLabel => text()();
 
   /// Approximate grams in one serving. Informational only; logging never
@@ -289,7 +289,7 @@ class MealLogs extends Table {
   TextColumn get foodName => text()();
   TextColumn get servingLabel => text()();
 
-  /// How many servings — fractional so half a katori is loggable.
+  /// How many servings — fractional so half a bowl is loggable.
   RealColumn get servings => real()();
 
   /// Macros for this entry as logged (serving macros × [servings]).

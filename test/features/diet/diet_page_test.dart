@@ -24,6 +24,19 @@ Future<void> _settleOnce(WidgetTester tester) async {
   }
 }
 
+/// Tears the page down and lets drift's cleanup run.
+///
+/// Cancelling a drift query stream schedules a zero-duration timer, and the
+/// test harness fails any test that finishes with one still pending — so the
+/// tree has to come down and be pumped once inside the test body.
+Future<void> _disposePage(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  // A bare pump() advances the fake clock by zero, so drift's zero-duration
+  // cleanup timer would still be pending when the test ends.
+  await tester.pump(const Duration(milliseconds: 1));
+  await tester.pump(const Duration(milliseconds: 1));
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const uuid = Uuid();
@@ -64,6 +77,7 @@ void main() {
     expect(find.text('Set your goal'), findsOneWidget);
     // The form belongs in a sheet — a first-timer should not land on inputs.
     expect(find.byType(TextField), findsNothing);
+    await _disposePage(tester);
   });
 
   testWidgets('with a goal it shows the day against the target',
@@ -86,6 +100,7 @@ void main() {
     expect(find.text('LUNCH'), findsOneWidget);
     expect(find.text('Chapati'), findsOneWidget);
     expect(find.text('4 × piece'), findsOneWidget);
+    await _disposePage(tester);
   });
 
   testWidgets('an empty day offers to copy yesterday', (tester) async {
@@ -95,6 +110,7 @@ void main() {
 
     expect(find.text('Nothing logged yet'), findsOneWidget);
     expect(find.text('Same as yesterday'), findsOneWidget);
+    await _disposePage(tester);
   });
 
   testWidgets('the day view lays out without overflowing', (tester) async {
@@ -113,5 +129,6 @@ void main() {
     // A RenderFlex overflow reports itself through the error reporter, which
     // the harness turns into a test failure — so reaching here is the check.
     expect(tester.takeException(), isNull);
+    await _disposePage(tester);
   });
 }

@@ -53,14 +53,12 @@ class DailyDietCubit extends Cubit<DailyDietState> {
   Future<void> logFood({
     required FoodEntry food,
     required double servings,
-    MealType? mealType,
+    required MealType mealType,
   }) {
     return _repository.logFood(
       food: food,
       servings: servings,
-      // Inferred from the clock rather than asked for — logging a whole day in
-      // one sitting shouldn't mean answering "which meal?" six times.
-      mealType: mealType ?? MealType.forHour(DateTime.now().hour),
+      mealType: mealType,
       day: state.day,
     );
   }
@@ -68,7 +66,7 @@ class DailyDietCubit extends Cubit<DailyDietState> {
   Future<void> logEstimate({
     required String name,
     required double calories,
-    MealType? mealType,
+    required MealType mealType,
     double protein = 0,
     double carbs = 0,
     double fat = 0,
@@ -76,7 +74,7 @@ class DailyDietCubit extends Cubit<DailyDietState> {
     return _repository.logEstimate(
       name: name,
       calories: calories,
-      mealType: mealType ?? MealType.forHour(DateTime.now().hour),
+      mealType: mealType,
       day: state.day,
       protein: protein,
       carbs: carbs,

@@ -1,8 +1,8 @@
 /// Which part of the day an entry was logged under.
 ///
-/// The add-food flow never asks for this — it is inferred from the clock and
-/// stays editable, because people often log a whole day in one sitting and a
-/// required choice there is pure friction.
+/// Always chosen by the user in the add-food sheet. An earlier version guessed
+/// it from the clock, which is wrong for anyone who sits down at night and logs
+/// the whole day at once.
 enum MealType {
   breakfast,
   lunch,
@@ -16,11 +16,4 @@ enum MealType {
         MealType.snack => 'Snack',
       };
 
-  /// The slot a new entry defaults to at [hour] (0–23).
-  static MealType forHour(int hour) {
-    if (hour < 11) return MealType.breakfast;
-    if (hour < 16) return MealType.lunch;
-    if (hour < 22) return MealType.dinner;
-    return MealType.snack;
-  }
 }
