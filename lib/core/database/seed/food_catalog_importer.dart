@@ -25,8 +25,14 @@ class FoodCatalogImporter {
   static const String assetPath = 'assets/data/food_catalog.json';
   static const String versionKey = 'food_catalog_version';
 
+  /// Schema of the bundled catalog. Bumped whenever the shape of a food
+  /// changes — which is what tells an install that already imported an older
+  /// catalog to read the asset again rather than short-circuiting forever.
+  static const int catalogSchema = 2;
+
   Future<int> ensureImported() async {
-    if (await _metaDao.get(versionKey) != null) return 0;
+    final stored = await _metaDao.get(versionKey);
+    if (stored != null && stored.startsWith('$catalogSchema:')) return 0;
     return importFromJson(await rootBundle.loadString(assetPath));
   }
 
@@ -85,6 +91,8 @@ class FoodCatalogImporter {
       carbs: carbs,
       fat: fat,
       fiber: Value(_num(e['fiber'])),
+      portionLabel: Value(e['portionLabel'] as String?),
+      portionGrams: Value(_num(e['portionGrams'])),
       isCustom: const Value(false),
       createdAt: 0,
     );

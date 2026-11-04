@@ -4629,6 +4629,18 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, FoodEntry> {
   late final GeneratedColumn<double> fiber = GeneratedColumn<double>(
       'fiber', aliasedName, true,
       type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _portionLabelMeta =
+      const VerificationMeta('portionLabel');
+  @override
+  late final GeneratedColumn<String> portionLabel = GeneratedColumn<String>(
+      'portion_label', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _portionGramsMeta =
+      const VerificationMeta('portionGrams');
+  @override
+  late final GeneratedColumn<double> portionGrams = GeneratedColumn<double>(
+      'portion_grams', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
   static const VerificationMeta _isCustomMeta =
       const VerificationMeta('isCustom');
   @override
@@ -4658,6 +4670,8 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, FoodEntry> {
         carbs,
         fat,
         fiber,
+        portionLabel,
+        portionGrams,
         isCustom,
         createdAt
       ];
@@ -4728,6 +4742,18 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, FoodEntry> {
       context.handle(
           _fiberMeta, fiber.isAcceptableOrUnknown(data['fiber']!, _fiberMeta));
     }
+    if (data.containsKey('portion_label')) {
+      context.handle(
+          _portionLabelMeta,
+          portionLabel.isAcceptableOrUnknown(
+              data['portion_label']!, _portionLabelMeta));
+    }
+    if (data.containsKey('portion_grams')) {
+      context.handle(
+          _portionGramsMeta,
+          portionGrams.isAcceptableOrUnknown(
+              data['portion_grams']!, _portionGramsMeta));
+    }
     if (data.containsKey('is_custom')) {
       context.handle(_isCustomMeta,
           isCustom.isAcceptableOrUnknown(data['is_custom']!, _isCustomMeta));
@@ -4770,6 +4796,10 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, FoodEntry> {
           .read(DriftSqlType.double, data['${effectivePrefix}fat'])!,
       fiber: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}fiber']),
+      portionLabel: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}portion_label']),
+      portionGrams: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}portion_grams']),
       isCustom: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}is_custom'])!,
       createdAt: attachedDatabase.typeMapping
@@ -4794,11 +4824,11 @@ class FoodEntry extends DataClass implements Insertable<FoodEntry> {
   final String? brand;
   final FoodCategory category;
 
-  /// What one serving is called in the counter — "piece", "katori", "scoop".
+  /// The unit this food is measured in: "piece", "g" or "ml".
   final String servingLabel;
 
-  /// Approximate grams in one serving. Informational only; logging never
-  /// requires it, but it lets a user sanity-check a portion.
+  /// Grams (or millilitres) in one serving — 100 for weighed and poured
+  /// foods, the piece's own weight for countable ones.
   final double? servingGrams;
 
   /// Macros for exactly one serving.
@@ -4807,6 +4837,13 @@ class FoodEntry extends DataClass implements Insertable<FoodEntry> {
   final double carbs;
   final double fat;
   final double? fiber;
+
+  /// A named portion this food is normally taken in — the scoop in the tub, a
+  /// teaspoon, a 250 ml glass. Exact, product- or convention-defined measures,
+  /// unlike the bowls this catalog once used as its unit. They are a shortcut
+  /// to the right number of grams, never the stored amount.
+  final String? portionLabel;
+  final double? portionGrams;
   final bool isCustom;
   final int createdAt;
   const FoodEntry(
@@ -4821,6 +4858,8 @@ class FoodEntry extends DataClass implements Insertable<FoodEntry> {
       required this.carbs,
       required this.fat,
       this.fiber,
+      this.portionLabel,
+      this.portionGrams,
       required this.isCustom,
       required this.createdAt});
   @override
@@ -4846,6 +4885,12 @@ class FoodEntry extends DataClass implements Insertable<FoodEntry> {
     if (!nullToAbsent || fiber != null) {
       map['fiber'] = Variable<double>(fiber);
     }
+    if (!nullToAbsent || portionLabel != null) {
+      map['portion_label'] = Variable<String>(portionLabel);
+    }
+    if (!nullToAbsent || portionGrams != null) {
+      map['portion_grams'] = Variable<double>(portionGrams);
+    }
     map['is_custom'] = Variable<bool>(isCustom);
     map['created_at'] = Variable<int>(createdAt);
     return map;
@@ -4868,6 +4913,12 @@ class FoodEntry extends DataClass implements Insertable<FoodEntry> {
       fat: Value(fat),
       fiber:
           fiber == null && nullToAbsent ? const Value.absent() : Value(fiber),
+      portionLabel: portionLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(portionLabel),
+      portionGrams: portionGrams == null && nullToAbsent
+          ? const Value.absent()
+          : Value(portionGrams),
       isCustom: Value(isCustom),
       createdAt: Value(createdAt),
     );
@@ -4889,6 +4940,8 @@ class FoodEntry extends DataClass implements Insertable<FoodEntry> {
       carbs: serializer.fromJson<double>(json['carbs']),
       fat: serializer.fromJson<double>(json['fat']),
       fiber: serializer.fromJson<double?>(json['fiber']),
+      portionLabel: serializer.fromJson<String?>(json['portionLabel']),
+      portionGrams: serializer.fromJson<double?>(json['portionGrams']),
       isCustom: serializer.fromJson<bool>(json['isCustom']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
     );
@@ -4909,6 +4962,8 @@ class FoodEntry extends DataClass implements Insertable<FoodEntry> {
       'carbs': serializer.toJson<double>(carbs),
       'fat': serializer.toJson<double>(fat),
       'fiber': serializer.toJson<double?>(fiber),
+      'portionLabel': serializer.toJson<String?>(portionLabel),
+      'portionGrams': serializer.toJson<double?>(portionGrams),
       'isCustom': serializer.toJson<bool>(isCustom),
       'createdAt': serializer.toJson<int>(createdAt),
     };
@@ -4926,6 +4981,8 @@ class FoodEntry extends DataClass implements Insertable<FoodEntry> {
           double? carbs,
           double? fat,
           Value<double?> fiber = const Value.absent(),
+          Value<String?> portionLabel = const Value.absent(),
+          Value<double?> portionGrams = const Value.absent(),
           bool? isCustom,
           int? createdAt}) =>
       FoodEntry(
@@ -4941,6 +4998,10 @@ class FoodEntry extends DataClass implements Insertable<FoodEntry> {
         carbs: carbs ?? this.carbs,
         fat: fat ?? this.fat,
         fiber: fiber.present ? fiber.value : this.fiber,
+        portionLabel:
+            portionLabel.present ? portionLabel.value : this.portionLabel,
+        portionGrams:
+            portionGrams.present ? portionGrams.value : this.portionGrams,
         isCustom: isCustom ?? this.isCustom,
         createdAt: createdAt ?? this.createdAt,
       );
@@ -4961,6 +5022,12 @@ class FoodEntry extends DataClass implements Insertable<FoodEntry> {
       carbs: data.carbs.present ? data.carbs.value : this.carbs,
       fat: data.fat.present ? data.fat.value : this.fat,
       fiber: data.fiber.present ? data.fiber.value : this.fiber,
+      portionLabel: data.portionLabel.present
+          ? data.portionLabel.value
+          : this.portionLabel,
+      portionGrams: data.portionGrams.present
+          ? data.portionGrams.value
+          : this.portionGrams,
       isCustom: data.isCustom.present ? data.isCustom.value : this.isCustom,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -4980,6 +5047,8 @@ class FoodEntry extends DataClass implements Insertable<FoodEntry> {
           ..write('carbs: $carbs, ')
           ..write('fat: $fat, ')
           ..write('fiber: $fiber, ')
+          ..write('portionLabel: $portionLabel, ')
+          ..write('portionGrams: $portionGrams, ')
           ..write('isCustom: $isCustom, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -4987,8 +5056,22 @@ class FoodEntry extends DataClass implements Insertable<FoodEntry> {
   }
 
   @override
-  int get hashCode => Object.hash(id, name, brand, category, servingLabel,
-      servingGrams, calories, protein, carbs, fat, fiber, isCustom, createdAt);
+  int get hashCode => Object.hash(
+      id,
+      name,
+      brand,
+      category,
+      servingLabel,
+      servingGrams,
+      calories,
+      protein,
+      carbs,
+      fat,
+      fiber,
+      portionLabel,
+      portionGrams,
+      isCustom,
+      createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5004,6 +5087,8 @@ class FoodEntry extends DataClass implements Insertable<FoodEntry> {
           other.carbs == this.carbs &&
           other.fat == this.fat &&
           other.fiber == this.fiber &&
+          other.portionLabel == this.portionLabel &&
+          other.portionGrams == this.portionGrams &&
           other.isCustom == this.isCustom &&
           other.createdAt == this.createdAt);
 }
@@ -5020,6 +5105,8 @@ class FoodsCompanion extends UpdateCompanion<FoodEntry> {
   final Value<double> carbs;
   final Value<double> fat;
   final Value<double?> fiber;
+  final Value<String?> portionLabel;
+  final Value<double?> portionGrams;
   final Value<bool> isCustom;
   final Value<int> createdAt;
   final Value<int> rowid;
@@ -5035,6 +5122,8 @@ class FoodsCompanion extends UpdateCompanion<FoodEntry> {
     this.carbs = const Value.absent(),
     this.fat = const Value.absent(),
     this.fiber = const Value.absent(),
+    this.portionLabel = const Value.absent(),
+    this.portionGrams = const Value.absent(),
     this.isCustom = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -5051,6 +5140,8 @@ class FoodsCompanion extends UpdateCompanion<FoodEntry> {
     required double carbs,
     required double fat,
     this.fiber = const Value.absent(),
+    this.portionLabel = const Value.absent(),
+    this.portionGrams = const Value.absent(),
     this.isCustom = const Value.absent(),
     required int createdAt,
     this.rowid = const Value.absent(),
@@ -5075,6 +5166,8 @@ class FoodsCompanion extends UpdateCompanion<FoodEntry> {
     Expression<double>? carbs,
     Expression<double>? fat,
     Expression<double>? fiber,
+    Expression<String>? portionLabel,
+    Expression<double>? portionGrams,
     Expression<bool>? isCustom,
     Expression<int>? createdAt,
     Expression<int>? rowid,
@@ -5091,6 +5184,8 @@ class FoodsCompanion extends UpdateCompanion<FoodEntry> {
       if (carbs != null) 'carbs': carbs,
       if (fat != null) 'fat': fat,
       if (fiber != null) 'fiber': fiber,
+      if (portionLabel != null) 'portion_label': portionLabel,
+      if (portionGrams != null) 'portion_grams': portionGrams,
       if (isCustom != null) 'is_custom': isCustom,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
@@ -5109,6 +5204,8 @@ class FoodsCompanion extends UpdateCompanion<FoodEntry> {
       Value<double>? carbs,
       Value<double>? fat,
       Value<double?>? fiber,
+      Value<String?>? portionLabel,
+      Value<double?>? portionGrams,
       Value<bool>? isCustom,
       Value<int>? createdAt,
       Value<int>? rowid}) {
@@ -5124,6 +5221,8 @@ class FoodsCompanion extends UpdateCompanion<FoodEntry> {
       carbs: carbs ?? this.carbs,
       fat: fat ?? this.fat,
       fiber: fiber ?? this.fiber,
+      portionLabel: portionLabel ?? this.portionLabel,
+      portionGrams: portionGrams ?? this.portionGrams,
       isCustom: isCustom ?? this.isCustom,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
@@ -5167,6 +5266,12 @@ class FoodsCompanion extends UpdateCompanion<FoodEntry> {
     if (fiber.present) {
       map['fiber'] = Variable<double>(fiber.value);
     }
+    if (portionLabel.present) {
+      map['portion_label'] = Variable<String>(portionLabel.value);
+    }
+    if (portionGrams.present) {
+      map['portion_grams'] = Variable<double>(portionGrams.value);
+    }
     if (isCustom.present) {
       map['is_custom'] = Variable<bool>(isCustom.value);
     }
@@ -5193,6 +5298,8 @@ class FoodsCompanion extends UpdateCompanion<FoodEntry> {
           ..write('carbs: $carbs, ')
           ..write('fat: $fat, ')
           ..write('fiber: $fiber, ')
+          ..write('portionLabel: $portionLabel, ')
+          ..write('portionGrams: $portionGrams, ')
           ..write('isCustom: $isCustom, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
@@ -6165,7 +6272,8 @@ class MealLogEntry extends DataClass implements Insertable<MealLogEntry> {
   final String foodName;
   final String servingLabel;
 
-  /// How many servings — fractional so half a katori is loggable.
+  /// Servings eaten. Fractional: 1.5 of a 100 g food is 150 g, and half a
+  /// chapati is 0.5.
   final double servings;
 
   /// Macros for this entry as logged (serving macros × [servings]).
@@ -9804,6 +9912,8 @@ typedef $$FoodsTableCreateCompanionBuilder = FoodsCompanion Function({
   required double carbs,
   required double fat,
   Value<double?> fiber,
+  Value<String?> portionLabel,
+  Value<double?> portionGrams,
   Value<bool> isCustom,
   required int createdAt,
   Value<int> rowid,
@@ -9820,6 +9930,8 @@ typedef $$FoodsTableUpdateCompanionBuilder = FoodsCompanion Function({
   Value<double> carbs,
   Value<double> fat,
   Value<double?> fiber,
+  Value<String?> portionLabel,
+  Value<double?> portionGrams,
   Value<bool> isCustom,
   Value<int> createdAt,
   Value<int> rowid,
@@ -9867,6 +9979,12 @@ class $$FoodsTableFilterComposer extends Composer<_$AppDatabase, $FoodsTable> {
 
   ColumnFilters<double> get fiber => $composableBuilder(
       column: $table.fiber, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get portionLabel => $composableBuilder(
+      column: $table.portionLabel, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get portionGrams => $composableBuilder(
+      column: $table.portionGrams, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<bool> get isCustom => $composableBuilder(
       column: $table.isCustom, builder: (column) => ColumnFilters(column));
@@ -9919,6 +10037,14 @@ class $$FoodsTableOrderingComposer
   ColumnOrderings<double> get fiber => $composableBuilder(
       column: $table.fiber, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get portionLabel => $composableBuilder(
+      column: $table.portionLabel,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get portionGrams => $composableBuilder(
+      column: $table.portionGrams,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<bool> get isCustom => $composableBuilder(
       column: $table.isCustom, builder: (column) => ColumnOrderings(column));
 
@@ -9968,6 +10094,12 @@ class $$FoodsTableAnnotationComposer
   GeneratedColumn<double> get fiber =>
       $composableBuilder(column: $table.fiber, builder: (column) => column);
 
+  GeneratedColumn<String> get portionLabel => $composableBuilder(
+      column: $table.portionLabel, builder: (column) => column);
+
+  GeneratedColumn<double> get portionGrams => $composableBuilder(
+      column: $table.portionGrams, builder: (column) => column);
+
   GeneratedColumn<bool> get isCustom =>
       $composableBuilder(column: $table.isCustom, builder: (column) => column);
 
@@ -10009,6 +10141,8 @@ class $$FoodsTableTableManager extends RootTableManager<
             Value<double> carbs = const Value.absent(),
             Value<double> fat = const Value.absent(),
             Value<double?> fiber = const Value.absent(),
+            Value<String?> portionLabel = const Value.absent(),
+            Value<double?> portionGrams = const Value.absent(),
             Value<bool> isCustom = const Value.absent(),
             Value<int> createdAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
@@ -10025,6 +10159,8 @@ class $$FoodsTableTableManager extends RootTableManager<
             carbs: carbs,
             fat: fat,
             fiber: fiber,
+            portionLabel: portionLabel,
+            portionGrams: portionGrams,
             isCustom: isCustom,
             createdAt: createdAt,
             rowid: rowid,
@@ -10041,6 +10177,8 @@ class $$FoodsTableTableManager extends RootTableManager<
             required double carbs,
             required double fat,
             Value<double?> fiber = const Value.absent(),
+            Value<String?> portionLabel = const Value.absent(),
+            Value<double?> portionGrams = const Value.absent(),
             Value<bool> isCustom = const Value.absent(),
             required int createdAt,
             Value<int> rowid = const Value.absent(),
@@ -10057,6 +10195,8 @@ class $$FoodsTableTableManager extends RootTableManager<
             carbs: carbs,
             fat: fat,
             fiber: fiber,
+            portionLabel: portionLabel,
+            portionGrams: portionGrams,
             isCustom: isCustom,
             createdAt: createdAt,
             rowid: rowid,

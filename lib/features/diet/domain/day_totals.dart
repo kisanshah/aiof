@@ -59,6 +59,37 @@ String formatServings(double servings) {
   return servings.toStringAsFixed(1);
 }
 
+/// Grams or millilitres in one serving of a weighed or poured food.
+///
+/// The catalog measures those per 100, so a logged `servings` of 1.5 means
+/// 150 g. Countable foods are per piece and need no conversion.
+const double kWeighedServing = 100;
+
+/// Whether [unit] is measured rather than counted.
+bool isMeasuredUnit(String unit) => unit == 'g' || unit == 'ml';
+
+/// How much of a food an entry represents, in its own unit.
+double amountOf(double servings, String unit) =>
+    isMeasuredUnit(unit) ? servings * kWeighedServing : servings;
+
+/// "150 g", "250 ml", "4 pieces" — the amount as the user would say it.
+///
+/// Anything with an unrecognised unit falls back to "n × label", which keeps
+/// entries logged before the catalog moved to real units readable.
+String formatAmount(double servings, String unit) {
+  if (isMeasuredUnit(unit)) {
+    return '${amountOf(servings, unit).round()} $unit';
+  }
+  if (unit == 'piece') {
+    return servings == 1 ? '1 piece' : '${formatServings(servings)} pieces';
+  }
+  return '${formatServings(servings)} × $unit';
+}
+
+/// The inverse of [amountOf] — what to store for a typed amount.
+double servingsForAmount(double amount, String unit) =>
+    isMeasuredUnit(unit) ? amount / kWeighedServing : amount;
+
 /// Calories are never shown with decimals — the underlying data is a home-style
 /// estimate and a figure like "416.4" implies precision it does not have.
 int roundCalories(double value) => math.max(0, value.round());

@@ -53,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -120,6 +120,11 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(foods);
             await m.createTable(dietGoals);
             await m.createTable(mealLogs);
+          }
+          if (from < 12) {
+            // Named portions (a scoop, a tsp, a glass) on top of g/ml.
+            await m.addColumn(foods, foods.portionLabel);
+            await m.addColumn(foods, foods.portionGrams);
           }
         },
         beforeOpen: (details) async {

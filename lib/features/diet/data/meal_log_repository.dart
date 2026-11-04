@@ -97,6 +97,26 @@ class MealLogRepository {
     );
   }
 
+  /// Overwrites an entry's numbers with the user's own.
+  ///
+  /// The catalog is a table of home-style approximations — someone else's dal
+  /// is not yours, and a restaurant's is neither. Correcting one entry is a
+  /// snapshot edit and never touches the food it came from.
+  Future<void> updateMacros(
+    MealLogEntry entry, {
+    required double calories,
+    required double protein,
+    required double carbs,
+    required double fat,
+  }) {
+    return _dao.updateOne(entry.copyWith(
+      calories: calories,
+      protein: protein,
+      carbs: carbs,
+      fat: fat,
+    ));
+  }
+
   Future<void> moveToMeal(MealLogEntry entry, MealType mealType) =>
       _dao.updateOne(entry.copyWith(mealType: mealType));
 

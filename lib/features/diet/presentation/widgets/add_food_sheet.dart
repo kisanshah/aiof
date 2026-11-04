@@ -60,7 +60,10 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
   List<FoodEntry> _results = const [];
   List<FoodEntry> _recent = const [];
   FoodEntry? _selected;
-  double _servings = 1;
+
+  /// In the selected food's own unit — a count of pieces, or grams/millilitres.
+  double _amount = 1;
+  final _amountController = TextEditingController();
   bool _loading = true;
   late MealType _meal = widget.initialMeal;
 
@@ -73,6 +76,7 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
   @override
   void dispose() {
     _searchController.dispose();
+    _amountController.dispose();
     super.dispose();
   }
 
@@ -99,9 +103,14 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
   void _select(FoodEntry food) {
     setState(() {
       _selected = food;
-      _servings = 1;
+      // A sensible opening amount: one piece, or a 100 g / 100 ml portion.
+      _amount = isMeasuredUnit(food.servingLabel) ? kWeighedServing : 1;
+      _amountController.text = _amount.round().toString();
     });
   }
+
+  double get _servings =>
+      servingsForAmount(_amount, _selected?.servingLabel ?? 'piece');
 
   @override
   Widget build(BuildContext context) {
@@ -152,9 +161,11 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
   }
 
   String _servingSubtitle(FoodEntry food) {
+    if (isMeasuredUnit(food.servingLabel)) {
+      return 'per ${kWeighedServing.round()} ${food.servingLabel}';
+    }
     final grams = food.servingGrams;
-    final unit = '1 ${food.servingLabel}';
-    return grams == null ? unit : '$unit · about ${grams.round()} g';
+    return grams == null ? 'per piece' : 'per piece · about ${grams.round()} g';
   }
 
   Widget _listStep(BuildContext context, ScrollController controller) {
@@ -213,38 +224,54 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
           AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.xxl),
       child: Column(
         children: [
-          Text('How many?',
-              style: context.text.regular14.copyWith(color: c.textSecondary)),
-          const SizedBox(height: AppSpacing.lg),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _StepButton(
-                icon: HugeIcons.strokeRoundedMinusSign,
-                // Half steps so half a bowl is loggable; never below one.
-                onTap: _servings > 0.5
-                    ? () => setState(() => _servings -= 0.5)
-                    : null,
-              ),
-              SizedBox(
-                width: 110,
-                child: Text(
-                  formatServings(_servings),
-                  textAlign: TextAlign.center,
-                  style: context.text.numericXl.copyWith(color: c.textPrimary),
-                ),
-              ),
-              _StepButton(
-                icon: HugeIcons.strokeRoundedAdd01,
-                onTap: () => setState(() => _servings += 0.5),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
           Text(
-            food.servingLabel,
-            style: context.text.medium12.copyWith(color: c.textTertiary),
+            isMeasuredUnit(food.servingLabel) ? 'How much?' : 'How many?',
+            style: context.text.regular14.copyWith(color: c.textSecondary),
           ),
+          const SizedBox(height: AppSpacing.lg),
+          // Counted foods get a stepper; weighed and poured ones get a real
+          // amount, because nobody eats "1.5 servings" of rice.
+          if (isMeasuredUnit(food.servingLabel))
+            _MeasuredInput(
+              unit: food.servingLabel,
+              controller: _amountController,
+              portionLabel: food.portionLabel,
+              portionGrams: food.portionGrams,
+              amount: _amount,
+              onChanged: (value) => setState(() => _amount = value),
+            )
+          else ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _StepButton(
+                  icon: HugeIcons.strokeRoundedMinusSign,
+                  // Half steps so half a chapati is loggable.
+                  onTap: _amount > 0.5
+                      ? () => setState(() => _amount -= 0.5)
+                      : null,
+                ),
+                SizedBox(
+                  width: 110,
+                  child: Text(
+                    formatServings(_amount),
+                    textAlign: TextAlign.center,
+                    style:
+                        context.text.numericXl.copyWith(color: c.textPrimary),
+                  ),
+                ),
+                _StepButton(
+                  icon: HugeIcons.strokeRoundedAdd01,
+                  onTap: () => setState(() => _amount += 0.5),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              _amount == 1 ? 'piece' : 'pieces',
+              style: context.text.medium12.copyWith(color: c.textTertiary),
+            ),
+          ],
           const SizedBox(height: AppSpacing.xl),
           Container(
             width: double.infinity,
@@ -367,6 +394,131 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
   }
 }
 
+/// A typed amount in grams or millilitres, with quick jumps to the portions
+/// people actually serve.
+class _MeasuredInput extends StatelessWidget {
+  const _MeasuredInput({
+    required this.unit,
+    required this.controller,
+    required this.amount,
+    required this.onChanged,
+    this.portionLabel,
+    this.portionGrams,
+  });
+
+  final String unit;
+  final TextEditingController controller;
+  final double amount;
+  final ValueChanged<double> onChanged;
+
+  /// The food's own portion, where it has one — a scoop, a tsp, a glass.
+  final String? portionLabel;
+  final double? portionGrams;
+
+  void _set(double value) {
+    controller.text = value == value.roundToDouble()
+        ? value.round().toString()
+        : value.toStringAsFixed(1);
+    onChanged(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final portion = portionGrams;
+    final label = portionLabel;
+
+    // A food with a portion offers that first — nobody weighs whey into 100 g,
+    // they tip in the scoop that came with the tub. Plain amounts follow for
+    // anyone who does weigh.
+    final chips = <(String, double)>[
+      if (portion != null && label != null) ...[
+        ('1 $label', portion),
+        ('2 $label', portion * 2),
+        ('${_half(portion)} $unit', portion / 2),
+      ] else ...[
+        ('50 $unit', 50),
+        ('100 $unit', 100),
+        ('150 $unit', 150),
+        ('200 $unit', 200),
+      ],
+    ];
+
+    return Column(
+      children: [
+        SizedBox(
+          width: 180,
+          child: TextField(
+            controller: controller,
+            keyboardType:
+                const TextInputType.numberWithOptions(decimal: true),
+            textAlign: TextAlign.center,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))
+            ],
+            style: context.text.numericXl.copyWith(color: c.textPrimary),
+            decoration: InputDecoration(suffixText: unit),
+            onChanged: (value) => onChanged(double.tryParse(value) ?? 0),
+          ),
+        ),
+        if (portion != null && label != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            _portionHint(amount, portion, label),
+            style: context.text.medium12.copyWith(color: c.textTertiary),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          alignment: WrapAlignment.center,
+          children: [
+            for (final (text, value) in chips)
+              GestureDetector(
+                onTap: () => _set(value),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: c.surfaceSunken,
+                    borderRadius: AppRadii.rPill,
+                  ),
+                  child: Text(text,
+                      style: context.text.semibold13
+                          .copyWith(color: c.textSecondary)),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static String _half(double value) {
+    final half = value / 2;
+    return half == half.roundToDouble()
+        ? half.round().toString()
+        : half.toStringAsFixed(1);
+  }
+
+  /// Translates the typed amount back into the food's own portion, so the
+  /// relationship between "30 g" and "a scoop" is learned rather than hidden.
+  static String _portionHint(double amount, double portion, String label) {
+    if (amount <= 0 || portion <= 0) return '1 $label = ${portion.round()} g';
+    final count = amount / portion;
+    final rounded = (count * 2).round() / 2;
+    if ((count - rounded).abs() > 0.05 || rounded == 0) {
+      return '1 $label = ${portion.round()} g';
+    }
+    final text = rounded == rounded.roundToDouble()
+        ? rounded.round().toString()
+        : rounded.toStringAsFixed(1);
+    return '= $text $label';
+  }
+
+}
+
 /// Which meal the entry belongs to. Shown on the way in rather than inferred:
 /// the time of day says nothing about when the food was eaten.
 class _MealPicker extends StatelessWidget {
@@ -414,6 +566,22 @@ class _MealPicker extends StatelessWidget {
   }
 }
 
+/// "per 100 g · 1 scoop = 30 g" — the conversion is worth showing in the list,
+/// because it is what makes the number on the right usable.
+String _rowSubtitle(FoodEntry food) {
+  final buffer = StringBuffer();
+  buffer.write(isMeasuredUnit(food.servingLabel)
+      ? 'per ${kWeighedServing.round()} ${food.servingLabel}'
+      : 'per piece');
+  final label = food.portionLabel;
+  final grams = food.portionGrams;
+  if (label != null && grams != null) {
+    buffer.write(' · 1 $label = ${grams.round()} ${food.servingLabel}');
+  }
+  if (food.isCustom) buffer.write(' · yours');
+  return buffer.toString();
+}
+
 class _FoodRow extends StatelessWidget {
   const _FoodRow({required this.food, required this.onTap});
 
@@ -439,8 +607,7 @@ class _FoodRow extends StatelessWidget {
                           .copyWith(color: c.textPrimary)),
                   const SizedBox(height: 2),
                   Text(
-                    'per ${food.servingLabel}'
-                    '${food.isCustom ? ' · yours' : ''}',
+                    _rowSubtitle(food),
                     style: context.text.regular13
                         .copyWith(color: c.textSecondary),
                   ),

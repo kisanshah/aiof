@@ -85,6 +85,16 @@ class DailyDietCubit extends Cubit<DailyDietState> {
   Future<void> updateServings(MealLogEntry entry, double servings) =>
       _repository.updateServings(entry, servings);
 
+  Future<void> updateMacros(
+    MealLogEntry entry, {
+    required double calories,
+    required double protein,
+    required double carbs,
+    required double fat,
+  }) =>
+      _repository.updateMacros(entry,
+          calories: calories, protein: protein, carbs: carbs, fat: fat);
+
   Future<void> moveToMeal(MealLogEntry entry, MealType mealType) =>
       _repository.moveToMeal(entry, mealType);
 

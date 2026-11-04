@@ -204,9 +204,11 @@ class AppMeta extends Table {
 }
 
 /// Master food catalog — the bundled curated list plus anything the user
-/// creates. One row describes a single serving ("1 chapati", "1 bowl",
-/// "100 ml"), because home-cooked food is counted in household units, not
-/// weighed in grams.
+/// creates.
+///
+/// Foods are measured in real units only: a countable `piece`, or `g` / `ml`
+/// per 100. Vessels like "bowl" were tried and dropped — two households differ
+/// by half again, so the numbers could not be compared or carried forward.
 @DataClassName('FoodEntry')
 class Foods extends Table {
   TextColumn get id => text()();
@@ -216,11 +218,11 @@ class Foods extends Table {
   TextColumn get brand => text().nullable()();
   TextColumn get category => textEnum<FoodCategory>()();
 
-  /// What one serving is called in the counter — "piece", "bowl", "scoop".
+  /// The unit this food is measured in: "piece", "g" or "ml".
   TextColumn get servingLabel => text()();
 
-  /// Approximate grams in one serving. Informational only; logging never
-  /// requires it, but it lets a user sanity-check a portion.
+  /// Grams (or millilitres) in one serving — 100 for weighed and poured
+  /// foods, the piece's own weight for countable ones.
   RealColumn get servingGrams => real().nullable()();
 
   /// Macros for exactly one serving.
@@ -229,6 +231,13 @@ class Foods extends Table {
   RealColumn get carbs => real()();
   RealColumn get fat => real()();
   RealColumn get fiber => real().nullable()();
+
+  /// A named portion this food is normally taken in — the scoop in the tub, a
+  /// teaspoon, a 250 ml glass. Exact, product- or convention-defined measures,
+  /// unlike the bowls this catalog once used as its unit. They are a shortcut
+  /// to the right number of grams, never the stored amount.
+  TextColumn get portionLabel => text().nullable()();
+  RealColumn get portionGrams => real().nullable()();
 
   BoolColumn get isCustom => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
@@ -289,7 +298,8 @@ class MealLogs extends Table {
   TextColumn get foodName => text()();
   TextColumn get servingLabel => text()();
 
-  /// How many servings — fractional so half a bowl is loggable.
+  /// Servings eaten. Fractional: 1.5 of a 100 g food is 150 g, and half a
+  /// chapati is 0.5.
   RealColumn get servings => real()();
 
   /// Macros for this entry as logged (serving macros × [servings]).

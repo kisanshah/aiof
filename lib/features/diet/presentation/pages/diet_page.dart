@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
@@ -489,7 +490,7 @@ class _EntryRow extends StatelessWidget {
                           .copyWith(color: c.textPrimary)),
                   const SizedBox(height: 2),
                   Text(
-                    '${formatServings(entry.servings)} × ${entry.servingLabel}',
+                    formatAmount(entry.servings, entry.servingLabel),
                     style: context.text.regular13
                         .copyWith(color: c.textSecondary),
                   ),
@@ -560,6 +561,8 @@ Future<void> _showEntryActions(
   MealLogEntry entry,
 ) {
   var servings = entry.servings;
+  // Weighed foods move in 25 g bites; counted ones in half pieces.
+  final step = isMeasuredUnit(entry.servingLabel) ? 0.25 : 0.5;
   return showAppBottomSheet<void>(
     context,
     isScrollControlled: false,
@@ -577,7 +580,7 @@ Future<void> _showEntryActions(
                 title: entry.foodName,
                 subtitle: '${entry.mealType.label} · '
                     '${roundCalories(perServing)} kcal per '
-                    '${entry.servingLabel}',
+                    '${formatAmount(1, entry.servingLabel)}',
                 onClose: () => Navigator.of(sheetContext).pop(),
               ),
               Padding(
@@ -590,14 +593,14 @@ Future<void> _showEntryActions(
                       children: [
                         IconButton.outlined(
                           icon: const Icon(HugeIcons.strokeRoundedMinusSign),
-                          onPressed: servings > 0.5
-                              ? () => setSheetState(() => servings -= 0.5)
+                          onPressed: servings > step
+                              ? () => setSheetState(() => servings -= step)
                               : null,
                         ),
                         SizedBox(
-                          width: 110,
+                          width: 150,
                           child: Text(
-                            formatServings(servings),
+                            formatAmount(servings, entry.servingLabel),
                             textAlign: TextAlign.center,
                             style: sheetContext.text.numericXl
                                 .copyWith(color: c.textPrimary),
@@ -606,13 +609,12 @@ Future<void> _showEntryActions(
                         IconButton.outlined(
                           icon: const Icon(HugeIcons.strokeRoundedAdd01),
                           onPressed: () =>
-                              setSheetState(() => servings += 0.5),
+                              setSheetState(() => servings += step),
                         ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      '${entry.servingLabel} · '
                       '${roundCalories(perServing * servings)} kcal',
                       style: sheetContext.text.medium12
                           .copyWith(color: c.textTertiary),
@@ -648,6 +650,18 @@ Future<void> _showEntryActions(
                     SizedBox(
                       width: double.infinity,
                       child: TextButton.icon(
+                        icon: const Icon(HugeIcons.strokeRoundedEdit02,
+                            size: 18),
+                        label: const Text('Edit macros'),
+                        onPressed: () async {
+                          Navigator.of(sheetContext).pop();
+                          await _showMacroEditor(context, cubit, entry);
+                        },
+                      ),
+                    ),
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton.icon(
                         style:
                             TextButton.styleFrom(foregroundColor: c.danger),
                         icon: const Icon(HugeIcons.strokeRoundedDelete02,
@@ -670,4 +684,145 @@ Future<void> _showEntryActions(
       },
     ),
   );
+}
+
+
+/// Corrects an entry's numbers by hand.
+///
+/// The catalog is a table of home-style approximations — your dal is not the
+/// one it was measured from, and a restaurant's is neither. Editing applies to
+/// this entry alone: the food it came from is left as it is, which is the same
+/// snapshot rule the workout log follows.
+Future<void> _showMacroEditor(
+  BuildContext context,
+  DailyDietCubit cubit,
+  MealLogEntry entry,
+) async {
+  final calories =
+      TextEditingController(text: roundCalories(entry.calories).toString());
+  final protein = TextEditingController(text: entry.protein.round().toString());
+  final carbs = TextEditingController(text: entry.carbs.round().toString());
+  final fat = TextEditingController(text: entry.fat.round().toString());
+
+  await showAppBottomSheet<void>(
+    context,
+    isScrollControlled: true,
+    builder: (sheetContext) {
+      final c = sheetContext.colors;
+      return Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheetContext).bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SheetHandle(),
+            SheetHeader(
+              title: 'Edit macros',
+              subtitle: '${entry.foodName} · '
+                  '${formatAmount(entry.servings, entry.servingLabel)}',
+              onClose: () => Navigator.of(sheetContext).pop(),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.xl),
+              child: Column(
+                children: [
+                  _MacroField(
+                      label: 'Calories',
+                      suffix: 'kcal',
+                      controller: calories,
+                      color: c.textPrimary),
+                  const SizedBox(height: AppSpacing.md),
+                  _MacroField(
+                      label: 'Protein',
+                      suffix: 'g',
+                      controller: protein,
+                      color: c.protein),
+                  const SizedBox(height: AppSpacing.md),
+                  _MacroField(
+                      label: 'Carbs',
+                      suffix: 'g',
+                      controller: carbs,
+                      color: c.carbs),
+                  const SizedBox(height: AppSpacing.md),
+                  _MacroField(
+                      label: 'Fat', suffix: 'g', controller: fat, color: c.fat),
+                  const SizedBox(height: AppSpacing.xl),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () async {
+                        await cubit.updateMacros(
+                          entry,
+                          calories:
+                              double.tryParse(calories.text) ?? entry.calories,
+                          protein:
+                              double.tryParse(protein.text) ?? entry.protein,
+                          carbs: double.tryParse(carbs.text) ?? entry.carbs,
+                          fat: double.tryParse(fat.text) ?? entry.fat,
+                        );
+                        if (sheetContext.mounted) {
+                          Navigator.of(sheetContext).pop();
+                        }
+                      },
+                      child: const Text('Save'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+
+  for (final controller in [calories, protein, carbs, fat]) {
+    controller.dispose();
+  }
+}
+
+class _MacroField extends StatelessWidget {
+  const _MacroField({
+    required this.label,
+    required this.suffix,
+    required this.controller,
+    required this.color,
+  });
+
+  final String label;
+  final String suffix;
+  final TextEditingController controller;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        SizedBox(
+          width: 86,
+          child: Text(label,
+              style: context.text.regular14
+                  .copyWith(color: context.colors.textSecondary)),
+        ),
+        Expanded(
+          child: TextField(
+            controller: controller,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            textAlign: TextAlign.end,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))
+            ],
+            decoration: InputDecoration(suffixText: suffix),
+          ),
+        ),
+      ],
+    );
+  }
 }

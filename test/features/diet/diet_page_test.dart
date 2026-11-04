@@ -99,7 +99,7 @@ void main() {
     expect(find.text('/ 3000 kcal'), findsOneWidget);
     expect(find.text('LUNCH'), findsOneWidget);
     expect(find.text('Chapati'), findsOneWidget);
-    expect(find.text('4 × piece'), findsOneWidget);
+    expect(find.text('4 pieces'), findsOneWidget);
     await _disposePage(tester);
   });
 

@@ -45,8 +45,13 @@ DatabaseSeeder testSeeder(AppDatabase db) => DatabaseSeeder(
 /// that want the real import should call [ExerciseCatalogImporter] themselves.
 Future<AppDatabase> seededTestDb() async {
   final db = newTestDb();
+  // Derived from the importers' own schema constants, not a loose string: the
+  // food importer gates on the schema prefix, so a hand-written sentinel stops
+  // matching the moment that bumps — and every test without a Flutter binding
+  // then dies reading the asset.
   await db.metaDao.set(ExerciseCatalogImporter.versionKey, 'skipped-in-tests');
-  await db.metaDao.set(FoodCatalogImporter.versionKey, 'skipped-in-tests');
+  await db.metaDao.set(FoodCatalogImporter.versionKey,
+      '${FoodCatalogImporter.catalogSchema}:skipped-in-tests');
   await testSeeder(db).ensureSeeded();
   return db;
 }
