@@ -10,6 +10,7 @@ import '../../features/exercises/presentation/pages/exercises_page.dart';
 import '../../features/history/presentation/pages/history_detail_page.dart';
 import '../../features/history/presentation/pages/history_page.dart';
 import '../../features/progress/presentation/pages/progress_page.dart';
+import '../../features/routines/presentation/pages/routine_calendar_page.dart';
 import '../../features/routines/presentation/pages/routines_page.dart';
 import '../../features/routines/presentation/pages/template_editor_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
@@ -46,6 +47,7 @@ class AppRouter extends RootStackRouter {
           reverseDuration: const Duration(milliseconds: 240),
         ),
         AutoRoute(page: SettingsRoute.page, path: '/settings'),
+        AutoRoute(page: RoutineCalendarRoute.page, path: '/routine-calendar'),
         AutoRoute(page: HistoryRoute.page, path: '/history'),
         AutoRoute(page: HistoryDetailRoute.page, path: '/history/:sessionId'),
         AutoRoute(page: BodyRoute.page, path: '/body'),

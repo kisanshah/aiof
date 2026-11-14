@@ -29,6 +29,8 @@ import '../../features/exercises/presentation/cubit/exercise_catalog_cubit.dart'
 import '../../features/history/data/history_repository.dart' as _i769;
 import '../../features/history/presentation/cubit/history_cubit.dart' as _i232;
 import '../../features/routines/data/template_repository.dart' as _i623;
+import '../../features/routines/presentation/cubit/routine_calendar_cubit.dart'
+    as _i867;
 import '../../features/routines/presentation/cubit/template_editor_cubit.dart'
     as _i151;
 import '../../features/routines/presentation/cubit/template_list_cubit.dart'
@@ -72,6 +74,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i706.Uuid>(() => registerModule.uuid);
     gh.lazySingleton<_i941.NotificationService>(
         () => _i941.NotificationService());
+    gh.lazySingleton<_i163.MetaDao>(
+        () => _i163.MetaDao(gh<_i982.AppDatabase>()));
+    gh.lazySingleton<_i156.DietDao>(
+        () => _i156.DietDao(gh<_i982.AppDatabase>()));
+    gh.lazySingleton<_i254.MealLogDao>(
+        () => _i254.MealLogDao(gh<_i982.AppDatabase>()));
+    gh.lazySingleton<_i1042.FoodDao>(
+        () => _i1042.FoodDao(gh<_i982.AppDatabase>()));
     gh.lazySingleton<_i80.ExerciseDao>(
         () => registerModule.exerciseDao(gh<_i982.AppDatabase>()));
     gh.lazySingleton<_i709.TemplateDao>(
@@ -84,14 +94,6 @@ extension GetItInjectableX on _i174.GetIt {
         () => registerModule.settingsDao(gh<_i982.AppDatabase>()));
     gh.lazySingleton<_i597.BodyDao>(
         () => registerModule.bodyDao(gh<_i982.AppDatabase>()));
-    gh.lazySingleton<_i163.MetaDao>(
-        () => _i163.MetaDao(gh<_i982.AppDatabase>()));
-    gh.lazySingleton<_i156.DietDao>(
-        () => _i156.DietDao(gh<_i982.AppDatabase>()));
-    gh.lazySingleton<_i254.MealLogDao>(
-        () => _i254.MealLogDao(gh<_i982.AppDatabase>()));
-    gh.lazySingleton<_i1042.FoodDao>(
-        () => _i1042.FoodDao(gh<_i982.AppDatabase>()));
     gh.lazySingleton<_i223.FoodCatalogImporter>(() => _i223.FoodCatalogImporter(
           gh<_i1042.FoodDao>(),
           gh<_i163.MetaDao>(),
@@ -153,6 +155,8 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i627.TemplateListCubit(gh<_i623.TemplateRepository>()));
     gh.factory<_i151.TemplateEditorCubit>(
         () => _i151.TemplateEditorCubit(gh<_i623.TemplateRepository>()));
+    gh.factory<_i867.RoutineCalendarCubit>(
+        () => _i867.RoutineCalendarCubit(gh<_i769.HistoryRepository>()));
     gh.factory<_i232.HistoryCubit>(
         () => _i232.HistoryCubit(gh<_i769.HistoryRepository>()));
     gh.factory<_i681.BodyCubit>(

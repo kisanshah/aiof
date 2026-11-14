@@ -202,6 +202,22 @@ class ProgressRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [RoutineCalendarPage]
+class RoutineCalendarRoute extends PageRouteInfo<void> {
+  const RoutineCalendarRoute({List<PageRouteInfo>? children})
+    : super(RoutineCalendarRoute.name, initialChildren: children);
+
+  static const String name = 'RoutineCalendarRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const RoutineCalendarPage();
+    },
+  );
+}
+
+/// generated route for
 /// [RoutinesPage]
 class RoutinesRoute extends PageRouteInfo<void> {
   const RoutinesRoute({List<PageRouteInfo>? children})
