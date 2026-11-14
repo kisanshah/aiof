@@ -10,6 +10,7 @@ import '../../../../core/widgets/widgets.dart';
 import '../../data/food_repository.dart';
 import '../../domain/day_totals.dart';
 import 'macro_line.dart';
+import 'unit_toggle.dart';
 
 /// What the user picked: a catalog food and how many servings of it, or a
 /// calorie-only estimate for something that can't be looked up.
@@ -61,9 +62,14 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
   List<FoodEntry> _recent = const [];
   FoodEntry? _selected;
 
-  /// In the selected food's own unit — a count of pieces, or grams/millilitres.
+  /// Always in the food's base unit — pieces, grams or millilitres. The field
+  /// may be showing scoops, but what is held and stored is the real amount.
   double _amount = 1;
   final _amountController = TextEditingController();
+
+  /// Whether the field is currently written in the food's named portion
+  /// (scoops, spoons, glasses) rather than its base unit.
+  bool _inPortions = false;
   bool _loading = true;
   late MealType _meal = widget.initialMeal;
 
@@ -101,12 +107,34 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
   }
 
   void _select(FoodEntry food) {
+    final portion = food.portionGrams;
     setState(() {
       _selected = food;
-      // A sensible opening amount: one piece, or a 100 g / 100 ml portion.
-      _amount = isMeasuredUnit(food.servingLabel) ? kWeighedServing : 1;
-      _amountController.text = _amount.round().toString();
+      // Open in whatever the food is normally taken in: one scoop, one glass,
+      // one piece — falling back to a 100 g / 100 ml portion.
+      _inPortions = portion != null && portion > 0;
+      _amount = _inPortions
+          ? portion!
+          : (isMeasuredUnit(food.servingLabel) ? kWeighedServing : 1);
+      _writeAmount(food);
     });
+  }
+
+  /// Renders [_amount] into the field in whichever unit is selected.
+  void _writeAmount(FoodEntry food) {
+    final portion = food.portionGrams;
+    final shown =
+        _inPortions && portion != null && portion > 0 ? _amount / portion : _amount;
+    _amountController.text = shown == shown.roundToDouble()
+        ? shown.round().toString()
+        : shown.toStringAsFixed(1);
+  }
+
+  void _setInPortions(FoodEntry food, bool inPortions) {
+    if (inPortions == _inPortions) return;
+    setState(() => _inPortions = inPortions);
+    // The amount itself does not move — only how it is written.
+    _writeAmount(food);
   }
 
   double get _servings =>
@@ -237,8 +265,14 @@ class _AddFoodSheetState extends State<_AddFoodSheet> {
               controller: _amountController,
               portionLabel: food.portionLabel,
               portionGrams: food.portionGrams,
+              inPortions: _inPortions,
               amount: _amount,
-              onChanged: (value) => setState(() => _amount = value),
+              onUnitChanged: (value) => _setInPortions(food, value),
+              onChanged: (typed) {
+                final portion = food.portionGrams;
+                setState(() => _amount =
+                    _inPortions && portion != null ? typed * portion : typed);
+              },
             )
           else ...[
             Row(
@@ -401,25 +435,33 @@ class _MeasuredInput extends StatelessWidget {
     required this.unit,
     required this.controller,
     required this.amount,
+    required this.inPortions,
     required this.onChanged,
+    required this.onUnitChanged,
     this.portionLabel,
     this.portionGrams,
   });
 
   final String unit;
   final TextEditingController controller;
+
+  /// Always in the base unit, whatever the field is showing.
   final double amount;
+  final bool inPortions;
+
+  /// Reports the number as typed, in the selected unit.
   final ValueChanged<double> onChanged;
+  final ValueChanged<bool> onUnitChanged;
 
   /// The food's own portion, where it has one — a scoop, a tsp, a glass.
   final String? portionLabel;
   final double? portionGrams;
 
-  void _set(double value) {
-    controller.text = value == value.roundToDouble()
-        ? value.round().toString()
-        : value.toStringAsFixed(1);
-    onChanged(value);
+  void _set(double valueInSelectedUnit) {
+    controller.text = valueInSelectedUnit == valueInSelectedUnit.roundToDouble()
+        ? valueInSelectedUnit.round().toString()
+        : valueInSelectedUnit.toStringAsFixed(1);
+    onChanged(valueInSelectedUnit);
   }
 
   @override
@@ -427,25 +469,26 @@ class _MeasuredInput extends StatelessWidget {
     final c = context.colors;
     final portion = portionGrams;
     final label = portionLabel;
+    final hasPortion = portion != null && portion > 0 && label != null;
+    final showingPortions = hasPortion && inPortions;
 
-    // A food with a portion offers that first — nobody weighs whey into 100 g,
-    // they tip in the scoop that came with the tub. Plain amounts follow for
-    // anyone who does weigh.
-    final chips = <(String, double)>[
-      if (portion != null && label != null) ...[
-        ('1 $label', portion),
-        ('2 $label', portion * 2),
-        ('${_half(portion)} $unit', portion / 2),
-      ] else ...[
-        ('50 $unit', 50),
-        ('100 $unit', 100),
-        ('150 $unit', 150),
-        ('200 $unit', 200),
-      ],
-    ];
+    // Quick values in whichever unit is selected — scoops are counted, grams
+    // are not.
+    final chips = showingPortions
+        ? const [1.0, 2.0, 3.0]
+        : const [50.0, 100.0, 150.0, 200.0];
 
     return Column(
       children: [
+        if (hasPortion)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: UnitToggle(
+              options: [label, unit],
+              selectedIndex: inPortions ? 0 : 1,
+              onChanged: (i) => onUnitChanged(i == 0),
+            ),
+          ),
         SizedBox(
           width: 180,
           child: TextField(
@@ -457,14 +500,20 @@ class _MeasuredInput extends StatelessWidget {
               FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))
             ],
             style: context.text.numericXl.copyWith(color: c.textPrimary),
-            decoration: InputDecoration(suffixText: unit),
+            decoration: InputDecoration(
+              suffixText: showingPortions ? label : unit,
+            ),
             onChanged: (value) => onChanged(double.tryParse(value) ?? 0),
           ),
         ),
-        if (portion != null && label != null) ...[
+        if (hasPortion) ...[
           const SizedBox(height: AppSpacing.xs),
+          // The other unit, always in view: whichever way you log, you can see
+          // what it comes to.
           Text(
-            _portionHint(amount, portion, label),
+            showingPortions
+                ? '= ${amount.round()} $unit'
+                : _portionHint(amount, portion, label),
             style: context.text.medium12.copyWith(color: c.textTertiary),
           ),
         ],
@@ -474,7 +523,7 @@ class _MeasuredInput extends StatelessWidget {
           runSpacing: AppSpacing.sm,
           alignment: WrapAlignment.center,
           children: [
-            for (final (text, value) in chips)
+            for (final value in chips)
               GestureDetector(
                 onTap: () => _set(value),
                 child: Container(
@@ -484,9 +533,11 @@ class _MeasuredInput extends StatelessWidget {
                     color: c.surfaceSunken,
                     borderRadius: AppRadii.rPill,
                   ),
-                  child: Text(text,
-                      style: context.text.semibold13
-                          .copyWith(color: c.textSecondary)),
+                  child: Text(
+                    '${value.round()} ${showingPortions ? label : unit}',
+                    style: context.text.semibold13
+                        .copyWith(color: c.textSecondary),
+                  ),
                 ),
               ),
           ],
@@ -495,17 +546,10 @@ class _MeasuredInput extends StatelessWidget {
     );
   }
 
-  static String _half(double value) {
-    final half = value / 2;
-    return half == half.roundToDouble()
-        ? half.round().toString()
-        : half.toStringAsFixed(1);
-  }
-
-  /// Translates the typed amount back into the food's own portion, so the
-  /// relationship between "30 g" and "a scoop" is learned rather than hidden.
+  /// Translates a typed amount back into the food's own portion, so the
+  /// relationship between "30 g" and "a scoop" stays visible either way.
   static String _portionHint(double amount, double portion, String label) {
-    if (amount <= 0 || portion <= 0) return '1 $label = ${portion.round()} g';
+    if (amount <= 0) return '1 $label = ${portion.round()} g';
     final count = amount / portion;
     final rounded = (count * 2).round() / 2;
     if ((count - rounded).abs() > 0.05 || rounded == 0) {
@@ -516,8 +560,8 @@ class _MeasuredInput extends StatelessWidget {
         : rounded.toStringAsFixed(1);
     return '= $text $label';
   }
-
 }
+
 
 /// Which meal the entry belongs to. Shown on the way in rather than inferred:
 /// the time of day says nothing about when the food was eaten.

@@ -10,6 +10,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../body/data/body_repository.dart';
 import '../../data/diet_goal_repository.dart';
+import 'unit_toggle.dart';
 import '../../domain/services/calorie_calculator.dart';
 
 /// Sets the calorie target: pick a direction, type your stats, see your
@@ -261,7 +262,7 @@ class _GoalSetupViewState extends State<GoalSetupView> {
 
         _FieldLabel(
           label: 'Weight',
-          trailing: _UnitToggle(
+          trailing: UnitToggle(
             options: const ['kg', 'lb'],
             selectedIndex: _weightUnit == UnitSystem.metric ? 0 : 1,
             onChanged: (i) => _setWeightUnit(
@@ -281,7 +282,7 @@ class _GoalSetupViewState extends State<GoalSetupView> {
 
         _FieldLabel(
           label: 'Height',
-          trailing: _UnitToggle(
+          trailing: UnitToggle(
             options: const ['cm', 'ft'],
             selectedIndex: _heightInFeet ? 1 : 0,
             onChanged: (i) => _setHeightInFeet(i == 1),
@@ -483,56 +484,6 @@ class _FieldLabel extends StatelessWidget {
                     context.text.semibold13.copyWith(color: c.textSecondary)),
           ),
           if (trailing != null) trailing!,
-        ],
-      ),
-    );
-  }
-}
-
-/// A compact two-option unit switch that sits on the field's label row.
-class _UnitToggle extends StatelessWidget {
-  const _UnitToggle({
-    required this.options,
-    required this.selectedIndex,
-    required this.onChanged,
-  });
-
-  final List<String> options;
-  final int selectedIndex;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        color: c.surfaceSunken,
-        borderRadius: AppRadii.rPill,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < options.length; i++)
-            GestureDetector(
-              onTap: () => onChanged(i),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 140),
-                padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md, vertical: 5),
-                decoration: BoxDecoration(
-                  color: i == selectedIndex ? c.primary : Colors.transparent,
-                  borderRadius: AppRadii.rPill,
-                ),
-                child: Text(
-                  options[i],
-                  style: context.text.semibold13.copyWith(
-                    color:
-                        i == selectedIndex ? c.onPrimary : c.textSecondary,
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );
