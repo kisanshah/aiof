@@ -144,3 +144,4 @@ class RoutineCalendarState extends Equatable {
         streakInfo,
       ];
 }
+

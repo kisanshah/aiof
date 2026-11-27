@@ -734,3 +734,4 @@ class _RestDayCard extends StatelessWidget {
     );
   }
 }
+

@@ -70,17 +70,7 @@ class _RoutinesPageState extends State<RoutinesPage> {
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Routines'),
-          actions: [
-            IconButton(
-              icon: const Icon(HugeIcons.strokeRoundedCalendar03),
-              tooltip: 'Workout Archive & Streak',
-              onPressed: () =>
-                  context.router.push(const RoutineCalendarRoute()),
-            ),
-          ],
-        ),
+        appBar: AppBar(title: const Text('Routines')),
         floatingActionButton: BlocBuilder<TemplateListCubit, TemplateListState>(
           buildWhen: (a, b) => a.templates.isEmpty != b.templates.isEmpty,
           builder: (context, state) {

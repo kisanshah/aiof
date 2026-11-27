@@ -143,3 +143,4 @@ abstract final class StreakCalculator {
     );
   }
 }
+
