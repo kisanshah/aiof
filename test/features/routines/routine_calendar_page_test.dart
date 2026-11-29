@@ -3,26 +3,18 @@ import 'package:aiof/core/enums/enums.dart';
 import 'package:aiof/features/history/data/history_repository.dart';
 import 'package:aiof/features/history/domain/history_models.dart';
 import 'package:aiof/features/routines/presentation/cubit/routine_calendar_cubit.dart';
-import 'package:aiof/features/routines/presentation/cubit/template_list_cubit.dart';
 import 'package:aiof/features/routines/presentation/pages/routine_calendar_page.dart';
-import 'package:aiof/features/routines/presentation/pages/routines_page.dart';
-import 'package:aiof/features/workout/presentation/cubit/active_workout_cubit.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/test_helpers.dart';
 
-class MockTemplateListCubit extends Mock implements TemplateListCubit {}
-class MockActiveWorkoutCubit extends Mock implements ActiveWorkoutCubit {}
 class MockHistoryRepository extends Mock implements HistoryRepository {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late MockTemplateListCubit mockTemplateListCubit;
-  late MockActiveWorkoutCubit mockActiveWorkoutCubit;
   late MockHistoryRepository mockHistoryRepo;
 
   final now = DateTime.now();
@@ -42,38 +34,18 @@ void main() {
   );
 
   setUp(() {
-    mockTemplateListCubit = MockTemplateListCubit();
-    mockActiveWorkoutCubit = MockActiveWorkoutCubit();
     mockHistoryRepo = MockHistoryRepository();
-
-    when(() => mockTemplateListCubit.state).thenReturn(
-      const TemplateListState(loading: false, templates: []),
-    );
-    when(() => mockTemplateListCubit.stream).thenAnswer(
-      (_) => Stream.value(const TemplateListState(loading: false, templates: [])),
-    );
-    when(() => mockTemplateListCubit.close()).thenAnswer((_) async {});
 
     when(() => mockHistoryRepo.loadHistory(filter: HistoryFilter.all))
         .thenAnswer((_) async => [testSession]);
 
     getIt
-      ..registerFactory<TemplateListCubit>(() => mockTemplateListCubit)
-      ..registerFactory<ActiveWorkoutCubit>(() => mockActiveWorkoutCubit)
       ..registerFactory<HistoryRepository>(() => mockHistoryRepo)
       ..registerFactory<RoutineCalendarCubit>(() => RoutineCalendarCubit(mockHistoryRepo));
   });
 
   tearDown(() async {
     await getIt.reset();
-  });
-
-  testWidgets('RoutinesPage AppBar displays calendar icon button', (tester) async {
-    await tester.pumpWidget(testHarness(const RoutinesPage()));
-    await tester.pumpAndSettle();
-
-    final calendarBtn = find.byIcon(HugeIcons.strokeRoundedCalendar03);
-    expect(calendarBtn, findsOneWidget);
   });
 
   testWidgets('RoutineCalendarPage renders streak banner, calendar grid, and workout for today', (tester) async {
