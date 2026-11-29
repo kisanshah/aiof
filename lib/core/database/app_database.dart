@@ -47,7 +47,16 @@ part 'app_database.g.dart';
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(driftDatabase(name: 'aiof_workout'));
+  AppDatabase()
+      : super(
+          driftDatabase(
+            name: 'aiof_workout',
+            web: DriftWebOptions(
+              sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+              driftWorker: Uri.parse('drift_worker.js'),
+            ),
+          ),
+        );
 
   /// In-memory executor injection point for tests.
   AppDatabase.forTesting(super.executor);

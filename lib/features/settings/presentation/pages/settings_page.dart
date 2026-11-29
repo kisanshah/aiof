@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -39,8 +40,10 @@ class SettingsPage extends StatelessWidget {
               _AppearanceGroup(settings: settings),
               const SizedBox(height: AppSpacing.xl),
               _WorkoutGroup(settings: settings),
-              const SizedBox(height: AppSpacing.xl),
-              _NotificationGroup(settings: settings),
+              if (!kIsWeb) ...[
+                const SizedBox(height: AppSpacing.xl),
+                _NotificationGroup(settings: settings),
+              ],
               const SizedBox(height: AppSpacing.xl),
               const _DataGroup(),
               const SizedBox(height: AppSpacing.xl),

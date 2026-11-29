@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:injectable/injectable.dart';
@@ -18,7 +19,7 @@ class NotificationService {
       'Reminders for your suggested workout days';
 
   Future<void> init() async {
-    if (_initialized) return;
+    if (kIsWeb || _initialized) return;
     tzdata.initializeTimeZones();
     try {
       final localTimezone = await FlutterTimezone.getLocalTimezone();
@@ -41,6 +42,7 @@ class NotificationService {
 
   /// Requests OS notification permission. Safe to call repeatedly.
   Future<bool> requestPermission() async {
+    if (kIsWeb) return false;
     await init();
     final ios = _plugin.resolvePlatformSpecificImplementation<
         IOSFlutterLocalNotificationsPlugin>();
@@ -76,6 +78,7 @@ class NotificationService {
     int hour = 8,
     int minute = 0,
   }) async {
+    if (kIsWeb) return;
     await init();
     await requestPermission();
     await cancelReminders(templateId);
@@ -97,6 +100,7 @@ class NotificationService {
   }
 
   Future<void> cancelReminders(String templateId) async {
+    if (kIsWeb) return;
     for (var weekday = 1; weekday <= 7; weekday++) {
       await _plugin.cancel(id: _notificationId(templateId, weekday));
     }

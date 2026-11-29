@@ -8,6 +8,7 @@ import '../../workout/domain/active_models.dart';
 import '../../workout/presentation/cubit/active_workout_cubit.dart';
 import '../../workout/presentation/widgets/workout_mini_player.dart';
 import 'widgets/app_bottom_nav.dart';
+import 'widgets/app_side_nav.dart';
 
 /// Root shell hosting the bottom-nav tabs, the floating workout mini-player,
 /// and stale-workout recovery on launch.
@@ -86,22 +87,53 @@ class _MainShellPageState extends State<MainShellPage> {
             if (state.staleSession != null) _handleStale(state.staleSession!);
           },
           builder: (context, state) {
-            return Scaffold(
-              // The nav bar (and the mini-player above it) is fully opaque, so
-              // there is nothing to show through it — extending the body under
-              // it only hid tab content and swallowed their floating buttons.
-              extendBody: false,
-              body: child,
-              bottomNavigationBar: AppBottomNav(
-                currentIndex: tabsRouter.activeIndex,
-                onTap: tabsRouter.setActiveIndex,
-                miniPlayer: state.hasActive
-                    ? WorkoutMiniPlayer(
-                        onTap: () =>
-                            context.router.push(const LiveWorkoutRoute()),
-                      )
-                    : null,
-              ),
+            final miniPlayer = state.hasActive
+                ? WorkoutMiniPlayer(
+                    onTap: () =>
+                        context.router.push(const LiveWorkoutRoute()),
+                  )
+                : null;
+
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 768;
+                if (isWide) {
+                  return Scaffold(
+                    body: Row(
+                      children: [
+                        AppSideNav(
+                          currentIndex: tabsRouter.activeIndex,
+                          onTap: tabsRouter.setActiveIndex,
+                          miniPlayer: miniPlayer,
+                        ),
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: ConstrainedBox(
+                              constraints:
+                                  const BoxConstraints(maxWidth: 960),
+                              child: child,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                return Scaffold(
+                  // The nav bar (and the mini-player above it) is fully opaque, so
+                  // there is nothing to show through it — extending the body under
+                  // it only hid tab content and swallowed their floating buttons.
+                  extendBody: false,
+                  body: child,
+                  bottomNavigationBar: AppBottomNav(
+                    currentIndex: tabsRouter.activeIndex,
+                    onTap: tabsRouter.setActiveIndex,
+                    miniPlayer: miniPlayer,
+                  ),
+                );
+              },
             );
           },
         );
