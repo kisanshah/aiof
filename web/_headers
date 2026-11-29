@@ -1,0 +1,32 @@
+# Security & cross-origin isolation headers for all routes.
+# COOP/COEP are included because Drift's WasmDatabase (drift_flutter + sqlite3.wasm)
+# uses SharedArrayBuffer / OPFS for reliable multi-tab SQLite persistence.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+# Never cache entrypoints or version metadata so clients always pick up new deploys.
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/flutter_bootstrap.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/flutter_service_worker.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/version.json
+  Cache-Control: no-cache, no-store, must-revalidate
+
+# Long-lived immutable cache for versioned/bundled static assets.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/canvaskit/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/icons/*
+  Cache-Control: public, max-age=31536000, immutable
