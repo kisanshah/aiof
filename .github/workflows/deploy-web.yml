@@ -61,4 +61,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy build/web --project-name=lingering-mode-8ae5 --branch=${{ github.ref_name }}
+          command: pages deploy build/web --project-name=aiof --branch=${{ github.ref_name }}
