@@ -7,7 +7,7 @@ import 'package:aiof/features/diet/data/meal_log_repository.dart';
 import 'package:aiof/features/diet/presentation/cubit/daily_diet_cubit.dart';
 import 'package:aiof/features/diet/presentation/cubit/diet_goal_cubit.dart';
 import 'package:aiof/features/diet/presentation/pages/diet_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uuid/uuid.dart';
 

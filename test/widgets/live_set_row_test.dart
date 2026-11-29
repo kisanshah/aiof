@@ -2,7 +2,7 @@ import 'package:aiof/core/enums/enums.dart';
 import 'package:aiof/features/workout/domain/active_models.dart';
 import 'package:aiof/features/workout/presentation/cubit/active_workout_cubit.dart';
 import 'package:aiof/features/workout/presentation/widgets/live_set_row.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hugeicons/hugeicons.dart';
 

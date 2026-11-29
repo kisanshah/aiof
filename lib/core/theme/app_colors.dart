@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Semantic color tokens carried by both the light and dark themes as a
 /// [ThemeExtension]. Widgets read these via `context.colors` so light/dark

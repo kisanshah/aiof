@@ -21,8 +21,8 @@ class NotificationService {
     if (_initialized) return;
     tzdata.initializeTimeZones();
     try {
-      final localName = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(localName));
+      final localTimezone = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(localTimezone.identifier));
     } catch (_) {
       // Fall back to the default (UTC) location if detection fails.
     }
@@ -34,7 +34,7 @@ class NotificationService {
       requestSoundPermission: false,
     );
     await _plugin.initialize(
-      const InitializationSettings(android: android, iOS: darwin),
+      settings: const InitializationSettings(android: android, iOS: darwin),
     );
     _initialized = true;
   }
@@ -82,11 +82,11 @@ class NotificationService {
     for (final weekday in weekdays) {
       try {
         await _plugin.zonedSchedule(
-          _notificationId(templateId, weekday),
-          'Workout reminder',
-          'Time for "$title" 💪',
-          _nextInstanceOfWeekday(weekday, hour, minute),
-          _details,
+          id: _notificationId(templateId, weekday),
+          title: 'Workout reminder',
+          body: 'Time for "$title" 💪',
+          scheduledDate: _nextInstanceOfWeekday(weekday, hour, minute),
+          notificationDetails: _details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
         );
@@ -98,7 +98,7 @@ class NotificationService {
 
   Future<void> cancelReminders(String templateId) async {
     for (var weekday = 1; weekday <= 7; weekday++) {
-      await _plugin.cancel(_notificationId(templateId, weekday));
+      await _plugin.cancel(id: _notificationId(templateId, weekday));
     }
   }
 

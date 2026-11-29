@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 // `intl` also exports a `TextDirection`, which would shadow dart:ui's and break
 // the TextPainter below.
 import 'package:intl/intl.dart' hide TextDirection;

@@ -7,7 +7,7 @@ import 'package:aiof/features/routines/presentation/cubit/template_list_cubit.da
 import 'package:aiof/features/routines/presentation/pages/routine_calendar_page.dart';
 import 'package:aiof/features/routines/presentation/pages/routines_page.dart';
 import 'package:aiof/features/workout/presentation/cubit/active_workout_cubit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:mocktail/mocktail.dart';

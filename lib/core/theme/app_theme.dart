@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'app_colors.dart';
@@ -19,7 +20,8 @@ abstract final class AppTheme {
   static ThemeData get dark => _build(AppColors.darkColors, Brightness.dark);
 
   /// The type scale for a palette, coloured with its primary text color.
-  static AppTextStyles _type(AppColors c) => AppTextStyles(color: c.textPrimary);
+  static AppTextStyles _type(AppColors c) =>
+      AppTextStyles(color: c.textPrimary);
 
   static ThemeData _build(AppColors c, Brightness brightness) {
     final isDark = brightness == Brightness.dark;
@@ -85,7 +87,7 @@ abstract final class AppTheme {
 
       // ---------------------------------------------------------------- bars
       appBarTheme: _appBar(c, overlayStyle),
-      bottomAppBarTheme: BottomAppBarTheme(
+      bottomAppBarTheme: BottomAppBarThemeData(
         color: c.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -489,9 +491,8 @@ abstract final class AppTheme {
     return _baseButton(c).copyWith(
       backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
       foregroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.disabled)
-            ? c.textTertiary
-            : c.primary,
+        (states) =>
+            states.contains(WidgetState.disabled) ? c.textTertiary : c.primary,
       ),
       overlayColor: WidgetStatePropertyAll(c.primary.withValues(alpha: 0.08)),
       padding: const WidgetStatePropertyAll(
@@ -547,7 +548,8 @@ abstract final class AppTheme {
       ),
       overlayColor: WidgetStatePropertyAll(c.primary.withValues(alpha: 0.06)),
       padding: const WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        EdgeInsets.symmetric(
+            horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       ),
       minimumSize: const WidgetStatePropertyAll(Size(0, 36)),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -839,7 +841,9 @@ abstract final class AppTheme {
     return RadioThemeData(
       fillColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) return c.textTertiary;
-        return states.contains(WidgetState.selected) ? c.primary : c.borderStrong;
+        return states.contains(WidgetState.selected)
+            ? c.primary
+            : c.borderStrong;
       }),
       overlayColor: WidgetStatePropertyAll(c.primary.withValues(alpha: 0.10)),
       splashRadius: 18,

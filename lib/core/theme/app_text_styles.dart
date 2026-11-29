@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Typographic scale carried by the theme as a [ThemeExtension] so every text
 /// style resolves from one place and inherits the active palette's text color.

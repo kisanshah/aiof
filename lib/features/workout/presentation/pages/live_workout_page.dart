@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
 
@@ -174,7 +174,10 @@ class _LiveWorkoutPageState extends State<LiveWorkoutPage> {
             padding: const EdgeInsets.fromLTRB(
                 AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.xxl),
             buildDefaultDragHandles: false,
-            onReorder: cubit.reorderExercises,
+            onReorderItem: (oldIndex, newIndex) => cubit.reorderExercises(
+              oldIndex,
+              newIndex > oldIndex ? newIndex + 1 : newIndex,
+            ),
             // The stat card scrolls away with the content so a long exercise
             // list gets the full screen height.
             header: _WorkoutHeader(session: session, elapsed: cubit.elapsed),

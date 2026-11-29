@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
 
@@ -167,7 +167,11 @@ class _TemplateEditorPageState extends State<TemplateEditorPage> {
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           buildDefaultDragHandles: false,
-                          onReorder: _cubit.reorderExercises,
+                          onReorderItem: (oldIndex, newIndex) =>
+                              _cubit.reorderExercises(
+                            oldIndex,
+                            newIndex > oldIndex ? newIndex + 1 : newIndex,
+                          ),
                           proxyDecorator: (child, index, animation) => Material(
                             color: Colors.transparent,
                             child: child,

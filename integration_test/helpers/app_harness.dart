@@ -6,7 +6,7 @@ import 'package:aiof/core/services/notification_service.dart';
 import 'package:aiof/core/settings/settings.dart';
 import 'package:aiof/features/workout/presentation/cubit/active_workout_cubit.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Stubs the platform notification channels so a test run never touches the
