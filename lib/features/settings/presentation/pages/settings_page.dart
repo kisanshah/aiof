@@ -436,27 +436,19 @@ class _AccountBackupGroup extends StatelessWidget {
                   title: 'Cloud Status',
                   subtitle: statusText,
                   icon: HugeIcons.strokeRoundedCloud,
-                  showChevron: false,
+                  showChevron: auth.status == CloudAuthStatus.unconfigured,
+                  onTap: () => _handleStatusTap(context, auth),
                 ),
                 if (auth.status != CloudAuthStatus.unconfigured) ...[
-                  if (auth.status != CloudAuthStatus.authenticated) ...[
+                  if (auth.status != CloudAuthStatus.authenticated)
                     AppListTile(
-                      title: 'Continue with Google',
-                      subtitle: 'Back up and sync across devices',
-                      icon: HugeIcons.strokeRoundedGoogle,
-                      onTap: auth.isBusy
-                          ? null
-                          : () => _handleGoogle(context, auth),
-                    ),
-                    AppListTile(
-                      title: 'Sign in or Link Email',
-                      subtitle: 'Save progress with email and password',
+                      title: 'Sign in or Create Account',
+                      subtitle: 'Back up and sync with email & password',
                       icon: HugeIcons.strokeRoundedMail01,
                       onTap: auth.isBusy
                           ? null
-                          : () => _showEmailSheet(context, auth),
+                          : () => context.router.push(const AccountAuthRoute()),
                     ),
-                  ],
                   AppListTile(
                     title: 'Sync Now',
                     subtitle: syncSubtitle,
@@ -496,134 +488,61 @@ class _AccountBackupGroup extends StatelessWidget {
     return '$h:$m';
   }
 
-  Future<void> _handleGoogle(
+  Future<void> _handleStatusTap(
     BuildContext context,
     CloudAuthState auth,
   ) async {
-    final cubit = context.read<AuthCubit>();
-    if (auth.status == CloudAuthStatus.anonymous) {
-      await cubit.linkGoogle();
-    } else {
-      await cubit.signInWithGoogle();
-    }
-  }
-
-  Future<void> _showEmailSheet(
-    BuildContext context,
-    CloudAuthState auth,
-  ) async {
-    final emailCtrl = TextEditingController();
-    final passCtrl = TextEditingController();
-    var isExisting = auth.status != CloudAuthStatus.anonymous;
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) => AlertDialog(
-          title: Text(isExisting ? 'Sign in with Email' : 'Link Email'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: emailCtrl,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Email'),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TextField(
-                controller: passCtrl,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: 'Password'),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TextButton(
-                onPressed: () => setState(() => isExisting = !isExisting),
-                child: Text(
-                  isExisting
-                      ? 'New account? Link current data instead'
-                      : 'Already have an account? Sign in',
-                ),
-              ),
-            ],
+    if (auth.status == CloudAuthStatus.unconfigured) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Cloud Not Configured'),
+          content: const Text(
+            'Launch the app with --dart-define-from-file=.env.json (or use the updated VS Code launch config) to enable Supabase sync and sign-in.',
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
-            ),
             FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(isExisting ? 'Sign In' : 'Link'),
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('OK'),
             ),
           ],
         ),
-      ),
-    );
-
-    if (confirmed != true || !context.mounted) return;
-    final cubit = context.read<AuthCubit>();
-    final syncCubit = context.read<SyncCubit>();
-    final ok = isExisting
-        ? await cubit.signInWithEmail(emailCtrl.text, passCtrl.text)
-        : await cubit.linkEmail(emailCtrl.text, passCtrl.text);
-
-    if (ok && context.mounted) {
-      if (isExisting) {
-        await _promptMergeOrReplace(context, syncCubit);
-      } else {
-        await syncCubit.syncNow();
-      }
+      );
+      return;
     }
-  }
-
-  Future<void> _promptMergeOrReplace(
-    BuildContext context,
-    SyncCubit syncCubit,
-  ) async {
-    final choice = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Existing Account'),
-        content: const Text(
-          'Merge local workouts and routines with your cloud account, or replace local data with cloud?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, 'replace'),
-            child: const Text('Replace Local'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, 'merge'),
-            child: const Text('Merge'),
-          ),
-        ],
-      ),
-    );
-    if (choice == 'merge') {
-      await syncCubit.mergeAndSync();
-    } else if (choice == 'replace') {
-      await syncCubit.clearLocalAndResync();
+    if (auth.status == CloudAuthStatus.offline) {
+      await context.read<AuthCubit>().init();
+    }
+    if (context.mounted) {
+      await context.read<SyncCubit>().syncNow();
     }
   }
 
   Future<void> _confirmSignOut(BuildContext context) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Sign Out'),
-        content: const Text(
-          'Pending changes will sync first, then local user data will be cleared from this device.',
+    final ok = await showAppBottomSheet<bool>(
+      context,
+      builder: (ctx) => AppSheet(
+        title: 'Sign out?',
+        subtitle:
+            'Pending changes will sync first, then local user data will be cleared from this device.',
+        footer: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Cancel'),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Sign Out'),
+              ),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Sign Out'),
-          ),
-        ],
+        child: const SizedBox.shrink(),
       ),
     );
     if (ok != true || !context.mounted) return;

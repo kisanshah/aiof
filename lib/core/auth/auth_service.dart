@@ -38,15 +38,20 @@ class AuthService {
     }
   }
 
-  /// Links an email + password to the current anonymous user, preserving `uid`.
-  Future<UserResponse> linkEmail({
+  /// Links an email + password to the current anonymous user (preserving `uid`),
+  /// or signs up directly if no anonymous session exists yet.
+  Future<void> linkEmail({
     required String email,
     required String password,
   }) async {
     final client = _requireClient();
-    return client.auth.updateUser(
-      UserAttributes(email: email, password: password),
-    );
+    if (client.auth.currentUser == null) {
+      await client.auth.signUp(email: email, password: password);
+    } else {
+      await client.auth.updateUser(
+        UserAttributes(email: email, password: password),
+      );
+    }
   }
 
   /// Signs in to an existing email + password account.
@@ -56,24 +61,6 @@ class AuthService {
   }) async {
     final client = _requireClient();
     return client.auth.signInWithPassword(email: email, password: password);
-  }
-
-  /// Links Google OAuth to the current anonymous user, preserving `uid`.
-  Future<bool> linkGoogle() async {
-    final client = _requireClient();
-    return client.auth.linkIdentity(
-      OAuthProvider.google,
-      redirectTo: SupabaseConfig.redirectUrl,
-    );
-  }
-
-  /// Signs in with an existing Google account.
-  Future<bool> signInWithGoogle() async {
-    final client = _requireClient();
-    return client.auth.signInWithOAuth(
-      OAuthProvider.google,
-      redirectTo: SupabaseConfig.redirectUrl,
-    );
   }
 
   Future<void> signOut() async {

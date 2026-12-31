@@ -11,6 +11,22 @@
 part of 'app_router.dart';
 
 /// generated route for
+/// [AccountAuthPage]
+class AccountAuthRoute extends PageRouteInfo<void> {
+  const AccountAuthRoute({List<PageRouteInfo>? children})
+      : super(AccountAuthRoute.name, initialChildren: children);
+
+  static const String name = 'AccountAuthRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const AccountAuthPage();
+    },
+  );
+}
+
+/// generated route for
 /// [BodyPage]
 class BodyRoute extends PageRouteInfo<void> {
   const BodyRoute({List<PageRouteInfo>? children})

@@ -115,14 +115,6 @@ class AuthCubit extends Cubit<CloudAuthState> {
     });
   }
 
-  Future<bool> linkGoogle() async {
-    return _run(() => _auth.linkGoogle());
-  }
-
-  Future<bool> signInWithGoogle() async {
-    return _run(() => _auth.signInWithGoogle());
-  }
-
   Future<void> signOut() async {
     await _run(() => _auth.signOut());
   }
