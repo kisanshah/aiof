@@ -1,5 +1,6 @@
 import 'package:aiof/features/workout/presentation/pages/live_workout_page.dart';
 import 'package:auto_route/auto_route.dart';
+import 'package:injectable/injectable.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/body/presentation/pages/body_page.dart';
@@ -18,6 +19,7 @@ import '../../features/shell/presentation/main_shell_page.dart';
 
 part 'app_router.gr.dart';
 
+@lazySingleton
 @AutoRouterConfig(replaceInRouteName: 'Page,Route')
 class AppRouter extends RootStackRouter {
   @override

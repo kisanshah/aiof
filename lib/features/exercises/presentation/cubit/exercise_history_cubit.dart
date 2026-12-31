@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/error/failures.dart';
 import '../../data/exercise_repository.dart';
 
 /// Loads completed session sets for a single exercise in the detail sheet.
@@ -23,7 +24,10 @@ class ExerciseHistoryCubit extends Cubit<ExerciseHistoryState> {
       }
     } catch (_) {
       if (!isClosed) {
-        emit(const ExerciseHistoryState(isLoading: false, hasError: true));
+        emit(const ExerciseHistoryState(
+          isLoading: false,
+          failure: DatabaseFailure('Could not load history.'),
+        ));
       }
     }
   }
@@ -33,13 +37,13 @@ class ExerciseHistoryState extends Equatable {
   const ExerciseHistoryState({
     this.sets = const [],
     this.isLoading = true,
-    this.hasError = false,
+    this.failure,
   });
 
   final List<SessionSet> sets;
   final bool isLoading;
-  final bool hasError;
+  final Failure? failure;
 
   @override
-  List<Object?> get props => [sets, isLoading, hasError];
+  List<Object?> get props => [sets, isLoading, failure];
 }

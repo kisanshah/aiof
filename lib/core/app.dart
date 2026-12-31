@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../features/workout/presentation/cubit/active_workout_cubit.dart';
 import 'di/injection.dart';
@@ -10,18 +10,12 @@ import 'theme/theme.dart';
 /// Root application widget. Wires the auto_route config and the light/dark
 /// themes. [SettingsCubit] sits above `MaterialApp` so the persisted theme
 /// mode drives the whole tree and `context.units` resolves on every route.
-class AiofApp extends StatefulWidget {
+class AiofApp extends StatelessWidget {
   const AiofApp({super.key});
 
   @override
-  State<AiofApp> createState() => _AiofAppState();
-}
-
-class _AiofAppState extends State<AiofApp> {
-  final AppRouter _router = AppRouter();
-
-  @override
   Widget build(BuildContext context) {
+    final router = getIt<AppRouter>();
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: getIt<SettingsCubit>()),
@@ -38,7 +32,7 @@ class _AiofAppState extends State<AiofApp> {
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
             themeMode: settings.themeMode.material,
-            routerConfig: _router.config(),
+            routerConfig: router.config(),
           );
         },
       ),

@@ -282,8 +282,8 @@ class _HistoryView extends StatelessWidget {
           if (state.isLoading) {
             return _box(context, c, 'Loading…');
           }
-          if (state.hasError) {
-            return _box(context, c, 'Could not load history.');
+          if (state.failure != null) {
+            return _box(context, c, state.failure!.message);
           }
           final sets = state.sets;
           if (sets.isEmpty) {

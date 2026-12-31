@@ -3,13 +3,13 @@ import 'dart:math' as math;
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/enums/enums.dart';
+import '../../../../core/services/haptic_service.dart';
 import '../../../../core/settings/settings.dart';
 import '../../data/workout_repository.dart';
 import '../../domain/active_models.dart';
@@ -21,8 +21,13 @@ import '../../domain/active_models.dart';
 /// on real data changes via [state].revision.
 @lazySingleton
 class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
-  ActiveWorkoutCubit(this._repository, this._uuid, this._settings)
-      : super(const ActiveWorkoutState()) {
+  ActiveWorkoutCubit(
+    this._repository,
+    this._uuid,
+    this._settings, [
+    HapticService? haptics,
+  ])  : _haptics = haptics ?? HapticService(),
+        super(const ActiveWorkoutState()) {
     _settingsSub = _settings.watch().listen((s) {
       hapticsEnabled = s.hapticsEnabled;
     });
@@ -31,6 +36,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   final WorkoutRepository _repository;
   final Uuid _uuid;
   final SettingsRepository _settings;
+  final HapticService _haptics;
 
   final ValueNotifier<Duration> elapsed = ValueNotifier(Duration.zero);
 
@@ -172,7 +178,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     set.actualSeconds ??= set.targetSeconds;
     set.isCompleted = true;
     set.completedAt = DateTime.now().millisecondsSinceEpoch;
-    if (hapticsEnabled) HapticFeedback.mediumImpact();
+    if (hapticsEnabled) _haptics.mediumImpact();
   }
 
   void setActualWeight(String exerciseId, String setId, double? weight) {
@@ -261,7 +267,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
     final target = running.target;
     final justReached =
         target != null && !running.reachedTarget && elapsed >= target;
-    if (justReached && hapticsEnabled) HapticFeedback.mediumImpact();
+    if (justReached && hapticsEnabled) _haptics.mediumImpact();
 
     setTimer.value = running.copyWith(
       elapsed: elapsed,

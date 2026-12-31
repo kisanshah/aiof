@@ -58,6 +58,8 @@ import '../database/daos/template_dao.dart' as _i709;
 import '../database/seed/database_seeder.dart' as _i363;
 import '../database/seed/exercise_catalog_importer.dart' as _i577;
 import '../database/seed/food_catalog_importer.dart' as _i223;
+import '../router/app_router.dart' as _i81;
+import '../services/haptic_service.dart' as _i302;
 import '../services/notification_service.dart' as _i941;
 import '../settings/settings.dart' as _i405;
 import '../settings/settings_cubit.dart' as _i723;
@@ -78,6 +80,8 @@ extension GetItInjectableX on _i174.GetIt {
     final registerModule = _$RegisterModule();
     gh.lazySingleton<_i982.AppDatabase>(() => registerModule.database);
     gh.lazySingleton<_i706.Uuid>(() => registerModule.uuid);
+    gh.lazySingleton<_i81.AppRouter>(() => _i81.AppRouter());
+    gh.lazySingleton<_i302.HapticService>(() => _i302.HapticService());
     gh.lazySingleton<_i941.NotificationService>(
         () => _i941.NotificationService());
     gh.lazySingleton<_i156.DietDao>(
@@ -140,11 +144,6 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i460.HistoryDetailCubit(gh<_i769.HistoryRepository>()));
     gh.factory<_i867.RoutineCalendarCubit>(
         () => _i867.RoutineCalendarCubit(gh<_i769.HistoryRepository>()));
-    gh.lazySingleton<_i630.ActiveWorkoutCubit>(() => _i630.ActiveWorkoutCubit(
-          gh<_i33.WorkoutRepository>(),
-          gh<_i706.Uuid>(),
-          gh<_i405.SettingsRepository>(),
-        ));
     gh.lazySingleton<_i857.ExerciseRepository>(() => _i857.ExerciseRepository(
           gh<_i80.ExerciseDao>(),
           gh<_i674.SessionDao>(),
@@ -180,6 +179,12 @@ extension GetItInjectableX on _i174.GetIt {
         ));
     gh.factory<_i681.BodyCubit>(
         () => _i681.BodyCubit(gh<_i109.BodyRepository>()));
+    gh.lazySingleton<_i630.ActiveWorkoutCubit>(() => _i630.ActiveWorkoutCubit(
+          gh<_i33.WorkoutRepository>(),
+          gh<_i706.Uuid>(),
+          gh<_i405.SettingsRepository>(),
+          gh<_i302.HapticService>(),
+        ));
     gh.factory<_i525.FoodSearchCubit>(
         () => _i525.FoodSearchCubit(gh<_i102.FoodRepository>()));
     gh.lazySingleton<_i363.DatabaseSeeder>(() => _i363.DatabaseSeeder(
