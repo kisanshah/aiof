@@ -324,6 +324,11 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
   }
 
   // ── Exercise edits ──────────────────────────────────────────────────────
+  Future<void> addExercisesByIds(List<String> ids) async {
+    final rows = await _repository.getExercisesByIds(ids);
+    if (rows.isNotEmpty && !isClosed) addExercises(rows);
+  }
+
   void addExercises(List<Exercise> exercises) {
     final s = state.session;
     if (s == null) return;
@@ -360,6 +365,14 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
 
   /// Live substitution — swaps the exercise identity in the snapshot only,
   /// keeping the planned set structure.
+  Future<void> substituteExerciseById(
+      String exerciseId, String replacementId) async {
+    final rows = await _repository.getExercisesByIds([replacementId]);
+    if (rows.isNotEmpty && !isClosed) {
+      substituteExercise(exerciseId, rows.first);
+    }
+  }
+
   void substituteExercise(String exerciseId, Exercise replacement) {
     final exercise = _findExercise(exerciseId);
     if (exercise == null) return;

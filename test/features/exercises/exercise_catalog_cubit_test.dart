@@ -13,7 +13,9 @@ void main() {
 
   setUp(() async {
     db = await seededTestDb();
-    cubit = ExerciseCatalogCubit(ExerciseRepository(db.exerciseDao, const Uuid()));
+    cubit = ExerciseCatalogCubit(
+      ExerciseRepository(db.exerciseDao, db.sessionDao, const Uuid()),
+    );
     await cubit.stream.firstWhere((s) => !s.loading);
   });
   tearDown(() async {

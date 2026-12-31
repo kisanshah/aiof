@@ -6,7 +6,7 @@ import '../../../core/di/injection.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
-import '../../routines/data/template_repository.dart';
+import '../../routines/presentation/cubit/template_list_cubit.dart';
 import '../../workout/presentation/cubit/active_workout_cubit.dart';
 
 /// Entry point for starting a workout: Quick Start (blank) or From a routine
@@ -55,7 +55,12 @@ Future<void> showStartWorkoutSheet(BuildContext context) {
 }
 
 Future<void> _pickRoutine(BuildContext context) async {
-  final templates = await getIt<TemplateRepository>().watchTemplates().first;
+  final listCubit = getIt<TemplateListCubit>();
+  final state = listCubit.state.loading
+      ? await listCubit.stream.firstWhere((s) => !s.loading)
+      : listCubit.state;
+  final templates = state.templates;
+  await listCubit.close();
   if (!context.mounted) return;
   if (templates.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(

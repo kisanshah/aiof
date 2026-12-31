@@ -27,6 +27,9 @@ class WorkoutRepository {
 
   int get _now => DateTime.now().millisecondsSinceEpoch;
 
+  Future<List<Exercise>> getExercisesByIds(List<String> ids) =>
+      _exerciseDao.getByIds(ids);
+
   /// Deep-clones a template's exercises + target sets into a frozen session.
   Future<ActiveSession> startFromTemplate(String templateId) async {
     final template = await _templateDao.getTemplate(templateId);

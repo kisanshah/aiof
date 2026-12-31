@@ -1,17 +1,16 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/database/app_database.dart';
-import '../../../../core/di/injection.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/settings/settings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../body/data/body_repository.dart';
-import '../../data/diet_goal_repository.dart';
-import 'unit_toggle.dart';
 import '../../domain/services/calorie_calculator.dart';
+import '../cubit/diet_goal_cubit.dart';
+import 'unit_toggle.dart';
 
 /// Sets the calorie target: pick a direction, type your stats, see your
 /// maintenance figure, then commit to a number of your own.
@@ -31,8 +30,6 @@ class GoalSetupView extends StatefulWidget {
 }
 
 class _GoalSetupViewState extends State<GoalSetupView> {
-  final _repository = getIt<DietGoalRepository>();
-
   final _weight = TextEditingController();
   final _heightCm = TextEditingController();
   final _heightFt = TextEditingController();
@@ -81,12 +78,7 @@ class _GoalSetupViewState extends State<GoalSetupView> {
   Future<void> _prefill() async {
     final existing = widget.existing;
     final settings = context.settingsOnce;
-    double? trackedWeight;
-    try {
-      trackedWeight = await getIt<BodyRepository>().latestBodyweightKg();
-    } catch (_) {
-      trackedWeight = null;
-    }
+    final trackedWeight = await context.read<DietGoalCubit>().latestBodyweightKg();
     if (!mounted) return;
 
     final weightKg = existing?.weightKg ?? trackedWeight;
@@ -199,16 +191,16 @@ class _GoalSetupViewState extends State<GoalSetupView> {
 
     setState(() => _saving = true);
     try {
-      await _repository.save(
-        direction: _direction,
-        maintenanceCalories: maintenance,
-        targetCalories: target,
-        activity: _activity,
-        weightKg: _weightKg!,
-        heightCm: _heightCmValue!,
-        age: _ageValue!,
-        gender: _gender!,
-      );
+      await context.read<DietGoalCubit>().save(
+            direction: _direction,
+            maintenanceCalories: maintenance,
+            targetCalories: target,
+            activity: _activity,
+            weightKg: _weightKg!,
+            heightCm: _heightCmValue!,
+            age: _ageValue!,
+            gender: _gender!,
+          );
       if (mounted) widget.onSaved?.call();
     } finally {
       if (mounted) setState(() => _saving = false);

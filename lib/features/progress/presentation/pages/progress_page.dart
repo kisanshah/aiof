@@ -18,43 +18,25 @@ import '../../../analytics/presentation/widgets/volume_breakdown.dart';
 
 /// The Progress tab — muscle heatmap, volume, 1RM and the consistency grid.
 @RoutePage()
-class ProgressPage extends StatefulWidget {
+class ProgressPage extends StatelessWidget {
   const ProgressPage({super.key});
-
-  @override
-  State<ProgressPage> createState() => _ProgressPageState();
-}
-
-class _ProgressPageState extends State<ProgressPage> {
-  final AnalyticsCubit _cubit = getIt<AnalyticsCubit>();
-
-  @override
-  void initState() {
-    super.initState();
-    _cubit.load();
-  }
-
-  @override
-  void dispose() {
-    _cubit.close();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return BlocProvider.value(
-      value: _cubit,
+    return BlocProvider(
+      create: (_) => getIt<AnalyticsCubit>()..load(),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Progress'),
         ),
         body: BlocBuilder<AnalyticsCubit, AnalyticsState>(
           builder: (context, state) {
+            final cubit = context.read<AnalyticsCubit>();
             final data = state.data;
             return RefreshIndicator.adaptive(
               color: c.primary,
-              onRefresh: () => _cubit.load(),
+              onRefresh: () => cubit.load(),
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(AppSpacing.screen,
                     AppSpacing.sm, AppSpacing.screen, AppSpacing.xxl),
@@ -63,7 +45,7 @@ class _ProgressPageState extends State<ProgressPage> {
                 children: [
                   AppSegmentedControl<AnalyticsRange>(
                     value: state.range,
-                    onChanged: _cubit.setRange,
+                    onChanged: cubit.setRange,
                     segments: const [
                       AppSegment(value: AnalyticsRange.week, label: '7D'),
                       AppSegment(value: AnalyticsRange.month, label: '30D'),

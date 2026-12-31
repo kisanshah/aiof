@@ -14,33 +14,15 @@ import '../widgets/history_card.dart';
 /// The workout archive — every finished session, grouped by month and newest
 /// first, with the filter the user last picked.
 @RoutePage()
-class HistoryPage extends StatefulWidget {
+class HistoryPage extends StatelessWidget {
   const HistoryPage({super.key});
 
-  @override
-  State<HistoryPage> createState() => _HistoryPageState();
-}
-
-class _HistoryPageState extends State<HistoryPage> {
-  final HistoryCubit _cubit = getIt<HistoryCubit>();
-
-  @override
-  void initState() {
-    super.initState();
-    _cubit.load();
-  }
-
-  @override
-  void dispose() {
-    _cubit.close();
-    super.dispose();
-  }
-
-  void _openDetail(WorkoutHistoryEntry entry) {
+  void _openDetail(BuildContext context, WorkoutHistoryEntry entry) {
     context.router.push(HistoryDetailRoute(sessionId: entry.sessionId));
   }
 
-  Future<void> _confirmDelete(WorkoutHistoryEntry entry) async {
+  Future<void> _confirmDelete(
+      BuildContext context, WorkoutHistoryEntry entry) async {
     final c = context.colors;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -62,18 +44,21 @@ class _HistoryPageState extends State<HistoryPage> {
         ],
       ),
     );
-    if (confirmed == true) await _cubit.delete(entry.sessionId);
+    if (confirmed == true && context.mounted) {
+      await context.read<HistoryCubit>().delete(entry.sessionId);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return BlocProvider.value(
-      value: _cubit,
+    return BlocProvider(
+      create: (_) => getIt<HistoryCubit>()..load(),
       child: Scaffold(
         appBar: AppBar(title: const Text('History')),
         body: BlocBuilder<HistoryCubit, HistoryState>(
           builder: (context, state) {
+            final cubit = context.read<HistoryCubit>();
             return Column(
               children: [
                 Padding(
@@ -85,7 +70,7 @@ class _HistoryPageState extends State<HistoryPage> {
                   ),
                   child: AppSegmentedControl<HistoryFilter>(
                     value: state.filter,
-                    onChanged: _cubit.setFilter,
+                    onChanged: cubit.setFilter,
                     segments: [
                       for (final filter in HistoryFilter.values)
                         AppSegment(value: filter, label: filter.label),
@@ -95,7 +80,7 @@ class _HistoryPageState extends State<HistoryPage> {
                 Expanded(
                   child: RefreshIndicator.adaptive(
                     color: c.primary,
-                    onRefresh: _cubit.load,
+                    onRefresh: cubit.load,
                     child: state.isLoading && state.isEmpty
                         ? Center(
                             child: CircularProgressIndicator(color: c.primary))
@@ -103,8 +88,9 @@ class _HistoryPageState extends State<HistoryPage> {
                             ? _EmptyHistory(filter: state.filter)
                             : _HistoryList(
                                 state: state,
-                                onOpen: _openDetail,
-                                onDelete: _confirmDelete,
+                                onOpen: (entry) => _openDetail(context, entry),
+                                onDelete: (entry) =>
+                                    _confirmDelete(context, entry),
                               ),
                   ),
                 ),

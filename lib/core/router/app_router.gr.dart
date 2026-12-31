@@ -14,7 +14,7 @@ part of 'app_router.dart';
 /// [BodyPage]
 class BodyRoute extends PageRouteInfo<void> {
   const BodyRoute({List<PageRouteInfo>? children})
-    : super(BodyRoute.name, initialChildren: children);
+      : super(BodyRoute.name, initialChildren: children);
 
   static const String name = 'BodyRoute';
 
@@ -30,7 +30,7 @@ class BodyRoute extends PageRouteInfo<void> {
 /// [CustomExercisePage]
 class CustomExerciseRoute extends PageRouteInfo<void> {
   const CustomExerciseRoute({List<PageRouteInfo>? children})
-    : super(CustomExerciseRoute.name, initialChildren: children);
+      : super(CustomExerciseRoute.name, initialChildren: children);
 
   static const String name = 'CustomExerciseRoute';
 
@@ -46,7 +46,7 @@ class CustomExerciseRoute extends PageRouteInfo<void> {
 /// [DietPage]
 class DietRoute extends PageRouteInfo<void> {
   const DietRoute({List<PageRouteInfo>? children})
-    : super(DietRoute.name, initialChildren: children);
+      : super(DietRoute.name, initialChildren: children);
 
   static const String name = 'DietRoute';
 
@@ -62,7 +62,7 @@ class DietRoute extends PageRouteInfo<void> {
 /// [ExercisePickerPage]
 class ExercisePickerRoute extends PageRouteInfo<void> {
   const ExercisePickerRoute({List<PageRouteInfo>? children})
-    : super(ExercisePickerRoute.name, initialChildren: children);
+      : super(ExercisePickerRoute.name, initialChildren: children);
 
   static const String name = 'ExercisePickerRoute';
 
@@ -78,7 +78,7 @@ class ExercisePickerRoute extends PageRouteInfo<void> {
 /// [ExercisesPage]
 class ExercisesRoute extends PageRouteInfo<void> {
   const ExercisesRoute({List<PageRouteInfo>? children})
-    : super(ExercisesRoute.name, initialChildren: children);
+      : super(ExercisesRoute.name, initialChildren: children);
 
   static const String name = 'ExercisesRoute';
 
@@ -98,10 +98,10 @@ class HistoryDetailRoute extends PageRouteInfo<HistoryDetailRouteArgs> {
     required String sessionId,
     List<PageRouteInfo>? children,
   }) : super(
-         HistoryDetailRoute.name,
-         args: HistoryDetailRouteArgs(key: key, sessionId: sessionId),
-         initialChildren: children,
-       );
+          HistoryDetailRoute.name,
+          args: HistoryDetailRouteArgs(key: key, sessionId: sessionId),
+          initialChildren: children,
+        );
 
   static const String name = 'HistoryDetailRoute';
 
@@ -141,7 +141,7 @@ class HistoryDetailRouteArgs {
 /// [HistoryPage]
 class HistoryRoute extends PageRouteInfo<void> {
   const HistoryRoute({List<PageRouteInfo>? children})
-    : super(HistoryRoute.name, initialChildren: children);
+      : super(HistoryRoute.name, initialChildren: children);
 
   static const String name = 'HistoryRoute';
 
@@ -157,7 +157,7 @@ class HistoryRoute extends PageRouteInfo<void> {
 /// [LiveWorkoutPage]
 class LiveWorkoutRoute extends PageRouteInfo<void> {
   const LiveWorkoutRoute({List<PageRouteInfo>? children})
-    : super(LiveWorkoutRoute.name, initialChildren: children);
+      : super(LiveWorkoutRoute.name, initialChildren: children);
 
   static const String name = 'LiveWorkoutRoute';
 
@@ -173,7 +173,7 @@ class LiveWorkoutRoute extends PageRouteInfo<void> {
 /// [MainShellPage]
 class MainShellRoute extends PageRouteInfo<void> {
   const MainShellRoute({List<PageRouteInfo>? children})
-    : super(MainShellRoute.name, initialChildren: children);
+      : super(MainShellRoute.name, initialChildren: children);
 
   static const String name = 'MainShellRoute';
 
@@ -189,7 +189,7 @@ class MainShellRoute extends PageRouteInfo<void> {
 /// [ProgressPage]
 class ProgressRoute extends PageRouteInfo<void> {
   const ProgressRoute({List<PageRouteInfo>? children})
-    : super(ProgressRoute.name, initialChildren: children);
+      : super(ProgressRoute.name, initialChildren: children);
 
   static const String name = 'ProgressRoute';
 
@@ -205,7 +205,7 @@ class ProgressRoute extends PageRouteInfo<void> {
 /// [RoutineCalendarPage]
 class RoutineCalendarRoute extends PageRouteInfo<void> {
   const RoutineCalendarRoute({List<PageRouteInfo>? children})
-    : super(RoutineCalendarRoute.name, initialChildren: children);
+      : super(RoutineCalendarRoute.name, initialChildren: children);
 
   static const String name = 'RoutineCalendarRoute';
 
@@ -221,7 +221,7 @@ class RoutineCalendarRoute extends PageRouteInfo<void> {
 /// [RoutinesPage]
 class RoutinesRoute extends PageRouteInfo<void> {
   const RoutinesRoute({List<PageRouteInfo>? children})
-    : super(RoutinesRoute.name, initialChildren: children);
+      : super(RoutinesRoute.name, initialChildren: children);
 
   static const String name = 'RoutinesRoute';
 
@@ -237,7 +237,7 @@ class RoutinesRoute extends PageRouteInfo<void> {
 /// [SettingsPage]
 class SettingsRoute extends PageRouteInfo<void> {
   const SettingsRoute({List<PageRouteInfo>? children})
-    : super(SettingsRoute.name, initialChildren: children);
+      : super(SettingsRoute.name, initialChildren: children);
 
   static const String name = 'SettingsRoute';
 
@@ -257,10 +257,10 @@ class TemplateEditorRoute extends PageRouteInfo<TemplateEditorRouteArgs> {
     String? templateId,
     List<PageRouteInfo>? children,
   }) : super(
-         TemplateEditorRoute.name,
-         args: TemplateEditorRouteArgs(key: key, templateId: templateId),
-         initialChildren: children,
-       );
+          TemplateEditorRoute.name,
+          args: TemplateEditorRouteArgs(key: key, templateId: templateId),
+          initialChildren: children,
+        );
 
   static const String name = 'TemplateEditorRoute';
 

@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
@@ -9,46 +10,40 @@ import '../../../../core/settings/settings_cubit.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../data/history_repository.dart';
 import '../../domain/history_models.dart';
+import '../cubit/history_detail_cubit.dart';
 import '../widgets/history_stat_row.dart';
 
 /// A read-only replay of one finished session: what was logged, set by set,
 /// and which lifts set a record that day.
 @RoutePage()
-class HistoryDetailPage extends StatefulWidget {
+class HistoryDetailPage extends StatelessWidget {
   const HistoryDetailPage({super.key, required this.sessionId});
 
   final String sessionId;
 
   @override
-  State<HistoryDetailPage> createState() => _HistoryDetailPageState();
-}
-
-class _HistoryDetailPageState extends State<HistoryDetailPage> {
-  late final Future<WorkoutHistoryDetail?> _detail =
-      getIt<HistoryRepository>().loadDetail(widget.sessionId);
-
-  @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return FutureBuilder<WorkoutHistoryDetail?>(
-      future: _detail,
-      builder: (context, snapshot) {
-        final detail = snapshot.data;
-        return Scaffold(
-          appBar: AppBar(title: Text(detail?.entry.title ?? 'Workout')),
-          body: switch (snapshot.connectionState) {
-            ConnectionState.done when detail == null => const EmptyState(
-                icon: HugeIcons.strokeRoundedInformationCircle,
-                title: 'Workout not found',
-                message: 'It may have been deleted from another screen.',
-              ),
-            ConnectionState.done => _DetailBody(detail: detail!),
-            _ => Center(child: CircularProgressIndicator(color: c.primary)),
-          },
-        );
-      },
+    return BlocProvider(
+      create: (_) => getIt<HistoryDetailCubit>()..load(sessionId),
+      child: BlocBuilder<HistoryDetailCubit, HistoryDetailState>(
+        builder: (context, state) {
+          final detail = state.detail;
+          return Scaffold(
+            appBar: AppBar(title: Text(detail?.entry.title ?? 'Workout')),
+            body: switch ((state.isLoading, detail)) {
+              (false, null) => const EmptyState(
+                  icon: HugeIcons.strokeRoundedInformationCircle,
+                  title: 'Workout not found',
+                  message: 'It may have been deleted from another screen.',
+                ),
+              (false, final d?) => _DetailBody(detail: d),
+              _ => Center(child: CircularProgressIndicator(color: c.primary)),
+            },
+          );
+        },
+      ),
     );
   }
 }

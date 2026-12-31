@@ -360,7 +360,7 @@ class _DeveloperGroupState extends State<_DeveloperGroup> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final seeder = DevSeeder(getIt(), getIt(), getIt(), getIt());
+      final seeder = DevSeeder(getIt(), getIt(), getIt());
       await seeder.populate();
       if (mounted) AppSnack.success(context, 'Sample data loaded');
     } catch (e) {

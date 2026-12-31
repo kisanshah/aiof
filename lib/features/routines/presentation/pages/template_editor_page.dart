@@ -3,12 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
 
-import '../../../../core/database/app_database.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../exercises/data/exercise_repository.dart';
 import '../cubit/template_editor_cubit.dart';
 import '../widgets/editor_exercise_card.dart';
 
@@ -26,7 +24,6 @@ class TemplateEditorPage extends StatefulWidget {
 
 class _TemplateEditorPageState extends State<TemplateEditorPage> {
   final TemplateEditorCubit _cubit = getIt<TemplateEditorCubit>();
-  final ExerciseRepository _exerciseRepo = getIt<ExerciseRepository>();
   final TextEditingController _title = TextEditingController();
   final TextEditingController _notes = TextEditingController();
   bool _hydrated = false;
@@ -48,13 +45,7 @@ class _TemplateEditorPageState extends State<TemplateEditorPage> {
   Future<void> _addExercises() async {
     final ids = await context.router.push<List<String>>(const ExercisePickerRoute());
     if (ids == null || ids.isEmpty) return;
-    final rows = await _exerciseRepo.getByIds(ids);
-    final byId = {for (final e in rows) e.id: e};
-    final ordered = <Exercise>[
-      for (final id in ids)
-        if (byId[id] != null) byId[id]!,
-    ];
-    _cubit.addExercises(ordered);
+    await _cubit.addExercisesByIds(ids);
   }
 
   Future<void> _save() async {

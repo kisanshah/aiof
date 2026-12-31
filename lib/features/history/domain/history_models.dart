@@ -1,7 +1,10 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/domain/analytics_math.dart';
+import '../../../core/domain/workout_history_entry.dart';
 import '../../../core/enums/enums.dart';
-import '../../analytics/domain/analytics_math.dart';
+
+export '../../../core/domain/workout_history_entry.dart';
 
 /// How far back the browser reaches. Active sessions are never part of history
 /// — they still belong to the live workout engine.
@@ -121,57 +124,6 @@ class HistoryExercise extends Equatable {
   @override
   List<Object?> get props =>
       [name, primaryMuscle, equipment, sets, tracking, isPersonalRecord];
-}
-
-/// Row-level summary of a finished session — everything the history list needs
-/// without touching the exercise graph again.
-class WorkoutHistoryEntry extends Equatable {
-  const WorkoutHistoryEntry({
-    required this.sessionId,
-    required this.title,
-    required this.startedAt,
-    required this.status,
-    required this.exerciseCount,
-    required this.completedSetCount,
-    required this.totalVolumeKg,
-    required this.duration,
-    this.completedAt,
-    this.topMuscles = const [],
-    this.prExerciseNames = const [],
-  });
-
-  final String sessionId;
-  final String title;
-  final DateTime startedAt;
-  final DateTime? completedAt;
-  final SessionStatus status;
-  final int exerciseCount;
-  final int completedSetCount;
-  final double totalVolumeKg;
-  final Duration duration;
-
-  /// Up to three muscles, ranked by how many sets hit them that day.
-  final List<Muscle> topMuscles;
-
-  /// Exercises whose best estimated 1RM in this session beat every earlier one.
-  final List<String> prExerciseNames;
-
-  bool get hasPersonalRecord => prExerciseNames.isNotEmpty;
-
-  @override
-  List<Object?> get props => [
-        sessionId,
-        title,
-        startedAt,
-        completedAt,
-        status,
-        exerciseCount,
-        completedSetCount,
-        totalVolumeKg,
-        duration,
-        topMuscles,
-        prExerciseNames,
-      ];
 }
 
 /// A session summary expanded with its full exercise/set breakdown.

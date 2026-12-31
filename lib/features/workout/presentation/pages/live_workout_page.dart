@@ -11,7 +11,6 @@ import '../../../../core/settings/settings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../exercises/data/exercise_repository.dart';
 import '../../domain/active_models.dart';
 import '../cubit/active_workout_cubit.dart';
 import '../widgets/finish_workout_sheet.dart';
@@ -80,8 +79,7 @@ class _LiveWorkoutPageState extends State<LiveWorkoutPage> {
     final ids =
         await context.router.push<List<String>>(const ExercisePickerRoute());
     if (ids == null || ids.isEmpty) return;
-    final rows = await getIt<ExerciseRepository>().getByIds(ids);
-    if (rows.isNotEmpty) cubit.addExercises(rows);
+    await cubit.addExercisesByIds(ids);
   }
 
   Future<void> _replace(BuildContext context, String exerciseId) async {
@@ -89,8 +87,7 @@ class _LiveWorkoutPageState extends State<LiveWorkoutPage> {
     final ids =
         await context.router.push<List<String>>(const ExercisePickerRoute());
     if (ids == null || ids.isEmpty) return;
-    final rows = await getIt<ExerciseRepository>().getByIds([ids.first]);
-    if (rows.isNotEmpty) cubit.substituteExercise(exerciseId, rows.first);
+    await cubit.substituteExerciseById(exerciseId, ids.first);
   }
 
   Future<void> _finish(BuildContext context) async {

@@ -2,7 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../core/database/daos/analytics_dao.dart';
 import '../../../core/enums/enums.dart';
-import '../domain/analytics_math.dart';
+import '../../../core/domain/analytics_math.dart';
 import '../domain/analytics_models.dart';
 
 /// Computes the analytics summaries from raw completed sets, applying the

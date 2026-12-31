@@ -1,13 +1,11 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:uuid/uuid.dart';
 
 import '../../enums/enums.dart';
-import '../../../features/routines/data/template_repository.dart';
-import '../../../features/routines/domain/template_models.dart';
-import '../../../features/workout/data/workout_repository.dart';
-import '../../../features/workout/domain/active_models.dart';
-import '../../../features/exercises/data/exercise_repository.dart';
 import '../app_database.dart';
 import '../daos/exercise_dao.dart';
+import '../daos/session_dao.dart';
+import '../daos/template_dao.dart';
 
 /// Populates sample data for manual testing: a few custom exercises, a handful
 /// of routines, and several completed (back-dated) workout sessions — enough to
@@ -16,20 +14,19 @@ import '../daos/exercise_dao.dart';
 /// skips custom exercises that already exist by name).
 class DevSeeder {
   DevSeeder(
-    this._exerciseRepo,
-    this._templateRepo,
-    this._workoutRepo,
     this._exerciseDao,
+    this._templateDao,
+    this._sessionDao,
   );
 
-  final ExerciseRepository _exerciseRepo;
-  final TemplateRepository _templateRepo;
-  final WorkoutRepository _workoutRepo;
   final ExerciseDao _exerciseDao;
+  final TemplateDao _templateDao;
+  final SessionDao _sessionDao;
   final _uuid = const Uuid();
 
   Future<void> populate() async {
     var catalog = await _exerciseDao.watchAll().first;
+    final now = DateTime.now().millisecondsSinceEpoch;
 
     Future<void> custom(
       String name,
@@ -38,11 +35,21 @@ class DevSeeder {
       TrackingType tracking,
     ) async {
       if (catalog.any((e) => e.name == name)) return;
-      await _exerciseRepo.createCustom(
-        name: name,
-        primaryMuscle: muscle,
-        equipment: equipment,
-        tracking: tracking,
+      await _exerciseDao.insertOne(
+        ExercisesCompanion.insert(
+          id: _uuid.v4(),
+          name: name,
+          primaryMuscle: muscle,
+          secondaryMuscles: const [],
+          category: muscle.category,
+          equipment: equipment,
+          executionSteps: const [],
+          formTips: const [],
+          createdAt: now,
+          prepInstructions: const Value(''),
+          isCustom: const Value(true),
+          tracking: Value(tracking),
+        ),
       );
     }
 
@@ -54,7 +61,7 @@ class DevSeeder {
         TrackingType.weightReps);
 
     // Only seed routines + history once.
-    final existing = await _templateRepo.watchTemplates().first;
+    final existing = await _templateDao.watchTemplates().first;
     if (existing.isNotEmpty) return;
 
     catalog = await _exerciseDao.watchAll().first;
@@ -91,10 +98,10 @@ class DevSeeder {
     ];
     final bw = pick(3, (e) => !weighted(e));
 
-    await _routine('Upper Strength', upper, const {1, 4});
-    await _routine('Lower Strength', lower, const {2, 5});
-    await _routine('Full Body', full, const {3});
-    if (bw.isNotEmpty) await _routine('Bodyweight Burn', bw, const {6});
+    await _routine('Upper Strength', upper, const {1, 4}, now);
+    await _routine('Lower Strength', lower, const {2, 5}, now);
+    await _routine('Full Body', full, const {3}, now);
+    if (bw.isNotEmpty) await _routine('Bodyweight Burn', bw, const {6}, now);
 
     // Back-dated completed sessions so Progress/History/consistency have data.
     await _logSession('Upper Strength', upper, daysAgo: 1);
@@ -107,30 +114,51 @@ class DevSeeder {
     String title,
     List<Exercise> exercises,
     Set<int> days,
+    int now,
   ) async {
     if (exercises.isEmpty) return;
-    final draft = _templateRepo.newDraft()
-      ..title = title
-      ..suggestedDays = {...days};
-    for (final e in exercises) {
-      draft.exercises.add(
-        TemplateExerciseDraft(
-          id: _templateRepo.newId(),
-          exercise: e,
-          tracking: e.tracking,
-          sets: List.generate(
-            3,
-            (_) => TemplateSetDraft(
-              id: _templateRepo.newId(),
-              targetReps: e.tracking.hasReps ? 8 : null,
-              targetWeight: e.tracking.hasWeight ? 40 : null,
-              targetSeconds: e.tracking.isTimed ? 45 : null,
-            ),
-          ),
+    final templateId = _uuid.v4();
+    final exerciseRows = <TemplateExercisesCompanion>[];
+    final setRows = <TemplateSetsCompanion>[];
+
+    for (var ei = 0; ei < exercises.length; ei++) {
+      final e = exercises[ei];
+      final teId = _uuid.v4();
+      exerciseRows.add(
+        TemplateExercisesCompanion.insert(
+          id: teId,
+          templateId: templateId,
+          exerciseId: e.id,
+          orderIndex: ei,
+          tracking: Value(e.tracking),
         ),
       );
+      for (var si = 0; si < 3; si++) {
+        setRows.add(
+          TemplateSetsCompanion.insert(
+            id: _uuid.v4(),
+            templateExerciseId: teId,
+            orderIndex: si,
+            setType: SetType.working,
+            targetReps: Value(e.tracking.hasReps ? 8 : null),
+            targetWeight: Value(e.tracking.hasWeight ? 40 : null),
+            targetSeconds: Value(e.tracking.isTimed ? 45 : null),
+          ),
+        );
+      }
     }
-    await _templateRepo.saveDraft(draft);
+
+    await _templateDao.upsertTemplateGraph(
+      template: RoutineTemplatesCompanion.insert(
+        id: templateId,
+        title: title,
+        suggestedDays: days.toList(),
+        createdAt: now,
+        updatedAt: now,
+      ),
+      exerciseRows: exerciseRows,
+      setRows: setRows,
+    );
   }
 
   Future<void> _logSession(
@@ -143,40 +171,57 @@ class DevSeeder {
         .subtract(Duration(days: daysAgo, hours: 1))
         .millisecondsSinceEpoch;
     final end = start + const Duration(minutes: 45).inMilliseconds;
+    final sessionId = _uuid.v4();
+    final exerciseRows = <SessionExercisesCompanion>[];
+    final setRows = <SessionSetsCompanion>[];
 
-    final session = ActiveSession(
-      id: _uuid.v4(),
-      title: title,
-      startedAt: start,
-      status: SessionStatus.completed,
-      completedAt: end,
-      exercises: [
-        for (final e in exercises)
-          ActiveExercise(
+    for (var ei = 0; ei < exercises.length; ei++) {
+      final e = exercises[ei];
+      final seId = _uuid.v4();
+      exerciseRows.add(
+        SessionExercisesCompanion.insert(
+          id: seId,
+          sessionId: sessionId,
+          sourceExerciseId: Value(e.id),
+          name: e.name,
+          primaryMuscle: e.primaryMuscle,
+          secondaryMuscles: e.secondaryMuscles,
+          equipment: e.equipment,
+          tracking: Value(e.tracking),
+          orderIndex: ei,
+        ),
+      );
+      for (var si = 0; si < 3; si++) {
+        final w = e.tracking.hasWeight ? 40 + si * 5.0 : null;
+        setRows.add(
+          SessionSetsCompanion.insert(
             id: _uuid.v4(),
-            sourceExerciseId: e.id,
-            name: e.name,
-            primaryMuscle: e.primaryMuscle,
-            secondaryMuscles: e.secondaryMuscles,
-            equipment: e.equipment,
-            tracking: e.tracking,
-            sets: List.generate(3, (i) {
-              final w = e.tracking.hasWeight ? 40 + i * 5.0 : null;
-              return ActiveSet(
-                id: _uuid.v4(),
-                targetWeight: w,
-                actualWeight: w,
-                targetReps: e.tracking.hasReps ? 8 : null,
-                actualReps: e.tracking.hasReps ? 10 - i : null,
-                targetSeconds: e.tracking.isTimed ? 45 : null,
-                actualSeconds: e.tracking.isTimed ? 45 : null,
-                isCompleted: true,
-                completedAt: end,
-              );
-            }),
+            sessionExerciseId: seId,
+            orderIndex: si,
+            setType: SetType.working,
+            targetWeight: Value(w),
+            actualWeight: Value(w),
+            targetReps: Value(e.tracking.hasReps ? 8 : null),
+            actualReps: Value(e.tracking.hasReps ? 10 - si : null),
+            targetSeconds: Value(e.tracking.isTimed ? 45 : null),
+            actualSeconds: Value(e.tracking.isTimed ? 45 : null),
+            isCompleted: const Value(true),
+            completedAt: Value(end),
           ),
-      ],
+        );
+      }
+    }
+
+    await _sessionDao.saveGraph(
+      session: WorkoutSessionsCompanion.insert(
+        id: sessionId,
+        title: title,
+        startedAt: start,
+        status: SessionStatus.completed,
+        completedAt: Value(end),
+      ),
+      exercises: exerciseRows,
+      sets: setRows,
     );
-    await _workoutRepo.persist(session);
   }
 }

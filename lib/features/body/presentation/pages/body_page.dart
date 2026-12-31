@@ -18,29 +18,10 @@ import '../widgets/measurement_chart.dart';
 /// The weight tracker — bodyweight history with a trend chart. (Named BodyPage
 /// for the existing route; only bodyweight is surfaced.)
 @RoutePage()
-class BodyPage extends StatefulWidget {
+class BodyPage extends StatelessWidget {
   const BodyPage({super.key});
 
-  @override
-  State<BodyPage> createState() => _BodyPageState();
-}
-
-class _BodyPageState extends State<BodyPage> {
-  final BodyCubit _cubit = getIt<BodyCubit>();
-
-  @override
-  void initState() {
-    super.initState();
-    _cubit.load();
-  }
-
-  @override
-  void dispose() {
-    _cubit.close();
-    super.dispose();
-  }
-
-  Future<bool> _confirmDelete(MeasurementPoint point) async {
+  Future<bool> _confirmDelete(BuildContext context, MeasurementPoint point) async {
     final c = context.colors;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -67,16 +48,19 @@ class _BodyPageState extends State<BodyPage> {
 
   /// Deletes on confirm but always reports "not dismissed": the cubit reload is
   /// what drops the row, so a dismissed Dismissible never lingers in the tree.
-  Future<bool> _confirmAndDelete(MeasurementPoint point) async {
-    if (await _confirmDelete(point)) await _cubit.delete(point.id);
+  Future<bool> _confirmAndDelete(
+      BuildContext context, MeasurementPoint point) async {
+    if (await _confirmDelete(context, point) && context.mounted) {
+      await context.read<BodyCubit>().delete(point.id);
+    }
     return false;
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return BlocProvider.value(
-      value: _cubit,
+    return BlocProvider(
+      create: (_) => getIt<BodyCubit>()..load(),
       child: Scaffold(
         appBar: AppBar(title: const Text('Weight')),
         floatingActionButton: Builder(
@@ -97,13 +81,14 @@ class _BodyPageState extends State<BodyPage> {
               return Center(child: CircularProgressIndicator(color: c.primary));
             }
 
+            final cubit = context.read<BodyCubit>();
             final units = context.units;
             final selected = state.seriesFor(MeasurementType.bodyweight);
             final entries = selected.points.reversed.toList();
 
             return RefreshIndicator.adaptive(
               color: c.primary,
-              onRefresh: () => _cubit.load(),
+              onRefresh: () => cubit.load(),
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.screen,
@@ -119,7 +104,7 @@ class _BodyPageState extends State<BodyPage> {
                   const SizedBox(height: AppSpacing.lg),
                   AppSegmentedControl<BodyRange>(
                     value: state.range,
-                    onChanged: _cubit.setRange,
+                    onChanged: cubit.setRange,
                     segments: [
                       for (final range in BodyRange.values)
                         AppSegment(value: range, label: range.label),
@@ -177,7 +162,8 @@ class _BodyPageState extends State<BodyPage> {
                           key: ValueKey(point.id),
                           direction: DismissDirection.endToStart,
                           background: const _DeleteBackground(),
-                          confirmDismiss: (_) => _confirmAndDelete(point),
+                          confirmDismiss: (_) =>
+                              _confirmAndDelete(context, point),
                           child: _EntryTile(
                             point: point,
                             units: units,

@@ -5,15 +5,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/enums/enums.dart';
+import '../../../body/data/body_repository.dart';
 import '../../data/diet_goal_repository.dart';
 
 /// Holds the active calorie target, or the absence of one — which is what
 /// sends a first-time user to the goal screen.
 @injectable
 class DietGoalCubit extends Cubit<DietGoalState> {
-  DietGoalCubit(this._repository) : super(const DietGoalState());
+  DietGoalCubit(this._repository, this._bodyRepository)
+      : super(const DietGoalState());
 
   final DietGoalRepository _repository;
+  final BodyRepository _bodyRepository;
   StreamSubscription<DietGoalEntry?>? _sub;
 
   Future<void> load() async {
@@ -22,6 +26,36 @@ class DietGoalCubit extends Cubit<DietGoalState> {
     _sub = _repository.watchActive().listen((goal) {
       emit(DietGoalState(goal: goal, isLoading: false, isLoaded: true));
     });
+  }
+
+  Future<double?> latestBodyweightKg() async {
+    try {
+      return await _bodyRepository.latestBodyweightKg();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> save({
+    required GoalDirection direction,
+    required int maintenanceCalories,
+    required int targetCalories,
+    required ActivityLevel activity,
+    required double weightKg,
+    required double heightCm,
+    required int age,
+    required Gender gender,
+  }) {
+    return _repository.save(
+      direction: direction,
+      maintenanceCalories: maintenanceCalories,
+      targetCalories: targetCalories,
+      activity: activity,
+      weightKg: weightKg,
+      heightCm: heightCm,
+      age: age,
+      gender: gender,
+    );
   }
 
   @override

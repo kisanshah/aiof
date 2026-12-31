@@ -1,5 +1,5 @@
-// dart format width=80
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
 
 // **************************************************************************
 // InjectableConfigGenerator
@@ -9,6 +9,7 @@
 // coverage:ignore-file
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:uuid/uuid.dart' as _i706;
@@ -22,12 +23,17 @@ import '../../features/diet/data/diet_goal_repository.dart' as _i82;
 import '../../features/diet/data/food_repository.dart' as _i102;
 import '../../features/diet/data/meal_log_repository.dart' as _i152;
 import '../../features/diet/presentation/cubit/daily_diet_cubit.dart' as _i153;
-import '../../features/diet/presentation/cubit/diet_goal_cubit.dart' as _i674;
+import '../../features/diet/presentation/cubit/diet_goal_cubit.dart' as _i675;
+import '../../features/diet/presentation/cubit/food_search_cubit.dart' as _i525;
 import '../../features/exercises/data/exercise_repository.dart' as _i857;
 import '../../features/exercises/presentation/cubit/exercise_catalog_cubit.dart'
     as _i959;
+import '../../features/exercises/presentation/cubit/exercise_history_cubit.dart'
+    as _i840;
 import '../../features/history/data/history_repository.dart' as _i769;
 import '../../features/history/presentation/cubit/history_cubit.dart' as _i232;
+import '../../features/history/presentation/cubit/history_detail_cubit.dart'
+    as _i460;
 import '../../features/routines/data/template_repository.dart' as _i623;
 import '../../features/routines/presentation/cubit/routine_calendar_cubit.dart'
     as _i867;
@@ -74,14 +80,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i706.Uuid>(() => registerModule.uuid);
     gh.lazySingleton<_i941.NotificationService>(
         () => _i941.NotificationService());
-    gh.lazySingleton<_i163.MetaDao>(
-        () => _i163.MetaDao(gh<_i982.AppDatabase>()));
     gh.lazySingleton<_i156.DietDao>(
         () => _i156.DietDao(gh<_i982.AppDatabase>()));
-    gh.lazySingleton<_i254.MealLogDao>(
-        () => _i254.MealLogDao(gh<_i982.AppDatabase>()));
     gh.lazySingleton<_i1042.FoodDao>(
         () => _i1042.FoodDao(gh<_i982.AppDatabase>()));
+    gh.lazySingleton<_i254.MealLogDao>(
+        () => _i254.MealLogDao(gh<_i982.AppDatabase>()));
+    gh.lazySingleton<_i163.MetaDao>(
+        () => _i163.MetaDao(gh<_i982.AppDatabase>()));
     gh.lazySingleton<_i80.ExerciseDao>(
         () => registerModule.exerciseDao(gh<_i982.AppDatabase>()));
     gh.lazySingleton<_i709.TemplateDao>(
@@ -94,54 +100,7 @@ extension GetItInjectableX on _i174.GetIt {
         () => registerModule.settingsDao(gh<_i982.AppDatabase>()));
     gh.lazySingleton<_i597.BodyDao>(
         () => registerModule.bodyDao(gh<_i982.AppDatabase>()));
-    gh.lazySingleton<_i223.FoodCatalogImporter>(() => _i223.FoodCatalogImporter(
-          gh<_i1042.FoodDao>(),
-          gh<_i163.MetaDao>(),
-        ));
-    gh.lazySingleton<_i577.ExerciseCatalogImporter>(
-        () => _i577.ExerciseCatalogImporter(
-              gh<_i80.ExerciseDao>(),
-              gh<_i163.MetaDao>(),
-            ));
-    gh.lazySingleton<_i363.DatabaseSeeder>(() => _i363.DatabaseSeeder(
-          gh<_i80.ExerciseDao>(),
-          gh<_i577.ExerciseCatalogImporter>(),
-          gh<_i223.FoodCatalogImporter>(),
-        ));
-    gh.lazySingleton<_i981.AnalyticsRepository>(
-        () => _i981.AnalyticsRepository(gh<_i169.AnalyticsDao>()));
-    gh.lazySingleton<_i33.WorkoutRepository>(() => _i33.WorkoutRepository(
-          gh<_i674.SessionDao>(),
-          gh<_i709.TemplateDao>(),
-          gh<_i80.ExerciseDao>(),
-          gh<_i706.Uuid>(),
-        ));
     gh.lazySingleton<_i152.MealLogRepository>(() => _i152.MealLogRepository(
-          gh<_i254.MealLogDao>(),
-          gh<_i706.Uuid>(),
-        ));
-    gh.factory<_i153.DailyDietCubit>(
-        () => _i153.DailyDietCubit(gh<_i152.MealLogRepository>()));
-    gh.lazySingleton<_i769.HistoryRepository>(
-        () => _i769.HistoryRepository(gh<_i674.SessionDao>()));
-    gh.factory<_i821.AnalyticsCubit>(
-        () => _i821.AnalyticsCubit(gh<_i981.AnalyticsRepository>()));
-    gh.lazySingleton<_i857.ExerciseRepository>(() => _i857.ExerciseRepository(
-          gh<_i80.ExerciseDao>(),
-          gh<_i706.Uuid>(),
-        ));
-    gh.lazySingleton<_i82.DietGoalRepository>(() => _i82.DietGoalRepository(
-          gh<_i156.DietDao>(),
-          gh<_i706.Uuid>(),
-        ));
-    gh.lazySingleton<_i803.SettingsRepository>(
-        () => _i803.SettingsRepository(gh<_i279.SettingsDao>()));
-    gh.lazySingleton<_i109.BodyRepository>(() => _i109.BodyRepository(
-          gh<_i597.BodyDao>(),
-          gh<_i706.Uuid>(),
-        ));
-    gh.lazySingleton<_i102.FoodRepository>(() => _i102.FoodRepository(
-          gh<_i1042.FoodDao>(),
           gh<_i254.MealLogDao>(),
           gh<_i706.Uuid>(),
         ));
@@ -151,27 +110,83 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i706.Uuid>(),
           gh<_i941.NotificationService>(),
         ));
-    gh.factory<_i627.TemplateListCubit>(
-        () => _i627.TemplateListCubit(gh<_i623.TemplateRepository>()));
-    gh.factory<_i151.TemplateEditorCubit>(
-        () => _i151.TemplateEditorCubit(gh<_i623.TemplateRepository>()));
-    gh.factory<_i867.RoutineCalendarCubit>(
-        () => _i867.RoutineCalendarCubit(gh<_i769.HistoryRepository>()));
+    gh.lazySingleton<_i981.AnalyticsRepository>(
+        () => _i981.AnalyticsRepository(gh<_i169.AnalyticsDao>()));
+    gh.lazySingleton<_i82.DietGoalRepository>(() => _i82.DietGoalRepository(
+          gh<_i156.DietDao>(),
+          gh<_i706.Uuid>(),
+        ));
+    gh.lazySingleton<_i769.HistoryRepository>(
+        () => _i769.HistoryRepository(gh<_i674.SessionDao>()));
+    gh.lazySingleton<_i33.WorkoutRepository>(() => _i33.WorkoutRepository(
+          gh<_i674.SessionDao>(),
+          gh<_i709.TemplateDao>(),
+          gh<_i80.ExerciseDao>(),
+          gh<_i706.Uuid>(),
+        ));
+    gh.factory<_i153.DailyDietCubit>(
+        () => _i153.DailyDietCubit(gh<_i152.MealLogRepository>()));
+    gh.lazySingleton<_i223.FoodCatalogImporter>(() => _i223.FoodCatalogImporter(
+          gh<_i1042.FoodDao>(),
+          gh<_i163.MetaDao>(),
+        ));
+    gh.factory<_i821.AnalyticsCubit>(
+        () => _i821.AnalyticsCubit(gh<_i981.AnalyticsRepository>()));
+    gh.lazySingleton<_i803.SettingsRepository>(
+        () => _i803.SettingsRepository(gh<_i279.SettingsDao>()));
     gh.factory<_i232.HistoryCubit>(
         () => _i232.HistoryCubit(gh<_i769.HistoryRepository>()));
-    gh.factory<_i681.BodyCubit>(
-        () => _i681.BodyCubit(gh<_i109.BodyRepository>()));
+    gh.factory<_i460.HistoryDetailCubit>(
+        () => _i460.HistoryDetailCubit(gh<_i769.HistoryRepository>()));
+    gh.factory<_i867.RoutineCalendarCubit>(
+        () => _i867.RoutineCalendarCubit(gh<_i769.HistoryRepository>()));
     gh.lazySingleton<_i630.ActiveWorkoutCubit>(() => _i630.ActiveWorkoutCubit(
           gh<_i33.WorkoutRepository>(),
           gh<_i706.Uuid>(),
           gh<_i405.SettingsRepository>(),
         ));
-    gh.factory<_i674.DietGoalCubit>(
-        () => _i674.DietGoalCubit(gh<_i82.DietGoalRepository>()));
-    gh.factory<_i959.ExerciseCatalogCubit>(
-        () => _i959.ExerciseCatalogCubit(gh<_i857.ExerciseRepository>()));
+    gh.lazySingleton<_i857.ExerciseRepository>(() => _i857.ExerciseRepository(
+          gh<_i80.ExerciseDao>(),
+          gh<_i674.SessionDao>(),
+          gh<_i706.Uuid>(),
+        ));
     gh.lazySingleton<_i723.SettingsCubit>(
         () => _i723.SettingsCubit(gh<_i803.SettingsRepository>()));
+    gh.lazySingleton<_i109.BodyRepository>(() => _i109.BodyRepository(
+          gh<_i597.BodyDao>(),
+          gh<_i706.Uuid>(),
+        ));
+    gh.factory<_i675.DietGoalCubit>(() => _i675.DietGoalCubit(
+          gh<_i82.DietGoalRepository>(),
+          gh<_i109.BodyRepository>(),
+        ));
+    gh.factory<_i959.ExerciseCatalogCubit>(
+        () => _i959.ExerciseCatalogCubit(gh<_i857.ExerciseRepository>()));
+    gh.factory<_i840.ExerciseHistoryCubit>(
+        () => _i840.ExerciseHistoryCubit(gh<_i857.ExerciseRepository>()));
+    gh.factory<_i151.TemplateEditorCubit>(
+        () => _i151.TemplateEditorCubit(gh<_i623.TemplateRepository>()));
+    gh.factory<_i627.TemplateListCubit>(
+        () => _i627.TemplateListCubit(gh<_i623.TemplateRepository>()));
+    gh.lazySingleton<_i577.ExerciseCatalogImporter>(
+        () => _i577.ExerciseCatalogImporter(
+              gh<_i80.ExerciseDao>(),
+              gh<_i163.MetaDao>(),
+            ));
+    gh.lazySingleton<_i102.FoodRepository>(() => _i102.FoodRepository(
+          gh<_i1042.FoodDao>(),
+          gh<_i254.MealLogDao>(),
+          gh<_i706.Uuid>(),
+        ));
+    gh.factory<_i681.BodyCubit>(
+        () => _i681.BodyCubit(gh<_i109.BodyRepository>()));
+    gh.factory<_i525.FoodSearchCubit>(
+        () => _i525.FoodSearchCubit(gh<_i102.FoodRepository>()));
+    gh.lazySingleton<_i363.DatabaseSeeder>(() => _i363.DatabaseSeeder(
+          gh<_i80.ExerciseDao>(),
+          gh<_i577.ExerciseCatalogImporter>(),
+          gh<_i223.FoodCatalogImporter>(),
+        ));
     return this;
   }
 }

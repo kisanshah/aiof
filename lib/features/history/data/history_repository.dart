@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/daos/session_dao.dart';
 import '../../../core/enums/enums.dart';
-import '../../analytics/domain/analytics_math.dart';
+import '../../../core/domain/analytics_math.dart';
 import '../domain/history_models.dart';
 
 /// Reads the frozen session graph back out of Drift and derives the summaries

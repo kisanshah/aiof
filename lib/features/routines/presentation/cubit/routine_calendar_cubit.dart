@@ -2,8 +2,8 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/domain/workout_history_entry.dart';
 import '../../../history/data/history_repository.dart';
-import '../../../history/domain/history_models.dart';
 import '../../domain/streak_models.dart';
 
 /// Manages calendar month selection, active day plotting, and streak calculation
@@ -18,7 +18,7 @@ class RoutineCalendarCubit extends Cubit<RoutineCalendarState> {
   /// Loads all historical sessions and calculates streak statistics.
   Future<void> load() async {
     emit(state.copyWith(isLoading: true));
-    final entries = await _repository.loadHistory(filter: HistoryFilter.all);
+    final entries = await _repository.loadHistory();
 
     // Group entries by day (at midnight)
     final byDay = <DateTime, List<WorkoutHistoryEntry>>{};

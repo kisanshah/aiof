@@ -1,6 +1,6 @@
 import 'package:aiof/core/enums/enums.dart';
 import 'package:aiof/features/history/data/history_repository.dart';
-import 'package:aiof/features/history/domain/history_models.dart';
+import 'package:aiof/core/domain/workout_history_entry.dart';
 import 'package:aiof/features/routines/presentation/cubit/routine_calendar_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -42,8 +42,7 @@ void main() {
 
   setUp(() {
     mockRepo = MockHistoryRepository();
-    when(() => mockRepo.loadHistory(filter: HistoryFilter.all))
-        .thenAnswer((_) async => testEntries);
+    when(() => mockRepo.loadHistory()).thenAnswer((_) async => testEntries);
     cubit = RoutineCalendarCubit(mockRepo);
   });
 

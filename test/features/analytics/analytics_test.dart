@@ -1,7 +1,7 @@
 import 'package:aiof/core/database/app_database.dart';
 import 'package:aiof/core/enums/enums.dart';
 import 'package:aiof/features/analytics/data/analytics_repository.dart';
-import 'package:aiof/features/analytics/domain/analytics_math.dart';
+import 'package:aiof/core/domain/analytics_math.dart';
 import 'package:aiof/features/analytics/domain/analytics_models.dart';
 import 'package:aiof/features/workout/data/workout_repository.dart';
 import 'package:aiof/features/workout/domain/active_models.dart';

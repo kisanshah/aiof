@@ -11,67 +11,51 @@ import '../../../../core/settings/settings_cubit.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../history/domain/history_models.dart';
+import '../../../../core/domain/workout_history_entry.dart';
 import '../../../workout/presentation/cubit/active_workout_cubit.dart';
 import '../cubit/routine_calendar_cubit.dart';
-import '../../domain/streak_models.dart';
 import '../widgets/calendar_day_cell.dart';
+import '../widgets/streak_banner.dart';
 
 /// The Workout Archive & Streak calendar page, reminiscent of an Instagram
 /// Story archive calendar where all days are plotted and active workout days
 /// stand out with streak tracking.
 @RoutePage()
-class RoutineCalendarPage extends StatefulWidget {
+class RoutineCalendarPage extends StatelessWidget {
   const RoutineCalendarPage({super.key});
 
-  @override
-  State<RoutineCalendarPage> createState() => _RoutineCalendarPageState();
-}
-
-class _RoutineCalendarPageState extends State<RoutineCalendarPage> {
-  final RoutineCalendarCubit _cubit = getIt<RoutineCalendarCubit>();
-
-  @override
-  void initState() {
-    super.initState();
-    _cubit.load();
-  }
-
-  @override
-  void dispose() {
-    _cubit.close();
-    super.dispose();
-  }
-
-  void _openDetail(WorkoutHistoryEntry entry) {
+  void _openDetail(BuildContext context, WorkoutHistoryEntry entry) {
     context.router.push(HistoryDetailRoute(sessionId: entry.sessionId));
   }
 
-  Future<void> _startWorkout() async {
-    await getIt<ActiveWorkoutCubit>().startQuickStart();
-    if (mounted) context.router.push(const LiveWorkoutRoute());
+  Future<void> _startWorkout(BuildContext context) async {
+    await context.read<ActiveWorkoutCubit>().startQuickStart();
+    if (context.mounted) context.router.push(const LiveWorkoutRoute());
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
 
-    return BlocProvider.value(
-      value: _cubit,
+    return BlocProvider(
+      create: (_) => getIt<RoutineCalendarCubit>()..load(),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Workout Archive'),
           actions: [
-            TextButton.icon(
-              onPressed: () => _cubit.jumpToToday(),
-              icon: Icon(
-                HugeIcons.strokeRoundedCalendar03,
-                size: 18,
-                color: c.primary,
-              ),
-              label: Text(
-                'Today',
-                style: context.text.semibold14.copyWith(color: c.primary),
+            Builder(
+              builder: (context) => TextButton.icon(
+                onPressed: () =>
+                    context.read<RoutineCalendarCubit>().jumpToToday(),
+                icon: Icon(
+                  HugeIcons.strokeRoundedCalendar03,
+                  size: 18,
+                  color: c.primary,
+                ),
+                label: Text(
+                  'Today',
+                  style: context.text.semibold14.copyWith(color: c.primary),
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
@@ -83,6 +67,7 @@ class _RoutineCalendarPageState extends State<RoutineCalendarPage> {
               return Center(child: CircularProgressIndicator(color: c.primary));
             }
 
+            final cubit = context.read<RoutineCalendarCubit>();
             final now = DateTime.now();
             final today = DateTime(now.year, now.month, now.day);
             final workoutsForSelected = state.selectedDateWorkouts;
@@ -98,7 +83,7 @@ class _RoutineCalendarPageState extends State<RoutineCalendarPage> {
               physics: const BouncingScrollPhysics(),
               children: [
                 // 1. Streak Maintain Banner
-                _StreakMaintainBanner(
+                StreakMaintainBanner(
                   streakInfo: state.streakInfo,
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -110,9 +95,9 @@ class _RoutineCalendarPageState extends State<RoutineCalendarPage> {
                   sessionsByDay: state.sessionsByDay,
                   streakDays: state.streakInfo.streakDays,
                   today: today,
-                  onPrevMonth: () => _cubit.changeMonth(-1),
-                  onNextMonth: () => _cubit.changeMonth(1),
-                  onSelectDate: _cubit.selectDate,
+                  onPrevMonth: () => cubit.changeMonth(-1),
+                  onNextMonth: () => cubit.changeMonth(1),
+                  onSelectDate: cubit.selectDate,
                 ),
                 const SizedBox(height: AppSpacing.xl),
 
@@ -128,7 +113,7 @@ class _RoutineCalendarPageState extends State<RoutineCalendarPage> {
                 if (workoutsForSelected.isEmpty)
                   _RestDayCard(
                     isToday: isSelectedToday,
-                    onStartWorkout: _startWorkout,
+                    onStartWorkout: () => _startWorkout(context),
                   )
                 else
                   for (final entry in workoutsForSelected)
@@ -136,192 +121,13 @@ class _RoutineCalendarPageState extends State<RoutineCalendarPage> {
                       padding: const EdgeInsets.only(bottom: AppSpacing.md),
                       child: _CalendarWorkoutCard(
                         entry: entry,
-                        onTap: () => _openDetail(entry),
+                        onTap: () => _openDetail(context, entry),
                       ),
                     ),
               ],
             );
           },
         ),
-      ),
-    );
-  }
-}
-
-/// The top streak header card designed to keep motivation high.
-class _StreakMaintainBanner extends StatelessWidget {
-  const _StreakMaintainBanner({required this.streakInfo});
-
-  final StreakInfo streakInfo;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final hasActiveStreak = streakInfo.isStreakActive && streakInfo.currentStreak > 0;
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: AppRadii.rXl,
-        border: Border.all(
-          color: hasActiveStreak
-              ? c.accentPeach.withValues(alpha: 0.5)
-              : c.border,
-        ),
-        boxShadow: hasActiveStreak
-            ? [
-                BoxShadow(
-                  color: c.accentPeach.withValues(alpha: 0.08),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ]
-            : null,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: (hasActiveStreak ? c.accentPeach : c.surfaceSunken)
-                      .withValues(alpha: 0.2),
-                  borderRadius: AppRadii.rMd,
-                ),
-                child: Icon(
-                  HugeIcons.strokeRoundedFire,
-                  size: 26,
-                  color: hasActiveStreak ? c.accentPeach : c.textTertiary,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          '${streakInfo.currentStreak}',
-                          style: context.text.bold28.copyWith(
-                            color: c.textPrimary,
-                            height: 1,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          streakInfo.currentStreak == 1
-                              ? 'Day Streak'
-                              : 'Days Streak',
-                          style: context.text.bold18.copyWith(
-                            color: hasActiveStreak
-                                ? c.accentPeach
-                                : c.textSecondary,
-                            height: 1,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      _streakStatusText(streakInfo),
-                      style: context.text.regular13.copyWith(
-                        color: hasActiveStreak
-                            ? c.textPrimary
-                            : c.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          const Divider(height: 1),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              _StreakStat(
-                label: 'Best Streak',
-                value: '${streakInfo.longestStreak}d',
-                icon: HugeIcons.strokeRoundedMedal01,
-              ),
-              Container(
-                width: 1,
-                height: 28,
-                color: c.border,
-              ),
-              _StreakStat(
-                label: 'Active Days',
-                value: '${streakInfo.totalActiveDays}d',
-                icon: HugeIcons.strokeRoundedCalendar03,
-              ),
-              Container(
-                width: 1,
-                height: 28,
-                color: c.border,
-              ),
-              _StreakStat(
-                label: 'This Month',
-                value: '${streakInfo.thisMonthActiveDays}d',
-                icon: HugeIcons.strokeRoundedDumbbell01,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _streakStatusText(StreakInfo info) {
-    if (info.workedOutToday) {
-      return 'Streak locked for today! Great job! 🔥';
-    } else if (info.isStreakActive && info.currentStreak > 0) {
-      return 'Log a workout today to keep your streak going!';
-    } else {
-      return 'Complete a workout to ignite your streak!';
-    }
-  }
-}
-
-class _StreakStat extends StatelessWidget {
-  const _StreakStat({
-    required this.label,
-    required this.value,
-    required this.icon,
-  });
-
-  final String label;
-  final String value;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Expanded(
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 13, color: c.textTertiary),
-              const SizedBox(width: 4),
-              Text(
-                value,
-                style: context.text.bold16.copyWith(color: c.textPrimary),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: context.text.regular11.copyWith(color: c.textSecondary),
-          ),
-        ],
       ),
     );
   }

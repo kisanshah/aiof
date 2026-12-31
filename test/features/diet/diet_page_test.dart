@@ -2,6 +2,7 @@ import 'package:aiof/core/database/app_database.dart';
 import 'package:aiof/core/database/seed/food_catalog_importer.dart';
 import 'package:aiof/core/di/injection.dart';
 import 'package:aiof/core/enums/enums.dart';
+import 'package:aiof/features/body/data/body_repository.dart';
 import 'package:aiof/features/diet/data/diet_goal_repository.dart';
 import 'package:aiof/features/diet/data/meal_log_repository.dart';
 import 'package:aiof/features/diet/presentation/cubit/daily_diet_cubit.dart';
@@ -51,7 +52,8 @@ void main() {
     goals = DietGoalRepository(db.dietDao, uuid);
     logs = MealLogRepository(db.mealLogDao, uuid);
     getIt
-      ..registerFactory<DietGoalCubit>(() => DietGoalCubit(goals))
+      ..registerFactory<DietGoalCubit>(
+          () => DietGoalCubit(goals, BodyRepository(db.bodyDao, uuid)))
       ..registerFactory<DailyDietCubit>(() => DailyDietCubit(logs));
   });
   tearDown(() async {

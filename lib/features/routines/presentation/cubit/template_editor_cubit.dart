@@ -45,6 +45,16 @@ class TemplateEditorCubit extends Cubit<TemplateEditorState> {
   }
 
   // ── Exercise-level edits ────────────────────────────────────────────────
+  Future<void> addExercisesByIds(List<String> ids) async {
+    final rows = await _repository.getExercisesByIds(ids);
+    final byId = {for (final e in rows) e.id: e};
+    final ordered = <Exercise>[
+      for (final id in ids)
+        if (byId[id] != null) byId[id]!,
+    ];
+    if (ordered.isNotEmpty && !isClosed) addExercises(ordered);
+  }
+
   void addExercises(List<Exercise> exercises) {
     for (final exercise in exercises) {
       _draft.exercises.add(

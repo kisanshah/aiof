@@ -6,7 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../data/exercise_repository.dart';
+import '../cubit/exercise_catalog_cubit.dart';
 
 /// Form to create a custom exercise (PRD 2.1). Adds an `isCustom` row that then
 /// appears anywhere the catalog is used, including the routine picker.
@@ -19,7 +19,7 @@ class CustomExercisePage extends StatefulWidget {
 }
 
 class _CustomExercisePageState extends State<CustomExercisePage> {
-  final _repository = getIt<ExerciseRepository>();
+  final _cubit = getIt<ExerciseCatalogCubit>();
   final _nameController = TextEditingController();
   final _notesController = TextEditingController();
 
@@ -32,6 +32,7 @@ class _CustomExercisePageState extends State<CustomExercisePage> {
 
   @override
   void dispose() {
+    _cubit.close();
     _nameController.dispose();
     _notesController.dispose();
     super.dispose();
@@ -40,7 +41,7 @@ class _CustomExercisePageState extends State<CustomExercisePage> {
   Future<void> _save() async {
     if (!_valid || _saving) return;
     setState(() => _saving = true);
-    await _repository.createCustom(
+    await _cubit.createCustom(
       name: _nameController.text,
       primaryMuscle: _muscle!,
       equipment: _equipment,

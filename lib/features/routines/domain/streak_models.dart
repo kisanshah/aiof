@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/enums/enums.dart';
-import '../../history/domain/history_models.dart';
+import '../../../core/domain/workout_history_entry.dart';
 
 /// Represents streak statistics derived from completed workout sessions.
 class StreakInfo extends Equatable {

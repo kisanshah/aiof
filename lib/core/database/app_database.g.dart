@@ -6768,8 +6768,7 @@ final class $$ExercisesTableReferences
   static MultiTypedResultKey<$TemplateExercisesTable, List<TemplateExercise>>
       _templateExercisesRefsTable(_$AppDatabase db) =>
           MultiTypedResultKey.fromTable(db.templateExercises,
-              aliasName: $_aliasNameGenerator(
-                  db.exercises.id, db.templateExercises.exerciseId));
+              aliasName: 'exercises__id__template_exercises__exercise_id');
 
   $$TemplateExercisesTableProcessedTableManager get templateExercisesRefs {
     final manager = $$TemplateExercisesTableTableManager(
@@ -7070,7 +7069,7 @@ class $$ExercisesTableTableManager extends RootTableManager<
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (
-                    e.readTable(table),
+                    e.readTable<$ExercisesTable, Exercise>(table),
                     $$ExercisesTableReferences(db, table, e)
                   ))
               .toList(),
@@ -7084,17 +7083,19 @@ class $$ExercisesTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (templateExercisesRefs)
-                    await $_getPrefetchedData<Exercise, $ExercisesTable,
-                            TemplateExercise>(
+                    await $_getPrefetchedDataByColumns<
+                            Exercise,
+                            $ExercisesTable,
+                            TemplateExercise,
+                            $TemplateExercisesTable>(
                         currentTable: table,
                         referencedTable: $$ExercisesTableReferences
                             ._templateExercisesRefsTable(db),
                         managerFromTypedResult: (p0) =>
                             $$ExercisesTableReferences(db, table, p0)
                                 .templateExercisesRefs,
-                        referencedItemsForCurrentItem:
-                            (item, referencedItems) => referencedItems
-                                .where((e) => e.exerciseId == item.id),
+                        currentColumn: 'id',
+                        referencedColumn: 'exercise_id',
                         typedResults: items)
                 ];
               },
@@ -7146,8 +7147,8 @@ final class $$RoutineTemplatesTableReferences extends BaseReferences<
   static MultiTypedResultKey<$TemplateExercisesTable, List<TemplateExercise>>
       _templateExercisesRefsTable(_$AppDatabase db) =>
           MultiTypedResultKey.fromTable(db.templateExercises,
-              aliasName: $_aliasNameGenerator(
-                  db.routineTemplates.id, db.templateExercises.templateId));
+              aliasName:
+                  'routine_templates__id__template_exercises__template_id');
 
   $$TemplateExercisesTableProcessedTableManager get templateExercisesRefs {
     final manager = $$TemplateExercisesTableTableManager(
@@ -7366,7 +7367,7 @@ class $$RoutineTemplatesTableTableManager extends RootTableManager<
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (
-                    e.readTable(table),
+                    e.readTable<$RoutineTemplatesTable, RoutineTemplate>(table),
                     $$RoutineTemplatesTableReferences(db, table, e)
                   ))
               .toList(),
@@ -7380,17 +7381,19 @@ class $$RoutineTemplatesTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (templateExercisesRefs)
-                    await $_getPrefetchedData<RoutineTemplate,
-                            $RoutineTemplatesTable, TemplateExercise>(
+                    await $_getPrefetchedDataByColumns<
+                            RoutineTemplate,
+                            $RoutineTemplatesTable,
+                            TemplateExercise,
+                            $TemplateExercisesTable>(
                         currentTable: table,
                         referencedTable: $$RoutineTemplatesTableReferences
                             ._templateExercisesRefsTable(db),
                         managerFromTypedResult: (p0) =>
                             $$RoutineTemplatesTableReferences(db, table, p0)
                                 .templateExercisesRefs,
-                        referencedItemsForCurrentItem:
-                            (item, referencedItems) => referencedItems
-                                .where((e) => e.templateId == item.id),
+                        currentColumn: 'id',
+                        referencedColumn: 'template_id',
                         typedResults: items)
                 ];
               },
@@ -7437,9 +7440,9 @@ final class $$TemplateExercisesTableReferences extends BaseReferences<
   $$TemplateExercisesTableReferences(
       super.$_db, super.$_table, super.$_typedResult);
 
-  static $RoutineTemplatesTable _templateIdTable(_$AppDatabase db) =>
-      db.routineTemplates.createAlias($_aliasNameGenerator(
-          db.templateExercises.templateId, db.routineTemplates.id));
+  static $RoutineTemplatesTable _templateIdTable(_$AppDatabase db) => db
+      .routineTemplates
+      .createAlias('template_exercises__template_id__routine_templates__id');
 
   $$RoutineTemplatesTableProcessedTableManager get templateId {
     final $_column = $_itemColumn<String>('template_id')!;
@@ -7453,9 +7456,8 @@ final class $$TemplateExercisesTableReferences extends BaseReferences<
         manager.$state.copyWith(prefetchedData: [item]));
   }
 
-  static $ExercisesTable _exerciseIdTable(_$AppDatabase db) =>
-      db.exercises.createAlias($_aliasNameGenerator(
-          db.templateExercises.exerciseId, db.exercises.id));
+  static $ExercisesTable _exerciseIdTable(_$AppDatabase db) => db.exercises
+      .createAlias('template_exercises__exercise_id__exercises__id');
 
   $$ExercisesTableProcessedTableManager get exerciseId {
     final $_column = $_itemColumn<String>('exercise_id')!;
@@ -7469,10 +7471,10 @@ final class $$TemplateExercisesTableReferences extends BaseReferences<
   }
 
   static MultiTypedResultKey<$TemplateSetsTable, List<TemplateSet>>
-      _templateSetsRefsTable(_$AppDatabase db) =>
-          MultiTypedResultKey.fromTable(db.templateSets,
-              aliasName: $_aliasNameGenerator(
-                  db.templateExercises.id, db.templateSets.templateExerciseId));
+      _templateSetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+          db.templateSets,
+          aliasName:
+              'template_exercises__id__template_sets__template_exercise_id');
 
   $$TemplateSetsTableProcessedTableManager get templateSetsRefs {
     final manager = $$TemplateSetsTableTableManager($_db, $_db.templateSets)
@@ -7778,7 +7780,8 @@ class $$TemplateExercisesTableTableManager extends RootTableManager<
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (
-                    e.readTable(table),
+                    e.readTable<$TemplateExercisesTable, TemplateExercise>(
+                        table),
                     $$TemplateExercisesTableReferences(db, table, e)
                   ))
               .toList(),
@@ -7830,17 +7833,19 @@ class $$TemplateExercisesTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (templateSetsRefs)
-                    await $_getPrefetchedData<TemplateExercise,
-                            $TemplateExercisesTable, TemplateSet>(
+                    await $_getPrefetchedDataByColumns<
+                            TemplateExercise,
+                            $TemplateExercisesTable,
+                            TemplateSet,
+                            $TemplateSetsTable>(
                         currentTable: table,
                         referencedTable: $$TemplateExercisesTableReferences
                             ._templateSetsRefsTable(db),
                         managerFromTypedResult: (p0) =>
                             $$TemplateExercisesTableReferences(db, table, p0)
                                 .templateSetsRefs,
-                        referencedItemsForCurrentItem:
-                            (item, referencedItems) => referencedItems
-                                .where((e) => e.templateExerciseId == item.id),
+                        currentColumn: 'id',
+                        referencedColumn: 'template_exercise_id',
                         typedResults: items)
                 ];
               },
@@ -7890,8 +7895,8 @@ final class $$TemplateSetsTableReferences
   $$TemplateSetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $TemplateExercisesTable _templateExerciseIdTable(_$AppDatabase db) =>
-      db.templateExercises.createAlias($_aliasNameGenerator(
-          db.templateSets.templateExerciseId, db.templateExercises.id));
+      db.templateExercises.createAlias(
+          'template_sets__template_exercise_id__template_exercises__id');
 
   $$TemplateExercisesTableProcessedTableManager get templateExerciseId {
     final $_column = $_itemColumn<String>('template_exercise_id')!;
@@ -8119,7 +8124,7 @@ class $$TemplateSetsTableTableManager extends RootTableManager<
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (
-                    e.readTable(table),
+                    e.readTable<$TemplateSetsTable, TemplateSet>(table),
                     $$TemplateSetsTableReferences(db, table, e)
                   ))
               .toList(),
@@ -8203,8 +8208,7 @@ final class $$WorkoutSessionsTableReferences extends BaseReferences<
   static MultiTypedResultKey<$SessionExercisesTable, List<SessionExercise>>
       _sessionExercisesRefsTable(_$AppDatabase db) =>
           MultiTypedResultKey.fromTable(db.sessionExercises,
-              aliasName: $_aliasNameGenerator(
-                  db.workoutSessions.id, db.sessionExercises.sessionId));
+              aliasName: 'workout_sessions__id__session_exercises__session_id');
 
   $$SessionExercisesTableProcessedTableManager get sessionExercisesRefs {
     final manager = $$SessionExercisesTableTableManager(
@@ -8407,7 +8411,7 @@ class $$WorkoutSessionsTableTableManager extends RootTableManager<
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (
-                    e.readTable(table),
+                    e.readTable<$WorkoutSessionsTable, WorkoutSession>(table),
                     $$WorkoutSessionsTableReferences(db, table, e)
                   ))
               .toList(),
@@ -8421,17 +8425,19 @@ class $$WorkoutSessionsTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (sessionExercisesRefs)
-                    await $_getPrefetchedData<WorkoutSession,
-                            $WorkoutSessionsTable, SessionExercise>(
+                    await $_getPrefetchedDataByColumns<
+                            WorkoutSession,
+                            $WorkoutSessionsTable,
+                            SessionExercise,
+                            $SessionExercisesTable>(
                         currentTable: table,
                         referencedTable: $$WorkoutSessionsTableReferences
                             ._sessionExercisesRefsTable(db),
                         managerFromTypedResult: (p0) =>
                             $$WorkoutSessionsTableReferences(db, table, p0)
                                 .sessionExercisesRefs,
-                        referencedItemsForCurrentItem:
-                            (item, referencedItems) => referencedItems
-                                .where((e) => e.sessionId == item.id),
+                        currentColumn: 'id',
+                        referencedColumn: 'session_id',
                         typedResults: items)
                 ];
               },
@@ -8485,8 +8491,8 @@ final class $$SessionExercisesTableReferences extends BaseReferences<
       super.$_db, super.$_table, super.$_typedResult);
 
   static $WorkoutSessionsTable _sessionIdTable(_$AppDatabase db) =>
-      db.workoutSessions.createAlias($_aliasNameGenerator(
-          db.sessionExercises.sessionId, db.workoutSessions.id));
+      db.workoutSessions
+          .createAlias('session_exercises__session_id__workout_sessions__id');
 
   $$WorkoutSessionsTableProcessedTableManager get sessionId {
     final $_column = $_itemColumn<String>('session_id')!;
@@ -8503,8 +8509,8 @@ final class $$SessionExercisesTableReferences extends BaseReferences<
   static MultiTypedResultKey<$SessionSetsTable, List<SessionSet>>
       _sessionSetsRefsTable(_$AppDatabase db) =>
           MultiTypedResultKey.fromTable(db.sessionSets,
-              aliasName: $_aliasNameGenerator(
-                  db.sessionExercises.id, db.sessionSets.sessionExerciseId));
+              aliasName:
+                  'session_exercises__id__session_sets__session_exercise_id');
 
   $$SessionSetsTableProcessedTableManager get sessionSetsRefs {
     final manager = $$SessionSetsTableTableManager($_db, $_db.sessionSets)
@@ -8808,7 +8814,7 @@ class $$SessionExercisesTableTableManager extends RootTableManager<
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (
-                    e.readTable(table),
+                    e.readTable<$SessionExercisesTable, SessionExercise>(table),
                     $$SessionExercisesTableReferences(db, table, e)
                   ))
               .toList(),
@@ -8847,17 +8853,19 @@ class $$SessionExercisesTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (sessionSetsRefs)
-                    await $_getPrefetchedData<SessionExercise,
-                            $SessionExercisesTable, SessionSet>(
+                    await $_getPrefetchedDataByColumns<
+                            SessionExercise,
+                            $SessionExercisesTable,
+                            SessionSet,
+                            $SessionSetsTable>(
                         currentTable: table,
                         referencedTable: $$SessionExercisesTableReferences
                             ._sessionSetsRefsTable(db),
                         managerFromTypedResult: (p0) =>
                             $$SessionExercisesTableReferences(db, table, p0)
                                 .sessionSetsRefs,
-                        referencedItemsForCurrentItem:
-                            (item, referencedItems) => referencedItems
-                                .where((e) => e.sessionExerciseId == item.id),
+                        currentColumn: 'id',
+                        referencedColumn: 'session_exercise_id',
                         typedResults: items)
                 ];
               },
@@ -8915,9 +8923,9 @@ final class $$SessionSetsTableReferences
     extends BaseReferences<_$AppDatabase, $SessionSetsTable, SessionSet> {
   $$SessionSetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $SessionExercisesTable _sessionExerciseIdTable(_$AppDatabase db) =>
-      db.sessionExercises.createAlias($_aliasNameGenerator(
-          db.sessionSets.sessionExerciseId, db.sessionExercises.id));
+  static $SessionExercisesTable _sessionExerciseIdTable(_$AppDatabase db) => db
+      .sessionExercises
+      .createAlias('session_sets__session_exercise_id__session_exercises__id');
 
   $$SessionExercisesTableProcessedTableManager get sessionExerciseId {
     final $_column = $_itemColumn<String>('session_exercise_id')!;
@@ -9211,7 +9219,7 @@ class $$SessionSetsTableTableManager extends RootTableManager<
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (
-                    e.readTable(table),
+                    e.readTable<$SessionSetsTable, SessionSet>(table),
                     $$SessionSetsTableReferences(db, table, e)
                   ))
               .toList(),
@@ -9566,7 +9574,11 @@ class $$UserSettingsTableTableManager extends RootTableManager<
             updatedAt: updatedAt,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$UserSettingsTable, UserSettingsEntry>(table),
+                    BaseReferences<_$AppDatabase, $UserSettingsTable,
+                        UserSettingsEntry>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -9743,7 +9755,12 @@ class $$BodyMeasurementsTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$BodyMeasurementsTable, BodyMeasurementEntry>(
+                        table),
+                    BaseReferences<_$AppDatabase, $BodyMeasurementsTable,
+                        BodyMeasurementEntry>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -9882,7 +9899,11 @@ class $$AppMetaTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$AppMetaTable, AppMetaData>(table),
+                    BaseReferences<_$AppDatabase, $AppMetaTable, AppMetaData>(
+                        db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -10202,7 +10223,11 @@ class $$FoodsTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$FoodsTable, FoodEntry>(table),
+                    BaseReferences<_$AppDatabase, $FoodsTable, FoodEntry>(
+                        db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -10533,7 +10558,11 @@ class $$DietGoalsTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$DietGoalsTable, DietGoalEntry>(table),
+                    BaseReferences<_$AppDatabase, $DietGoalsTable,
+                        DietGoalEntry>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -10809,7 +10838,11 @@ class $$MealLogsTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$MealLogsTable, MealLogEntry>(table),
+                    BaseReferences<_$AppDatabase, $MealLogsTable, MealLogEntry>(
+                        db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));

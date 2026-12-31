@@ -1,7 +1,7 @@
 import 'package:aiof/core/di/injection.dart';
 import 'package:aiof/core/enums/enums.dart';
 import 'package:aiof/features/history/data/history_repository.dart';
-import 'package:aiof/features/history/domain/history_models.dart';
+import 'package:aiof/core/domain/workout_history_entry.dart';
 import 'package:aiof/features/routines/presentation/cubit/routine_calendar_cubit.dart';
 import 'package:aiof/features/routines/presentation/pages/routine_calendar_page.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +36,7 @@ void main() {
   setUp(() {
     mockHistoryRepo = MockHistoryRepository();
 
-    when(() => mockHistoryRepo.loadHistory(filter: HistoryFilter.all))
+    when(() => mockHistoryRepo.loadHistory())
         .thenAnswer((_) async => [testSession]);
 
     getIt

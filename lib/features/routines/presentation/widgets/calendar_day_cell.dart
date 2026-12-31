@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/theme/theme.dart';
-import '../../../history/domain/history_models.dart';
+import '../../../../core/domain/workout_history_entry.dart';
 
 /// A single day cell in the workout archive calendar, styled with an
 /// Instagram story archive circular aesthetic for active workout days.

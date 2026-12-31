@@ -6,4 +6,13 @@ part of 'body_dao.dart';
 mixin _$BodyDaoMixin on DatabaseAccessor<AppDatabase> {
   $BodyMeasurementsTable get bodyMeasurements =>
       attachedDatabase.bodyMeasurements;
+  BodyDaoManager get managers => BodyDaoManager(this);
+}
+
+class BodyDaoManager {
+  final _$BodyDaoMixin _db;
+  BodyDaoManager(this._db);
+  $$BodyMeasurementsTableTableManager get bodyMeasurements =>
+      $$BodyMeasurementsTableTableManager(
+          _db.attachedDatabase, _db.bodyMeasurements);
 }

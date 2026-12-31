@@ -12,37 +12,25 @@ import '../widgets/template_card.dart';
 
 /// The Routines tab — a library of reusable workout templates.
 @RoutePage()
-class RoutinesPage extends StatefulWidget {
+class RoutinesPage extends StatelessWidget {
   const RoutinesPage({super.key});
 
-  @override
-  State<RoutinesPage> createState() => _RoutinesPageState();
-}
-
-class _RoutinesPageState extends State<RoutinesPage> {
-  final TemplateListCubit _cubit = getIt<TemplateListCubit>();
-
-  @override
-  void dispose() {
-    _cubit.close();
-    super.dispose();
-  }
-
-  void _openEditor([String? templateId]) {
+  void _openEditor(BuildContext context, [String? templateId]) {
     context.router.push(TemplateEditorRoute(templateId: templateId));
   }
 
-  Future<void> _start(String templateId) async {
-    await getIt<ActiveWorkoutCubit>().startFromTemplate(templateId);
-    if (mounted) context.router.push(const LiveWorkoutRoute());
+  Future<void> _start(BuildContext context, String templateId) async {
+    await context.read<ActiveWorkoutCubit>().startFromTemplate(templateId);
+    if (context.mounted) context.router.push(const LiveWorkoutRoute());
   }
 
-  Future<void> _quickStart() async {
-    await getIt<ActiveWorkoutCubit>().startQuickStart();
-    if (mounted) context.router.push(const LiveWorkoutRoute());
+  Future<void> _quickStart(BuildContext context) async {
+    await context.read<ActiveWorkoutCubit>().startQuickStart();
+    if (context.mounted) context.router.push(const LiveWorkoutRoute());
   }
 
-  Future<void> _confirmDelete(String id, String title) async {
+  Future<void> _confirmDelete(
+      BuildContext context, String id, String title) async {
     final c = context.colors;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -61,14 +49,16 @@ class _RoutinesPageState extends State<RoutinesPage> {
         ],
       ),
     );
-    if (confirmed == true) _cubit.delete(id);
+    if (confirmed == true && context.mounted) {
+      context.read<TemplateListCubit>().delete(id);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return BlocProvider.value(
-      value: _cubit,
+    return BlocProvider(
+      create: (_) => getIt<TemplateListCubit>(),
       child: Scaffold(
         appBar: AppBar(title: const Text('Routines')),
         floatingActionButton: BlocBuilder<TemplateListCubit, TemplateListState>(
@@ -78,7 +68,7 @@ class _RoutinesPageState extends State<RoutinesPage> {
             // only appears once there's a list to add to.
             if (state.templates.isEmpty) return const SizedBox.shrink();
             return FloatingActionButton.extended(
-              onPressed: () => _openEditor(),
+              onPressed: () => _openEditor(context),
               backgroundColor: c.primary,
               foregroundColor: c.onPrimary,
               icon: const Icon(HugeIcons.strokeRoundedAdd01),
@@ -88,13 +78,14 @@ class _RoutinesPageState extends State<RoutinesPage> {
         ),
         body: BlocBuilder<TemplateListCubit, TemplateListState>(
           builder: (context, state) {
+            final cubit = context.read<TemplateListCubit>();
             if (state.loading) {
               return Center(child: CircularProgressIndicator(color: c.primary));
             }
             if (state.templates.isEmpty) {
               return _RoutinesEmpty(
-                onCreate: () => _openEditor(),
-                onQuickStart: _quickStart,
+                onCreate: () => _openEditor(context),
+                onQuickStart: () => _quickStart(context),
               );
             }
             return ListView.separated(
@@ -113,10 +104,11 @@ class _RoutinesPageState extends State<RoutinesPage> {
                 return TemplateCard(
                   template: template,
                   exerciseCount: state.countFor(template.id),
-                  onTap: () => _openEditor(template.id),
-                  onStart: () => _start(template.id),
-                  onDuplicate: () => _cubit.duplicate(template.id),
-                  onDelete: () => _confirmDelete(template.id, template.title),
+                  onTap: () => _openEditor(context, template.id),
+                  onStart: () => _start(context, template.id),
+                  onDuplicate: () => cubit.duplicate(template.id),
+                  onDelete: () =>
+                      _confirmDelete(context, template.id, template.title),
                 );
               },
             );

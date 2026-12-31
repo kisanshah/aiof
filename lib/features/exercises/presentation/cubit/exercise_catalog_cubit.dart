@@ -63,6 +63,22 @@ class ExerciseCatalogCubit extends Cubit<ExerciseCatalogState> {
         clearEquipment: true,
       ));
 
+  Future<Exercise> createCustom({
+    required String name,
+    required Muscle primaryMuscle,
+    required Equipment equipment,
+    TrackingType tracking = TrackingType.weightReps,
+    String notes = '',
+  }) {
+    return _repository.createCustom(
+      name: name,
+      primaryMuscle: primaryMuscle,
+      equipment: equipment,
+      tracking: tracking,
+      notes: notes,
+    );
+  }
+
   @override
   Future<void> close() {
     _subscription.cancel();

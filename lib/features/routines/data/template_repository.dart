@@ -28,6 +28,9 @@ class TemplateRepository {
 
   Stream<Map<String, int>> watchExerciseCounts() => _dao.watchExerciseCounts();
 
+  Future<List<Exercise>> getExercisesByIds(List<String> ids) =>
+      _exerciseDao.getByIds(ids);
+
   TemplateDraft newDraft() => TemplateDraft(
         id: _uuid.v4(),
         createdAt: DateTime.now().millisecondsSinceEpoch,

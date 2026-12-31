@@ -23,12 +23,10 @@ class ExercisesPage extends StatefulWidget {
 }
 
 class _ExercisesPageState extends State<ExercisesPage> {
-  final ExerciseCatalogCubit _cubit = getIt<ExerciseCatalogCubit>();
   final TextEditingController _search = TextEditingController();
 
   @override
   void dispose() {
-    _cubit.close();
     _search.dispose();
     super.dispose();
   }
@@ -36,8 +34,8 @@ class _ExercisesPageState extends State<ExercisesPage> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return BlocProvider.value(
-      value: _cubit,
+    return BlocProvider(
+      create: (_) => getIt<ExerciseCatalogCubit>(),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Exercises'),
@@ -64,25 +62,30 @@ class _ExercisesPageState extends State<ExercisesPage> {
                   AppSpacing.screen,
                   AppSpacing.md,
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: AppSearchField(
-                        controller: _search,
-                        hint: 'Search exercises',
-                        onChanged: _cubit.search,
+                child: Builder(
+                  builder: (context) => Row(
+                    children: [
+                      Expanded(
+                        child: AppSearchField(
+                          controller: _search,
+                          hint: 'Search exercises',
+                          onChanged:
+                              context.read<ExerciseCatalogCubit>().search,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    BlocBuilder<ExerciseCatalogCubit, ExerciseCatalogState>(
-                      buildWhen: (a, b) =>
-                          a.category != b.category || a.equipment != b.equipment,
-                      builder: (context, state) => ExerciseFilterButton(
-                        count: state.activeFilterCount,
-                        onTap: () => showExerciseFilterSheet(context, _cubit),
+                      const SizedBox(width: AppSpacing.sm),
+                      BlocBuilder<ExerciseCatalogCubit, ExerciseCatalogState>(
+                        buildWhen: (a, b) =>
+                            a.category != b.category ||
+                            a.equipment != b.equipment,
+                        builder: (context, state) => ExerciseFilterButton(
+                          count: state.activeFilterCount,
+                          onTap: () => showExerciseFilterSheet(
+                              context, context.read<ExerciseCatalogCubit>()),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               Expanded(
@@ -105,7 +108,9 @@ class _ExercisesPageState extends State<ExercisesPage> {
                             ? ElevatedButton(
                                 onPressed: () {
                                   _search.clear();
-                                  _cubit.clearFilters();
+                                  context
+                                      .read<ExerciseCatalogCubit>()
+                                      .clearFilters();
                                 },
                                 child: const Text('Clear filters'),
                               )

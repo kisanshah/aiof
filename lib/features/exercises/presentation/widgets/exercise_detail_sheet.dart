@@ -1,15 +1,16 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/database/app_database.dart';
-import '../../../../core/database/daos/session_dao.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/settings/settings.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../cubit/exercise_history_cubit.dart';
 
 /// Shows the exercise detail bottom sheet: focus areas, preparation, execution
 /// steps, form tips and a (Phase 3) performance-history section.
@@ -265,49 +266,39 @@ class _TipRow extends StatelessWidget {
 }
 
 /// Past performance for this exercise, loaded from completed session sets.
-class _HistoryView extends StatefulWidget {
+class _HistoryView extends StatelessWidget {
   const _HistoryView({required this.exerciseId, required this.tracking});
 
   final String exerciseId;
   final TrackingType tracking;
 
   @override
-  State<_HistoryView> createState() => _HistoryViewState();
-}
-
-class _HistoryViewState extends State<_HistoryView> {
-  // Fetched once so the sheet's drag/animation rebuilds don't restart the
-  // query (which would flash "Loading…" or reset the result).
-  late final Future<List<SessionSet>> _future =
-      getIt<SessionDao>().completedSetsForExercise(widget.exerciseId);
-
-  @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return FutureBuilder<List<SessionSet>>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return _box(context, c, 'Loading…');
-        }
-        if (snapshot.hasError) {
-          return _box(context, c, 'Could not load history.');
-        }
-        final sets = [...?snapshot.data]
-          ..sort((a, b) => (b.completedAt ?? 0).compareTo(a.completedAt ?? 0));
-        if (sets.isEmpty) {
-          return _box(context, c,
-              'No history yet. Complete a workout with this exercise to track your progress here.');
-        }
-        return Column(
-          children: [
-            for (final s in sets.take(12))
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 8,
+    return BlocProvider(
+      create: (_) => getIt<ExerciseHistoryCubit>()..load(exerciseId),
+      child: BlocBuilder<ExerciseHistoryCubit, ExerciseHistoryState>(
+        builder: (context, state) {
+          if (state.isLoading) {
+            return _box(context, c, 'Loading…');
+          }
+          if (state.hasError) {
+            return _box(context, c, 'Could not load history.');
+          }
+          final sets = state.sets;
+          if (sets.isEmpty) {
+            return _box(context, c,
+                'No history yet. Complete a workout with this exercise to track your progress here.');
+          }
+          return Column(
+            children: [
+              for (final s in sets.take(12))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 8,
                       height: 8,
                       decoration: BoxDecoration(
                           color: s.setType.color(c), shape: BoxShape.circle),
@@ -333,13 +324,14 @@ class _HistoryViewState extends State<_HistoryView> {
           ],
         );
       },
+      ),
     );
   }
 
   String _fmtSet(BuildContext context, SessionSet s) {
     return Formatters.setValue(
       context.units,
-      widget.tracking,
+      tracking,
       weightKg: s.actualWeight ?? s.targetWeight,
       reps: s.actualReps ?? s.targetReps,
       seconds: s.actualSeconds ?? s.targetSeconds,
