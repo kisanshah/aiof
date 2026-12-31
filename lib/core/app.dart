@@ -12,8 +12,29 @@ import 'theme/theme.dart';
 /// Root application widget. Wires the auto_route config and the light/dark
 /// themes. [SettingsCubit] sits above `MaterialApp` so the persisted theme
 /// mode drives the whole tree and `context.units` resolves on every route.
-class AiofApp extends StatelessWidget {
+class AiofApp extends StatefulWidget {
   const AiofApp({super.key});
+
+  @override
+  State<AiofApp> createState() => _AiofAppState();
+}
+
+class _AiofAppState extends State<AiofApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => getIt<SyncCubit>().syncNow(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

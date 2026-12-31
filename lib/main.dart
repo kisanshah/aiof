@@ -47,7 +47,7 @@ Future<void> _initCloud() async {
   try {
     await Supabase.initialize(
       url: SupabaseConfig.url,
-      anonKey: SupabaseConfig.anonKey,
+      publishableKey: SupabaseConfig.anonKey,
     );
     await getIt<AuthCubit>().init();
     await getIt<SyncCubit>().syncNow();

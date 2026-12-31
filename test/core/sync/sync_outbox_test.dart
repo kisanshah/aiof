@@ -24,7 +24,7 @@ void main() {
     await db.bodyDao.upsert(
       BodyMeasurementsCompanion.insert(
         id: 'm1',
-        type: MeasurementType.weight,
+        type: MeasurementType.bodyweight,
         value: 72.5,
         measuredAt: 1000,
         updatedAt: const Value(1000),
