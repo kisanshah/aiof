@@ -44,6 +44,9 @@ class AnalyticsDao extends DatabaseAccessor<AppDatabase>
           workoutSessions.id.equalsExp(sessionExercises.sessionId)),
     ])
       ..where(sessionSets.isCompleted.equals(true) &
+          sessionSets.deletedAt.isNull() &
+          sessionExercises.deletedAt.isNull() &
+          workoutSessions.deletedAt.isNull() &
           workoutSessions.status.equalsValue(SessionStatus.completed));
     if (sinceMs != null) {
       query.where(workoutSessions.completedAt.isBiggerOrEqualValue(sinceMs));
@@ -69,7 +72,9 @@ class AnalyticsDao extends DatabaseAccessor<AppDatabase>
   /// `completedAt` timestamps of completed sessions since [sinceMs].
   Future<List<int>> completedSessionTimes({int? sinceMs}) async {
     final query = select(workoutSessions)
-      ..where((t) => t.status.equalsValue(SessionStatus.completed));
+      ..where((t) =>
+          t.status.equalsValue(SessionStatus.completed) &
+          t.deletedAt.isNull());
     if (sinceMs != null) {
       query.where((t) => t.completedAt.isBiggerOrEqualValue(sinceMs));
     }

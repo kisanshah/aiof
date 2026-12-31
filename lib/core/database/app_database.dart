@@ -32,6 +32,7 @@ part 'app_database.g.dart';
     Foods,
     DietGoals,
     MealLogs,
+    SyncOutbox,
   ],
   daos: [
     ExerciseDao,
@@ -62,7 +63,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -135,10 +136,98 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(foods, foods.portionLabel);
             await m.addColumn(foods, foods.portionGrams);
           }
+          if (from < 13) {
+            // Cloud sync support: updatedAt, deletedAt (soft delete), and SyncOutbox.
+            await m.addColumn(exercises, exercises.updatedAt);
+            await m.addColumn(exercises, exercises.deletedAt);
+            await m.addColumn(routineTemplates, routineTemplates.deletedAt);
+            await m.addColumn(templateExercises, templateExercises.updatedAt);
+            await m.addColumn(templateExercises, templateExercises.deletedAt);
+            await m.addColumn(templateSets, templateSets.updatedAt);
+            await m.addColumn(templateSets, templateSets.deletedAt);
+            await m.addColumn(workoutSessions, workoutSessions.updatedAt);
+            await m.addColumn(workoutSessions, workoutSessions.deletedAt);
+            await m.addColumn(sessionExercises, sessionExercises.updatedAt);
+            await m.addColumn(sessionExercises, sessionExercises.deletedAt);
+            await m.addColumn(sessionSets, sessionSets.updatedAt);
+            await m.addColumn(sessionSets, sessionSets.deletedAt);
+            await m.addColumn(bodyMeasurements, bodyMeasurements.updatedAt);
+            await m.addColumn(bodyMeasurements, bodyMeasurements.deletedAt);
+            await m.addColumn(foods, foods.updatedAt);
+            await m.addColumn(foods, foods.deletedAt);
+            await m.addColumn(dietGoals, dietGoals.deletedAt);
+            await m.addColumn(mealLogs, mealLogs.updatedAt);
+            await m.addColumn(mealLogs, mealLogs.deletedAt);
+
+            // Backfill updated_at for existing rows.
+            await customStatement(
+                'UPDATE exercises SET updated_at = created_at WHERE updated_at = 0');
+            await customStatement(
+                'UPDATE workout_sessions SET updated_at = COALESCE(completed_at, started_at) WHERE updated_at = 0');
+            await customStatement(
+                'UPDATE body_measurements SET updated_at = measured_at WHERE updated_at = 0');
+            await customStatement(
+                'UPDATE foods SET updated_at = created_at WHERE updated_at = 0');
+            await customStatement(
+                'UPDATE meal_logs SET updated_at = created_at WHERE updated_at = 0');
+            await customStatement(
+                "UPDATE template_exercises SET updated_at = (strftime('%s','now') * 1000) WHERE updated_at = 0");
+            await customStatement(
+                "UPDATE template_sets SET updated_at = (strftime('%s','now') * 1000) WHERE updated_at = 0");
+            await customStatement(
+                "UPDATE session_exercises SET updated_at = (strftime('%s','now') * 1000) WHERE updated_at = 0");
+            await customStatement(
+                "UPDATE session_sets SET updated_at = COALESCE(completed_at, strftime('%s','now') * 1000) WHERE updated_at = 0");
+
+            await m.createTable(syncOutbox);
+
+            // Queue existing user-owned data for initial cloud push.
+            await customStatement(
+                "INSERT OR IGNORE INTO sync_outbox (entity_table, row_id, updated_at) "
+                "SELECT 'exercises', id, updated_at FROM exercises WHERE is_custom = 1");
+            await customStatement(
+                "INSERT OR IGNORE INTO sync_outbox (entity_table, row_id, updated_at) "
+                "SELECT 'foods', id, updated_at FROM foods WHERE is_custom = 1");
+            for (final tbl in const [
+              'routine_templates',
+              'template_exercises',
+              'template_sets',
+              'workout_sessions',
+              'session_exercises',
+              'session_sets',
+              'body_measurements',
+              'diet_goals',
+              'meal_logs',
+            ]) {
+              await customStatement(
+                  "INSERT OR IGNORE INTO sync_outbox (entity_table, row_id, updated_at) "
+                  "SELECT '$tbl', id, updated_at FROM $tbl");
+            }
+            await customStatement(
+                "INSERT OR IGNORE INTO sync_outbox (entity_table, row_id, updated_at) "
+                "SELECT 'user_settings', 'singleton', updated_at FROM user_settings");
+          }
         },
         beforeOpen: (details) async {
           // Enforce ON DELETE CASCADE relationships.
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+
+  /// Records a locally mutated row in `sync_outbox` for the next cloud push.
+  Future<void> enqueueOutbox(String entityTable, String rowId, int updatedAt) {
+    return into(syncOutbox).insertOnConflictUpdate(
+      SyncOutboxCompanion.insert(
+        entityTable: entityTable,
+        rowId: rowId,
+        updatedAt: updatedAt,
+      ),
+    );
+  }
+
+  /// Batch-records locally mutated rows in `sync_outbox`.
+  Future<void> enqueueOutboxBatch(List<SyncOutboxCompanion> entries) {
+    if (entries.isEmpty) return Future.value();
+    return batch((b) => b.insertAllOnConflictUpdate(syncOutbox, entries));
+  }
 }

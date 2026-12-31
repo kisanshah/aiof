@@ -44,6 +44,8 @@ import '../../features/routines/presentation/cubit/template_list_cubit.dart'
 import '../../features/workout/data/workout_repository.dart' as _i33;
 import '../../features/workout/presentation/cubit/active_workout_cubit.dart'
     as _i630;
+import '../auth/auth_cubit.dart' as _i761;
+import '../auth/auth_service.dart' as _i88;
 import '../database/app_database.dart' as _i982;
 import '../database/daos/analytics_dao.dart' as _i169;
 import '../database/daos/body_dao.dart' as _i597;
@@ -64,6 +66,8 @@ import '../services/notification_service.dart' as _i941;
 import '../settings/settings.dart' as _i405;
 import '../settings/settings_cubit.dart' as _i723;
 import '../settings/settings_repository.dart' as _i803;
+import '../sync/sync_cubit.dart' as _i233;
+import '../sync/sync_service.dart' as _i520;
 import 'register_module.dart' as _i291;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -78,12 +82,15 @@ extension GetItInjectableX on _i174.GetIt {
       environmentFilter,
     );
     final registerModule = _$RegisterModule();
+    gh.lazySingleton<_i88.AuthService>(() => _i88.AuthService());
     gh.lazySingleton<_i982.AppDatabase>(() => registerModule.database);
     gh.lazySingleton<_i706.Uuid>(() => registerModule.uuid);
     gh.lazySingleton<_i81.AppRouter>(() => _i81.AppRouter());
     gh.lazySingleton<_i302.HapticService>(() => _i302.HapticService());
     gh.lazySingleton<_i941.NotificationService>(
         () => _i941.NotificationService());
+    gh.lazySingleton<_i761.AuthCubit>(
+        () => _i761.AuthCubit(gh<_i88.AuthService>()));
     gh.lazySingleton<_i156.DietDao>(
         () => _i156.DietDao(gh<_i982.AppDatabase>()));
     gh.lazySingleton<_i1042.FoodDao>(
@@ -138,6 +145,11 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i821.AnalyticsCubit(gh<_i981.AnalyticsRepository>()));
     gh.lazySingleton<_i803.SettingsRepository>(
         () => _i803.SettingsRepository(gh<_i279.SettingsDao>()));
+    gh.lazySingleton<_i520.SyncService>(() => _i520.SyncService(
+          gh<_i982.AppDatabase>(),
+          gh<_i88.AuthService>(),
+          gh<_i163.MetaDao>(),
+        ));
     gh.factory<_i232.HistoryCubit>(
         () => _i232.HistoryCubit(gh<_i769.HistoryRepository>()));
     gh.factory<_i460.HistoryDetailCubit>(
@@ -187,6 +199,8 @@ extension GetItInjectableX on _i174.GetIt {
         ));
     gh.factory<_i525.FoodSearchCubit>(
         () => _i525.FoodSearchCubit(gh<_i102.FoodRepository>()));
+    gh.lazySingleton<_i233.SyncCubit>(
+        () => _i233.SyncCubit(gh<_i520.SyncService>()));
     gh.lazySingleton<_i363.DatabaseSeeder>(() => _i363.DatabaseSeeder(
           gh<_i80.ExerciseDao>(),
           gh<_i577.ExerciseCatalogImporter>(),

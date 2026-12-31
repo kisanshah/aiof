@@ -16,6 +16,8 @@ class Exercises extends Table {
   TextColumn get formTips => text().map(const StringListConverter())();
   BoolColumn get isCustom => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
+  IntColumn get deletedAt => integer().nullable()();
 
   /// How this exercise is measured — fixed by the exercise itself (weight+reps
   /// for weighted lifts, reps-only for bodyweight, timed for holds like planks).
@@ -35,6 +37,7 @@ class RoutineTemplates extends Table {
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -52,6 +55,8 @@ class TemplateExercises extends Table {
   /// How this exercise's sets are measured (weight+reps / reps-only / timed).
   TextColumn get tracking =>
       textEnum<TrackingType>().withDefault(const Constant('weightReps'))();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
+  IntColumn get deletedAt => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -69,6 +74,8 @@ class TemplateSets extends Table {
 
   /// Target duration in seconds, for timed exercises.
   IntColumn get targetSeconds => integer().nullable()();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
+  IntColumn get deletedAt => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -86,6 +93,8 @@ class WorkoutSessions extends Table {
   TextColumn get status => textEnum<SessionStatus>()();
   IntColumn get startedAt => integer()();
   IntColumn get completedAt => integer().nullable()();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
+  IntColumn get deletedAt => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -109,6 +118,8 @@ class SessionExercises extends Table {
   /// How this exercise's sets are measured (weight+reps / reps-only / timed).
   TextColumn get tracking =>
       textEnum<TrackingType>().withDefault(const Constant('weightReps'))();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
+  IntColumn get deletedAt => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -130,6 +141,8 @@ class SessionSets extends Table {
   IntColumn get actualSeconds => integer().nullable()();
   BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
   IntColumn get completedAt => integer().nullable()();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
+  IntColumn get deletedAt => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -185,6 +198,8 @@ class BodyMeasurements extends Table {
   /// Epoch ms of the *day* being recorded (local midnight), so a day can hold
   /// at most one entry per type and charts bucket cleanly.
   IntColumn get measuredAt => integer()();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
+  IntColumn get deletedAt => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -241,6 +256,8 @@ class Foods extends Table {
 
   BoolColumn get isCustom => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
+  IntColumn get deletedAt => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -274,6 +291,7 @@ class DietGoals extends Table {
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  IntColumn get deletedAt => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -309,7 +327,21 @@ class MealLogs extends Table {
   RealColumn get fat => real()();
 
   IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
+  IntColumn get deletedAt => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// Outbox queue of locally mutated rows waiting to be pushed to Supabase.
+/// Composite primary key deduplicates repeated edits to the same row.
+@DataClassName('SyncOutboxEntry')
+class SyncOutbox extends Table {
+  TextColumn get entityTable => text()();
+  TextColumn get rowId => text()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {entityTable, rowId};
 }

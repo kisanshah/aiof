@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../../../../core/auth/auth_cubit.dart';
 import '../../../../core/database/seed/dev_seeder.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/settings/settings.dart';
+import '../../../../core/sync/sync_cubit.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -36,6 +38,8 @@ class SettingsPage extends StatelessWidget {
             physics: const BouncingScrollPhysics(),
             children: [
               _ProfileCard(settings: settings),
+              const SizedBox(height: AppSpacing.xl),
+              const _AccountBackupGroup(),
               const SizedBox(height: AppSpacing.xl),
               _AppearanceGroup(settings: settings),
               const SizedBox(height: AppSpacing.xl),
@@ -391,5 +395,242 @@ class _DeveloperGroupState extends State<_DeveloperGroup> {
         ),
       ],
     );
+  }
+}
+
+class _AccountBackupGroup extends StatelessWidget {
+  const _AccountBackupGroup();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<AuthCubit, CloudAuthState>(
+      listener: (context, auth) {
+        if (auth.error != null) {
+          AppSnack.error(context, auth.error!);
+          context.read<AuthCubit>().clearError();
+        }
+      },
+      builder: (context, auth) {
+        return BlocBuilder<SyncCubit, SyncState>(
+          builder: (context, sync) {
+            final statusText = switch (auth.status) {
+              CloudAuthStatus.unconfigured => 'Local only (cloud not configured)',
+              CloudAuthStatus.offline => 'Offline — changes queued locally',
+              CloudAuthStatus.anonymous => 'Guest backup active',
+              CloudAuthStatus.authenticated =>
+                'Signed in${auth.email != null ? ' as ${auth.email}' : ''}',
+            };
+
+            final syncSubtitle = switch (sync.phase) {
+              SyncPhase.syncing => 'Syncing…',
+              SyncPhase.error => 'Sync error: ${sync.error ?? ''}',
+              SyncPhase.idle => sync.lastSyncedAt != null
+                  ? 'Last synced ${_formatTime(sync.lastSyncedAt!)}'
+                  : 'Tap to sync with cloud',
+            };
+
+            return AppTileGroup(
+              header: 'Account & Cloud Backup',
+              children: [
+                AppListTile(
+                  title: 'Cloud Status',
+                  subtitle: statusText,
+                  icon: HugeIcons.strokeRoundedCloud,
+                  showChevron: false,
+                ),
+                if (auth.status != CloudAuthStatus.unconfigured) ...[
+                  if (auth.status != CloudAuthStatus.authenticated) ...[
+                    AppListTile(
+                      title: 'Continue with Google',
+                      subtitle: 'Back up and sync across devices',
+                      icon: HugeIcons.strokeRoundedGoogle,
+                      onTap: auth.isBusy
+                          ? null
+                          : () => _handleGoogle(context, auth),
+                    ),
+                    AppListTile(
+                      title: 'Sign in or Link Email',
+                      subtitle: 'Save progress with email and password',
+                      icon: HugeIcons.strokeRoundedMail01,
+                      onTap: auth.isBusy
+                          ? null
+                          : () => _showEmailSheet(context, auth),
+                    ),
+                  ],
+                  AppListTile(
+                    title: 'Sync Now',
+                    subtitle: syncSubtitle,
+                    icon: HugeIcons.strokeRoundedRefresh,
+                    showChevron: false,
+                    trailing: sync.phase == SyncPhase.syncing
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : null,
+                    onTap: sync.phase == SyncPhase.syncing
+                        ? null
+                        : () => context.read<SyncCubit>().syncNow(),
+                  ),
+                  if (auth.status == CloudAuthStatus.authenticated)
+                    AppListTile(
+                      title: 'Sign Out',
+                      subtitle: 'Syncs pending changes and clears local data',
+                      icon: HugeIcons.strokeRoundedLogout01,
+                      showChevron: false,
+                      onTap: auth.isBusy ? null : () => _confirmSignOut(context),
+                    ),
+                ],
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  String _formatTime(DateTime dt) {
+    final h = dt.hour.toString().padLeft(2, '0');
+    final m = dt.minute.toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+
+  Future<void> _handleGoogle(
+    BuildContext context,
+    CloudAuthState auth,
+  ) async {
+    final cubit = context.read<AuthCubit>();
+    if (auth.status == CloudAuthStatus.anonymous) {
+      await cubit.linkGoogle();
+    } else {
+      await cubit.signInWithGoogle();
+    }
+  }
+
+  Future<void> _showEmailSheet(
+    BuildContext context,
+    CloudAuthState auth,
+  ) async {
+    final emailCtrl = TextEditingController();
+    final passCtrl = TextEditingController();
+    var isExisting = auth.status != CloudAuthStatus.anonymous;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: Text(isExisting ? 'Sign in with Email' : 'Link Email'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: emailCtrl,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(labelText: 'Email'),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextField(
+                controller: passCtrl,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'Password'),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextButton(
+                onPressed: () => setState(() => isExisting = !isExisting),
+                child: Text(
+                  isExisting
+                      ? 'New account? Link current data instead'
+                      : 'Already have an account? Sign in',
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(isExisting ? 'Sign In' : 'Link'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+    final cubit = context.read<AuthCubit>();
+    final syncCubit = context.read<SyncCubit>();
+    final ok = isExisting
+        ? await cubit.signInWithEmail(emailCtrl.text, passCtrl.text)
+        : await cubit.linkEmail(emailCtrl.text, passCtrl.text);
+
+    if (ok && context.mounted) {
+      if (isExisting) {
+        await _promptMergeOrReplace(context, syncCubit);
+      } else {
+        await syncCubit.syncNow();
+      }
+    }
+  }
+
+  Future<void> _promptMergeOrReplace(
+    BuildContext context,
+    SyncCubit syncCubit,
+  ) async {
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Existing Account'),
+        content: const Text(
+          'Merge local workouts and routines with your cloud account, or replace local data with cloud?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, 'replace'),
+            child: const Text('Replace Local'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, 'merge'),
+            child: const Text('Merge'),
+          ),
+        ],
+      ),
+    );
+    if (choice == 'merge') {
+      await syncCubit.mergeAndSync();
+    } else if (choice == 'replace') {
+      await syncCubit.clearLocalAndResync();
+    }
+  }
+
+  Future<void> _confirmSignOut(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sign Out'),
+        content: const Text(
+          'Pending changes will sync first, then local user data will be cleared from this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Sign Out'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    final syncCubit = context.read<SyncCubit>();
+    final authCubit = context.read<AuthCubit>();
+    await syncCubit.syncNow();
+    await syncCubit.clearLocalAndResync();
+    await authCubit.signOut();
   }
 }

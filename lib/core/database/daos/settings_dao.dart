@@ -44,18 +44,27 @@ class SettingsDao extends DatabaseAccessor<AppDatabase> with _$SettingsDaoMixin 
   /// Partial update of the singleton row. Ensures the row exists first so a
   /// preference written before any read on a fresh install isn't dropped.
   Future<void> save(UserSettingsCompanion patch, {int now = 0}) async {
-    await readOrCreate(now: now);
-    await (update(userSettings)..where((t) => t.id.equals(singletonId)))
-        .write(patch);
+    final ts = now > 0 ? now : DateTime.now().millisecondsSinceEpoch;
+    await transaction(() async {
+      await readOrCreate(now: ts);
+      final stamped = patch.updatedAt.present
+          ? patch
+          : patch.copyWith(updatedAt: Value(ts));
+      await (update(userSettings)..where((t) => t.id.equals(singletonId)))
+          .write(stamped);
+      await db.enqueueOutbox('user_settings', 'singleton', stamped.updatedAt.value);
+    });
   }
 
   /// Deletes and re-inserts rather than upserting: an upsert only writes the
   /// columns present in the companion, so every field left at `Value.absent()`
   /// (the whole profile block, all the toggles) would survive the "reset".
   Future<void> resetToDefaults({int now = 0}) {
+    final ts = now > 0 ? now : DateTime.now().millisecondsSinceEpoch;
     return transaction(() async {
       await (delete(userSettings)..where((t) => t.id.equals(singletonId))).go();
-      await into(userSettings).insert(defaults(updatedAt: now));
+      await into(userSettings).insert(defaults(updatedAt: ts));
+      await db.enqueueOutbox('user_settings', 'singleton', ts);
     });
   }
 }
